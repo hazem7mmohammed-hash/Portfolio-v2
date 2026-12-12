@@ -345,10 +345,11 @@ export function Hero() {
     const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
     const onOrientation = (event: DeviceOrientationEvent) => {
       if (event.gamma == null || event.beta == null) return
+      if (baseGamma === null && baseBeta === null && event.gamma === 0 && event.beta === 0) return
       if (baseGamma === null) baseGamma = event.gamma
       if (baseBeta === null) baseBeta = event.beta
-      const dx = clamp((event.gamma - baseGamma) / 26, -1, 1)
-      const dy = clamp((event.beta - baseBeta) / 26, -1, 1)
+      const dx = clamp((event.gamma - baseGamma) / 16, -1, 1)
+      const dy = clamp((event.beta - baseBeta) / 16, -1, 1)
       target.x = dx
       target.y = dy
       kick()
@@ -364,7 +365,7 @@ export function Hero() {
       | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> })
       | undefined
 
-    const onFirstTouch = () => {
+    const onUserTap = () => {
       if (OrientationEvent && typeof OrientationEvent.requestPermission === 'function') {
         void OrientationEvent.requestPermission()
           .then((res) => {
@@ -381,7 +382,8 @@ export function Hero() {
 
     if (OrientationEvent) {
       if (typeof OrientationEvent.requestPermission === 'function') {
-        window.addEventListener('touchstart', onFirstTouch, { once: true, passive: true })
+        window.addEventListener('click', onUserTap, { once: true })
+        window.addEventListener('touchend', onUserTap, { once: true, passive: true })
       } else {
         attachGyro()
       }
@@ -393,7 +395,8 @@ export function Hero() {
         section.removeEventListener('pointermove', onMove)
         section.removeEventListener('pointerleave', onLeave)
       }
-      window.removeEventListener('touchstart', onFirstTouch)
+      window.removeEventListener('click', onUserTap)
+      window.removeEventListener('touchend', onUserTap)
       if (gyroAttached) {
         window.removeEventListener('deviceorientation', onOrientation)
       }
@@ -452,7 +455,7 @@ export function Hero() {
       </header>
 
       <div className="hero__atmosphere" aria-hidden="true">
-        <div className="hero__atmosphere-parallax" />
+        <div className="hero__atmosphere-parallax" data-pointer="18" />
       </div>
       <div className="hero__vignette" aria-hidden="true" />
       <canvas className="hero__embers" ref={embersRef} aria-hidden="true" />
