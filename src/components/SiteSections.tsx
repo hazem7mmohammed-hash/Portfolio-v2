@@ -565,19 +565,31 @@ function Showreel() {
 
   return (
     <section id="showreel" ref={sectionRef} className="rest-section rest-section--showreel">
-      <div className="rest-shell">
-        <SectionHead eyebrow={t('showreelEyebrow')} title={t('showreelTitle')} subtitle={t('showreelSubtitle')} />
-      </div>
+      <svg className="reel-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="rgba(244, 238, 233, 0.055)" strokeWidth="1">
+          <path d="M-80 180 C 180 40, 460 280, 760 140 S 1240 20, 1520 160" />
+          <path d="M-120 420 C 160 280, 480 560, 820 380 S 1260 260, 1540 430" />
+          <path d="M-60 690 C 240 540, 560 820, 920 650 S 1300 520, 1520 710" />
+          <ellipse cx="260" cy="640" rx="220" ry="130" transform="rotate(-14 260 640)" />
+          <ellipse cx="1180" cy="280" rx="260" ry="150" transform="rotate(18 1180 280)" />
+        </g>
+      </svg>
+
       <div ref={stageRef} className="reel-gallery-stage">
         <div ref={trackRef} className="reel-gallery-track">
+          <header className="reel-editorial">
+            <p className="rest-eyebrow">{t('showreelEyebrow')}</p>
+            <h2 className="reel-editorial__quote">{t('showreelTitle')}</h2>
+            <p className="reel-editorial__sub">{t('showreelSubtitle')}</p>
+          </header>
+
           {reels.map((reel, index) => {
             const title = translate(reel.title, lang)
             const available = flags?.[index] === true
             return (
               <article key={reel.id} className={`reel-slot reel-slot--${index + 1}`}>
                 <p className="reel-slot__meta">
-                  <span>{title}</span>
-                  <span>{reel.year}</span>
+                  <span>{title}, {reel.year}</span>
                 </p>
                 <button
                   type="button"
