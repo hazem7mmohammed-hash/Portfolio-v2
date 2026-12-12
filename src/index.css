@@ -160,8 +160,8 @@ img {
   z-index: 5;
   pointer-events: none;
   background:
-    linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.92) 14%, rgba(0, 0, 0, 0.55) 30%, transparent 54%),
-    radial-gradient(ellipse 76% 74% at 50% 42%, transparent 46%, rgba(0, 0, 0, 0.72) 100%);
+    linear-gradient(to top, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.28) 18%, transparent 50%),
+    radial-gradient(ellipse 76% 74% at 50% 42%, transparent 46%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 .hero__embers {
