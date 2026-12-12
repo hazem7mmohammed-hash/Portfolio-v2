@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './SiteSections.css'
@@ -517,14 +517,53 @@ function shuffleReels(items: FrameItem[]): FrameItem[] {
   return copy
 }
 
+interface ReelPlacement {
+  left: number
+  alignTop: boolean
+  offsetY: number
+  width: number
+  wiggleDur: number
+  wiggleDelay: number
+  wiggleDeg: number
+}
+
+function buildRandomPlacements(count: number): ReelPlacement[] {
+  const placements: ReelPlacement[] = []
+  let cursorX = 36 + Math.round(Math.random() * 48)
+  const heroSlot = Math.floor(Math.random() * count)
+
+  for (let i = 0; i < count; i++) {
+    const isHero = i === heroSlot
+    const width = isHero ? Math.round(220 + Math.random() * 50) : Math.round(148 + Math.random() * 48)
+    const alignTop = i === 0 ? Math.random() < 0.6 : !placements[i - 1].alignTop ? true : Math.random() < 0.35
+    const offsetY = isHero ? Math.round(Math.random() * 24) : Math.round(18 + Math.random() * 58)
+    placements.push({
+      left: cursorX,
+      alignTop,
+      offsetY,
+      width,
+      wiggleDur: Number((4.4 + Math.random() * 2.6).toFixed(2)),
+      wiggleDelay: Number((-Math.random() * 5).toFixed(2)),
+      wiggleDeg: Number(((Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55)).toFixed(2)),
+    })
+    cursorX += width + Math.round(90 + Math.random() * 140)
+  }
+
+  return placements
+}
+
 function Showreel() {
   const { t, lang } = useRestI18n()
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [reels] = useState<FrameItem[]>(() => shuffleReels(SHOWREELS))
+  const [placements] = useState<ReelPlacement[]>(() => buildRandomPlacements(SHOWREELS.length))
   const flags = useExistingVideos(reels.map((reel) => reel.src))
   const [modalIndex, setModalIndex] = useState<number | null>(null)
+
+  const lastPlacement = placements[placements.length - 1]
+  const trackWidth = lastPlacement ? lastPlacement.left + lastPlacement.width + 120 : 2000
 
   useEffect(() => {
     const section = sectionRef.current
@@ -581,7 +620,7 @@ function Showreel() {
       </svg>
 
       <div ref={stageRef} className="reel-gallery-stage">
-        <div ref={trackRef} className="reel-gallery-track">
+        <div ref={trackRef} className="reel-gallery-track" style={{ '--track-width': `${trackWidth}px` } as CSSProperties}>
           <header className="reel-editorial">
             <p className="rest-eyebrow">{t('showreelEyebrow')}</p>
             <h2 className="reel-editorial__quote">{t('showreelTitle')}</h2>
@@ -591,8 +630,18 @@ function Showreel() {
           {reels.map((reel, index) => {
             const title = translate(reel.title, lang)
             const available = flags?.[index] === true
+            const place = placements[index]
+            const slotStyle = {
+              '--slot-left': `${place.left}px`,
+              '--slot-width': `${place.width}px`,
+              '--slot-top': place.alignTop ? `${place.offsetY}px` : 'auto',
+              '--slot-bottom': place.alignTop ? 'auto' : `${place.offsetY}px`,
+              '--wiggle-dur': `${place.wiggleDur}s`,
+              '--wiggle-delay': `${place.wiggleDelay}s`,
+              '--wiggle-deg': `${place.wiggleDeg}deg`,
+            } as CSSProperties
             return (
-              <article key={reel.id} className={`reel-slot reel-slot--${index + 1}`}>
+              <article key={reel.id} className={`reel-slot reel-slot--${index + 1}`} style={slotStyle}>
                 <p className="reel-slot__meta">
                   <span>{title}, {reel.year}</span>
                 </p>
