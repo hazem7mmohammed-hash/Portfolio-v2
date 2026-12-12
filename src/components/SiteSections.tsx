@@ -531,12 +531,14 @@ function buildRandomPlacements(count: number): ReelPlacement[] {
   const placements: ReelPlacement[] = []
   let cursorX = 36 + Math.round(Math.random() * 48)
   const heroSlot = Math.floor(Math.random() * count)
+  const startTop = Math.random() < 0.5
 
   for (let i = 0; i < count; i++) {
     const isHero = i === heroSlot
-    const width = isHero ? Math.round(220 + Math.random() * 50) : Math.round(148 + Math.random() * 48)
-    const alignTop = i === 0 ? Math.random() < 0.6 : !placements[i - 1].alignTop ? true : Math.random() < 0.35
-    const offsetY = isHero ? Math.round(Math.random() * 24) : Math.round(18 + Math.random() * 58)
+    const width = isHero ? Math.round(220 + Math.random() * 44) : Math.round(148 + Math.random() * 44)
+    const alignTop = i % 2 === 0 ? startTop : !startTop
+    const staggerStep = (i * 19) % 46
+    const offsetY = isHero ? Math.round(4 + Math.random() * 16) : Math.round(14 + staggerStep + Math.random() * 18)
     placements.push({
       left: cursorX,
       alignTop,
@@ -546,7 +548,7 @@ function buildRandomPlacements(count: number): ReelPlacement[] {
       wiggleDelay: Number((-Math.random() * 5).toFixed(2)),
       wiggleDeg: Number(((Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55)).toFixed(2)),
     })
-    cursorX += width + Math.round(90 + Math.random() * 140)
+    cursorX += width + Math.round(95 + Math.random() * 135)
   }
 
   return placements
