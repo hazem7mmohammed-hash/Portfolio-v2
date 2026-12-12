@@ -529,16 +529,16 @@ interface ReelPlacement {
 
 function buildRandomPlacements(count: number): ReelPlacement[] {
   const placements: ReelPlacement[] = []
-  let cursorX = 36 + Math.round(Math.random() * 48)
-  const heroSlot = Math.floor(Math.random() * count)
-  const startTop = Math.random() < 0.5
+  let cursorX = 56 + Math.round(Math.random() * 60)
+  const heroSlot = 1 + Math.floor(Math.random() * Math.max(1, count - 1))
 
   for (let i = 0; i < count; i++) {
     const isHero = i === heroSlot
-    const width = isHero ? Math.round(220 + Math.random() * 44) : Math.round(148 + Math.random() * 44)
-    const alignTop = i % 2 === 0 ? startTop : !startTop
-    const staggerStep = (i * 19) % 46
-    const offsetY = isHero ? Math.round(4 + Math.random() * 16) : Math.round(14 + staggerStep + Math.random() * 18)
+    const width = isHero ? Math.round(215 + Math.random() * 40) : Math.round(150 + Math.random() * 38)
+    // Strictly alternate bottom -> top -> bottom so slot 0 sits below the top-left editorial header
+    const alignTop = i % 2 === 1
+    const staggerStep = (i * 17) % 36
+    const offsetY = isHero ? Math.round(8 + Math.random() * 18) : Math.round(16 + staggerStep + Math.random() * 18)
     placements.push({
       left: cursorX,
       alignTop,
@@ -548,7 +548,7 @@ function buildRandomPlacements(count: number): ReelPlacement[] {
       wiggleDelay: Number((-Math.random() * 5).toFixed(2)),
       wiggleDeg: Number(((Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55)).toFixed(2)),
     })
-    cursorX += width + Math.round(95 + Math.random() * 135)
+    cursorX += width + Math.round(180 + Math.random() * 120)
   }
 
   return placements
@@ -601,7 +601,16 @@ function Showreel() {
     ro.observe(stage)
     ro.observe(track)
 
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && Math.abs(event.deltaX) > 0) {
+        event.preventDefault()
+        window.scrollBy({ top: event.deltaX, behavior: 'auto' })
+      }
+    }
+    section.addEventListener('wheel', onWheel, { passive: false })
+
     return () => {
+      section.removeEventListener('wheel', onWheel)
       ro.disconnect()
       ctx.revert()
     }
