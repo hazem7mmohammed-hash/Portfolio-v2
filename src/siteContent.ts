@@ -222,6 +222,48 @@ export const FULL_VIDEOS: FrameItem[] = [
     year: '2026',
     src: asset('videos/full/arrogance-sfx.mp4'),
   },
+  {
+    id: 'full-cut-00',
+    title: { en: 'Cut 00', ar: 'مونتاج 00' },
+    duration: '0:22',
+    year: '2026',
+    src: asset('videos/full/cut-00.mp4'),
+  },
+  {
+    id: 'full-cut-05',
+    title: { en: 'Cut 05', ar: 'مونتاج 05' },
+    duration: '0:36',
+    year: '2026',
+    src: asset('videos/full/cut-05.mp4'),
+  },
+  {
+    id: 'full-bb-edit',
+    title: { en: 'BB Edit', ar: 'مونتاج BB' },
+    duration: '0:27',
+    year: '2026',
+    src: asset('videos/full/bb-edit.mp4'),
+  },
+  {
+    id: 'full-before-edit',
+    title: { en: 'Before & After Cut', ar: 'مونتاج قبل وبعد' },
+    duration: '0:40',
+    year: '2026',
+    src: asset('videos/full/before-edit.mp4'),
+  },
+  {
+    id: 'full-beforee-edit',
+    title: { en: 'Before Cut II', ar: 'مونتاج قبل — نسخة 2' },
+    duration: '0:22',
+    year: '2026',
+    src: asset('videos/full/beforee-edit.mp4'),
+  },
+  {
+    id: 'full-chess-restaurants',
+    title: { en: 'Chess & Restaurants', ar: 'مطاعم شطرنج' },
+    duration: '0:37',
+    year: '2026',
+    src: asset('videos/full/chess-restaurants.mp4'),
+  },
 ]
 
 export const FRAMES: FrameItem[] = [
