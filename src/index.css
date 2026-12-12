@@ -324,7 +324,7 @@ img {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
   filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
-  animation: portraitIn 1.5s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: portraitIn 1.85s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ---------- Left intro ---------- */
@@ -565,13 +565,15 @@ img {
 }
 
 @keyframes portraitIn {
-  from {
+  0% {
     opacity: 0;
-    transform: scale(1.03) translateY(18px);
+    transform: translateY(72px) scale(0.94);
+    filter: brightness(0.42) contrast(1.15) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
   }
-  to {
+  100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0) scale(1);
+    filter: brightness(1) contrast(1) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
   }
 }
 
