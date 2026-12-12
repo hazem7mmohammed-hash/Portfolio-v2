@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -457,15 +458,18 @@ function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; availabl
   }, [onClose])
 
   useEffect(() => {
-    if (!available || failed) return
     const video = videoRef.current
-    if (!video) return
+    if (!available || failed || !video) return
     video.muted = false
     video.volume = 1
     void video.play().catch(() => {})
+    return () => {
+      video.pause()
+      video.currentTime = 0
+    }
   }, [available, failed, reel.src])
 
-  return (
+  return createPortal(
     <div className="rest-modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="rest-modal__panel" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="rest-modal__close" onClick={onClose} autoFocus>
@@ -499,7 +503,8 @@ function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; availabl
           </dl>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
