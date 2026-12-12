@@ -254,28 +254,25 @@ img {
   text-align: center;
   white-space: nowrap;
   user-select: none;
-  color: #6b0806;
-  -webkit-text-fill-color: #6b0806;
-  -webkit-text-stroke: 0;
+  color: #e10600;
+  -webkit-text-fill-color: #e10600;
+  -webkit-text-stroke: 0.006em currentColor;
+  paint-order: stroke fill;
   pointer-events: none;
 }
 
 .hero__word-char {
   display: inline-block;
   font-stretch: 70%;
-  transform: scaleY(1.72);
+  transform: scaleY(2.25);
   transform-origin: 50% 0%;
   will-change: font-stretch, font-weight;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 88%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 
 .hero__word-char-in {
   display: inline-block;
-  background: linear-gradient(to bottom, rgba(135, 10, 8, 0.56) 0%, rgba(72, 4, 4, 0.34) 52%, rgba(12, 0, 0, 0.04) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
   animation: charRise 1.75s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(0.35s + var(--i, 0) * 0.085s);
 }
