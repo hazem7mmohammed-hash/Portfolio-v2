@@ -154,6 +154,13 @@ export const SHOWREELS: FrameItem[] = [
     year: '2026',
     src: asset('videos/showreel/why-should-you-hire-me.mp4'),
   },
+  {
+    id: 'showreel-show',
+    title: { en: 'Showreel Cut IV', ar: 'شوريل — نسخة 4' },
+    duration: '0:51',
+    year: '2026',
+    src: asset('videos/showreel/show.mp4'),
+  },
 ]
 
 export const SHOWREEL_SRC = SHOWREELS[0].src
@@ -304,6 +311,13 @@ export const BEFORE_AFTERS: FrameItem[] = [
     duration: '0:34',
     year: '2026',
     src: asset('videos/before-after-2.mp4'),
+  },
+  {
+    id: 'ba-3',
+    title: { en: 'B&A 03', ar: 'قبل وبعد 03' },
+    duration: '0:17',
+    year: '2026',
+    src: asset('videos/before-after-3.mp4'),
   },
 ]
 

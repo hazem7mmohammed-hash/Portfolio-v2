@@ -534,6 +534,7 @@ function Showreel() {
 
 function FullVideos() {
   const { t, lang } = useRestI18n()
+  const [fullVideos] = useState<FrameItem[]>(() => shuffleReels(FULL_VIDEOS))
   const [activeIndex, setActiveIndex] = useState(2)
   const [playingIndex, setPlayingIndex] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
@@ -543,7 +544,7 @@ function FullVideos() {
   const wheelAccum = useRef(0)
   const wheelLockUntil = useRef(0)
 
-  const total = FULL_VIDEOS.length
+  const total = fullVideos.length
   const prev = useCallback(() => {
     setPlayingIndex(null)
     setActiveIndex((i) => (i - 1 + total) % total)
@@ -628,7 +629,7 @@ function FullVideos() {
         onPointerUp={onPointerUp}
       >
         <div ref={arcRef} className="fv-arc">
-          {FULL_VIDEOS.map((item, index) => {
+          {fullVideos.map((item, index) => {
             let offset = index - activeIndex
             const half = total / 2
             if (offset > half) offset -= total
