@@ -534,11 +534,11 @@ function buildRandomPlacements(count: number): ReelPlacement[] {
 
   for (let i = 0; i < count; i++) {
     const isHero = i === heroSlot
-    const width = isHero ? Math.round(245 + Math.random() * 40) : Math.round(180 + Math.random() * 40)
+    const width = isHero ? Math.round(310 + Math.random() * 45) : Math.round(240 + Math.random() * 45)
     // Strictly alternate bottom -> top -> bottom so slot 0 sits below the top-left editorial header
     const alignTop = i % 2 === 1
-    const staggerStep = (i * 15) % 28
-    const offsetY = isHero ? Math.round(4 + Math.random() * 12) : Math.round(12 + staggerStep + Math.random() * 14)
+    const staggerStep = (i * 11) % 20
+    const offsetY = isHero ? Math.round(4 + Math.random() * 10) : Math.round(8 + staggerStep + Math.random() * 12)
     placements.push({
       left: cursorX,
       alignTop,
