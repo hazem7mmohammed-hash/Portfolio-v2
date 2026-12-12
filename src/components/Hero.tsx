@@ -297,9 +297,9 @@ export function Hero() {
     if (!section) return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    if (reduceMotion || !finePointer) return
+    if (reduceMotion) return
 
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const layers = Array.from(section.querySelectorAll<HTMLElement>('[data-pointer]')).map((el) => ({
       el,
       depth: Number(el.dataset.pointer) || 0,
@@ -309,6 +309,9 @@ export function Hero() {
     const target = { x: 0, y: 0 }
     const current = { x: 0, y: 0 }
     let frame = 0
+    let baseGamma: number | null = null
+    let baseBeta: number | null = null
+    let gyroAttached = false
 
     const render = () => {
       current.x += (target.x - current.x) * 0.08
@@ -339,13 +342,61 @@ export function Hero() {
       kick()
     }
 
-    section.addEventListener('pointermove', onMove, { passive: true })
-    section.addEventListener('pointerleave', onLeave)
+    const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+    const onOrientation = (event: DeviceOrientationEvent) => {
+      if (event.gamma == null || event.beta == null) return
+      if (baseGamma === null) baseGamma = event.gamma
+      if (baseBeta === null) baseBeta = event.beta
+      const dx = clamp((event.gamma - baseGamma) / 26, -1, 1)
+      const dy = clamp((event.beta - baseBeta) / 26, -1, 1)
+      target.x = dx
+      target.y = dy
+      kick()
+    }
+
+    const attachGyro = () => {
+      if (gyroAttached) return
+      gyroAttached = true
+      window.addEventListener('deviceorientation', onOrientation, { passive: true })
+    }
+
+    const OrientationEvent = window.DeviceOrientationEvent as
+      | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted' | 'denied'> })
+      | undefined
+
+    const onFirstTouch = () => {
+      if (OrientationEvent && typeof OrientationEvent.requestPermission === 'function') {
+        void OrientationEvent.requestPermission()
+          .then((res) => {
+            if (res === 'granted') attachGyro()
+          })
+          .catch(() => {})
+      }
+    }
+
+    if (finePointer) {
+      section.addEventListener('pointermove', onMove, { passive: true })
+      section.addEventListener('pointerleave', onLeave)
+    }
+
+    if (OrientationEvent) {
+      if (typeof OrientationEvent.requestPermission === 'function') {
+        window.addEventListener('touchstart', onFirstTouch, { once: true, passive: true })
+      } else {
+        attachGyro()
+      }
+    }
 
     return () => {
       cancelAnimationFrame(frame)
-      section.removeEventListener('pointermove', onMove)
-      section.removeEventListener('pointerleave', onLeave)
+      if (finePointer) {
+        section.removeEventListener('pointermove', onMove)
+        section.removeEventListener('pointerleave', onLeave)
+      }
+      window.removeEventListener('touchstart', onFirstTouch)
+      if (gyroAttached) {
+        window.removeEventListener('deviceorientation', onOrientation)
+      }
       for (const { el } of layers) {
         el.style.transform = ''
       }
