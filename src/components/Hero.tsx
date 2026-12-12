@@ -311,6 +311,9 @@ export function Hero() {
     let frame = 0
     let baseGamma: number | null = null
     let baseBeta: number | null = null
+    let baseAx: number | null = null
+    let baseAy: number | null = null
+    let hasOrientation = false
     let gyroAttached = false
 
     const render = () => {
@@ -346,12 +349,22 @@ export function Hero() {
     const onOrientation = (event: DeviceOrientationEvent) => {
       if (event.gamma == null || event.beta == null) return
       if (baseGamma === null && baseBeta === null && event.gamma === 0 && event.beta === 0) return
+      hasOrientation = true
       if (baseGamma === null) baseGamma = event.gamma
       if (baseBeta === null) baseBeta = event.beta
-      const dx = clamp((event.gamma - baseGamma) / 16, -1, 1)
-      const dy = clamp((event.beta - baseBeta) / 16, -1, 1)
-      target.x = dx
-      target.y = dy
+      target.x = clamp((event.gamma - baseGamma) / 16, -1, 1)
+      target.y = clamp((event.beta - baseBeta) / 16, -1, 1)
+      kick()
+    }
+
+    const onMotion = (event: DeviceMotionEvent) => {
+      if (hasOrientation) return
+      const g = event.accelerationIncludingGravity
+      if (!g || g.x == null || g.y == null) return
+      if (baseAx === null) baseAx = g.x
+      if (baseAy === null) baseAy = g.y
+      target.x = clamp(-(g.x - baseAx) / 4.2, -1, 1)
+      target.y = clamp((g.y - baseAy) / 4.2, -1, 1)
       kick()
     }
 
@@ -359,6 +372,8 @@ export function Hero() {
       if (gyroAttached) return
       gyroAttached = true
       window.addEventListener('deviceorientation', onOrientation, { passive: true })
+      window.addEventListener('deviceorientationabsolute', onOrientation as EventListener, { passive: true })
+      window.addEventListener('devicemotion', onMotion, { passive: true })
     }
 
     const OrientationEvent = window.DeviceOrientationEvent as
@@ -387,6 +402,8 @@ export function Hero() {
       } else {
         attachGyro()
       }
+    } else if ('DeviceMotionEvent' in window) {
+      attachGyro()
     }
 
     return () => {
@@ -399,6 +416,8 @@ export function Hero() {
       window.removeEventListener('touchend', onUserTap)
       if (gyroAttached) {
         window.removeEventListener('deviceorientation', onOrientation)
+        window.removeEventListener('deviceorientationabsolute', onOrientation as EventListener)
+        window.removeEventListener('devicemotion', onMotion)
       }
       for (const { el } of layers) {
         el.style.transform = ''
