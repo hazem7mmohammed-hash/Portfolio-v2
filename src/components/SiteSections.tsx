@@ -695,8 +695,12 @@ function FullVideos() {
   const flags = useExistingVideos(FULL_VIDEO_SOURCES)
   const [activeIndex, setActiveIndex] = useState(2)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const [paused, setPaused] = useState(false)
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const arcRef = useRef<HTMLDivElement | null>(null)
   const dragStartX = useRef<number | null>(null)
+  const wheelAccum = useRef(0)
+  const wheelLockUntil = useRef(0)
 
   useEffect(() => {
     const stage = stageRef.current
@@ -749,8 +753,44 @@ function FullVideos() {
   }, [])
 
   const total = FULL_VIDEOS.length
-  const prev = () => setActiveIndex((i) => (i - 1 + total) % total)
-  const next = () => setActiveIndex((i) => (i + 1) % total)
+  const prev = useCallback(() => setActiveIndex((i) => (i - 1 + total) % total), [total])
+  const next = useCallback(() => setActiveIndex((i) => (i + 1) % total), [total])
+
+  useEffect(() => {
+    if (paused || modalIndex !== null) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') next()
+    }, 3600)
+
+    return () => window.clearInterval(id)
+  }, [paused, modalIndex, next])
+
+  useEffect(() => {
+    const arc = arcRef.current
+    if (!arc) return
+
+    const onWheel = (event: WheelEvent) => {
+      const primary = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+      if (!primary) return
+      event.preventDefault()
+
+      const now = performance.now()
+      if (now < wheelLockUntil.current) return
+
+      wheelAccum.current += primary
+      if (Math.abs(wheelAccum.current) >= 40) {
+        if (wheelAccum.current > 0) next()
+        else prev()
+        wheelAccum.current = 0
+        wheelLockUntil.current = now + 220
+      }
+    }
+
+    arc.addEventListener('wheel', onWheel, { passive: false })
+    return () => arc.removeEventListener('wheel', onWheel)
+  }, [next, prev])
 
   const handleCardClick = (index: number) => {
     if (index === activeIndex) {
@@ -784,10 +824,14 @@ function FullVideos() {
       <div
         ref={stageRef}
         className="fv-stage"
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
-        <div className="fv-arc">
+        <div ref={arcRef} className="fv-arc">
           {FULL_VIDEOS.map((item, index) => {
             let offset = index - activeIndex
             const half = total / 2
