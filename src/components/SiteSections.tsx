@@ -21,7 +21,6 @@ import {
 import type { FrameItem, Lang, LocalizedString, Project, ProjectCategory, RestKey } from '../siteContent'
 
 const PROJECT_SOURCES = PROJECTS.map((project) => project.src)
-const SHOWREEL_SOURCES = SHOWREELS.map((reel) => reel.src)
 const FRAME_SOURCES = FRAMES.map((frame) => frame.src)
 const BA_SOURCES = BEFORE_AFTERS.map((item) => item.src)
 const SFX_SOURCES = SFX_CLIPS.map((item) => item.src)
@@ -267,7 +266,7 @@ function PreviewVideo({
     const video = ref.current
     if (!video) return
     video.pause()
-    video.currentTime = 0
+    video.currentTime = 0.1
   }
 
   if (failed) return <MediaPlaceholder title={title} source={sourceName(src)} text="Media unavailable" />
@@ -284,6 +283,11 @@ function PreviewVideo({
       controls={controls}
       playsInline
       preload="metadata"
+      onLoadedMetadata={(e) => {
+        if (!controls && e.currentTarget.currentTime === 0) {
+          e.currentTarget.currentTime = 0.1
+        }
+      }}
       onMouseEnter={playPreview}
       onMouseLeave={stopPreview}
       onFocus={playPreview}
@@ -436,6 +440,8 @@ function SelectedProjects() {
 function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; available: boolean; onClose: () => void }) {
   const { t, lang } = useRestI18n()
   const title = translate(reel.title, lang)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -450,6 +456,15 @@ function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; availabl
     }
   }, [onClose])
 
+  useEffect(() => {
+    if (!available || failed) return
+    const video = videoRef.current
+    if (!video) return
+    video.muted = false
+    video.volume = 1
+    void video.play().catch(() => {})
+  }, [available, failed, reel.src])
+
   return (
     <div className="rest-modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="rest-modal__panel" onClick={(event) => event.stopPropagation()}>
@@ -458,8 +473,19 @@ function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; availabl
           <span>{t('close')}</span>
         </button>
         <div className="rest-modal__media">
-          {available ? (
-            <PreviewVideo src={reel.src} title={title} controls muted={false} className="rest-modal__video" />
+          {available && !failed ? (
+            <video
+              ref={videoRef}
+              src={reel.src}
+              title={title}
+              aria-label={title}
+              controls
+              autoPlay
+              playsInline
+              preload="auto"
+              className="rest-modal__video"
+              onError={() => setFailed(true)}
+            />
           ) : (
             <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
           )}
@@ -477,12 +503,22 @@ function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; availabl
   )
 }
 
+function shuffleReels(items: FrameItem[]): FrameItem[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
 function Showreel() {
   const { t, lang } = useRestI18n()
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
-  const flags = useExistingVideos(SHOWREEL_SOURCES)
+  const [reels] = useState<FrameItem[]>(() => shuffleReels(SHOWREELS))
+  const flags = useExistingVideos(reels.map((reel) => reel.src))
   const [modalIndex, setModalIndex] = useState<number | null>(null)
 
   useEffect(() => {
@@ -514,7 +550,7 @@ function Showreel() {
     return () => ctx.revert()
   }, [])
 
-  const modalReel = modalIndex !== null ? SHOWREELS[modalIndex] : null
+  const modalReel = modalIndex !== null ? reels[modalIndex] : null
 
   return (
     <section id="showreel" ref={sectionRef} className="rest-section rest-section--showreel">
@@ -523,7 +559,7 @@ function Showreel() {
       </div>
       <div ref={stageRef} className="reel-gallery-stage">
         <div ref={trackRef} className="reel-gallery-track">
-          {SHOWREELS.map((reel, index) => {
+          {reels.map((reel, index) => {
             const title = translate(reel.title, lang)
             const available = flags?.[index] === true
             return (
