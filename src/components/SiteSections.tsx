@@ -532,22 +532,33 @@ function Showreel() {
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
       const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth)
+      const isRtl = () => getComputedStyle(section).direction === 'rtl'
       gsap.to(track, {
-        x: () => -getDistance(),
+        x: () => {
+          const dist = getDistance()
+          return isRtl() ? dist : -dist
+        },
         ease: 'none',
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.max(400, getDistance())}`,
+          end: () => `+=${Math.max(300, getDistance())}`,
           pin: true,
-          scrub: 1,
+          pinSpacing: true,
+          scrub: 0.8,
           invalidateOnRefresh: true,
-          anticipatePin: 1,
         },
       })
     }, section)
 
-    return () => ctx.revert()
+    const ro = new ResizeObserver(() => ScrollTrigger.refresh())
+    ro.observe(stage)
+    ro.observe(track)
+
+    return () => {
+      ro.disconnect()
+      ctx.revert()
+    }
   }, [])
 
   const modalReel = modalIndex !== null ? reels[modalIndex] : null
