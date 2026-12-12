@@ -37,7 +37,7 @@
 .rest-media-placeholder code { max-width: 100%; overflow-wrap: anywhere; color: #d6aaa4; font-size: 9px; letter-spacing: .03em; text-transform: none; }
 .rest-media-placeholder__icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--rest-red-line); border-radius: 50%; color: var(--rest-red-hot); }
 
-.rest-language { display: flex; justify-content: flex-end; padding-block: 14px; padding-inline: clamp(20px,4vw,56px); border-top: 1px solid var(--rest-line); border-bottom: 1px solid var(--rest-line); background: transparent; }
+.rest-language { display: flex; justify-content: flex-end; padding-block: 14px; padding-inline: clamp(20px,4vw,56px); border-top: 1px solid var(--rest-line); border-bottom: 1px solid var(--rest-line); background: rgba(5, 5, 5, 0.55); backdrop-filter: blur(8px); }
 .rest-language button { min-width: 72px; min-height: 38px; border: 1px solid var(--rest-line); border-radius: 999px; background: transparent; color: var(--rest-muted); font-size: 10px; letter-spacing: .12em; cursor: pointer; }
 .rest-language button:hover, .rest-language button:focus-visible { border-color: var(--rest-red); color: var(--rest-ink); }
 .rest-language + .rest-section { border-top: 0; }
