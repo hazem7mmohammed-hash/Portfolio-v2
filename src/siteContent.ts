@@ -158,6 +158,51 @@ export const SHOWREELS: FrameItem[] = [
 
 export const SHOWREEL_SRC = SHOWREELS[0].src
 
+export const FULL_VIDEOS: FrameItem[] = [
+  {
+    id: 'full-video-1',
+    title: { en: 'Full Edit 01', ar: 'فيديو كامل 01' },
+    duration: '0:40',
+    year: '2026',
+    src: asset('videos/full/video-1.mp4'),
+  },
+  {
+    id: 'full-video-2',
+    title: { en: 'Full Edit 02', ar: 'فيديو كامل 02' },
+    duration: '0:44',
+    year: '2026',
+    src: asset('videos/full/video-2.mp4'),
+  },
+  {
+    id: 'full-video-5',
+    title: { en: 'Full Edit 03', ar: 'فيديو كامل 03' },
+    duration: '1:02',
+    year: '2026',
+    src: asset('videos/full/video-5.mp4'),
+  },
+  {
+    id: 'full-video-6',
+    title: { en: 'Full Edit 04', ar: 'فيديو كامل 04' },
+    duration: '0:56',
+    year: '2026',
+    src: asset('videos/full/video-6.mp4'),
+  },
+  {
+    id: 'full-fonts',
+    title: { en: 'Typography & Fonts', ar: 'فونتات وتايبوجرافي' },
+    duration: '0:28',
+    year: '2026',
+    src: asset('videos/full/fonts-reel.mp4'),
+  },
+  {
+    id: 'full-editor-mind',
+    title: { en: 'Inside the Editor’s Mind', ar: 'دماغ المونتير' },
+    duration: '1:10',
+    year: '2026',
+    src: asset('videos/full/editor-mind.mp4'),
+  },
+]
+
 export const FRAMES: FrameItem[] = [
   {
     id: 'frame-1',
@@ -357,6 +402,12 @@ export const COPY = {
     showreelLabel: 'Showreel',
     showreelPlay: 'Play showreel',
     showreelMissingSource: 'public/videos/showreel.mp4',
+    fullVideosEyebrow: '03B — Full Videos',
+    fullVideosTitle: 'Full Videos',
+    fullVideosSubtitle: 'Complete edits in full vertical format — click any card to focus or watch with sound.',
+    fullVideosLabel: 'Full Video',
+    fullVideosPrev: 'Previous video',
+    fullVideosNext: 'Next video',
     recentEyebrow: '04 — Recent Frames',
     recentTitle: 'Fresh cuts, straight off the timeline',
     recentSubtitle: 'Latest frames from recent edits — hover to play.',
@@ -437,6 +488,12 @@ export const COPY = {
     showreelLabel: 'الشوريل',
     showreelPlay: 'تشغيل الشوريل',
     showreelMissingSource: 'public/videos/showreel.mp4',
+    fullVideosEyebrow: '03B — فيديوهات كاملة',
+    fullVideosTitle: 'فيديوهات كاملة',
+    fullVideosSubtitle: 'مونتاجات كاملة بالوضع الرأسي — اضغط على أي فيديو للتركيز أو المشاهدة بالصوت.',
+    fullVideosLabel: 'فيديو كامل',
+    fullVideosPrev: 'الفيديو السابق',
+    fullVideosNext: 'الفيديو التالي',
     recentEyebrow: '04 — لقطات حديثة',
     recentTitle: 'لقطات جديدة من شريط الزمن',
     recentSubtitle: 'أحدث اللقطات من مونتاجات حديثة — مرّر لمشاهدتها.',

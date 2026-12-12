@@ -10,6 +10,7 @@ import {
   EDUCATION,
   FRAMES,
   FREELANCE_EXPERIENCE,
+  FULL_VIDEOS,
   PROCESS,
   PROFILE,
   PROJECTS,
@@ -22,6 +23,7 @@ import {
 import type { FrameItem, Lang, LocalizedString, Project, ProjectCategory, RestKey } from '../siteContent'
 
 const PROJECT_SOURCES = PROJECTS.map((project) => project.src)
+const FULL_VIDEO_SOURCES = FULL_VIDEOS.map((item) => item.src)
 const FRAME_SOURCES = FRAMES.map((frame) => frame.src)
 const BA_SOURCES = BEFORE_AFTERS.map((item) => item.src)
 const SFX_SOURCES = SFX_CLIPS.map((item) => item.src)
@@ -688,6 +690,116 @@ function Showreel() {
   )
 }
 
+function FullVideos() {
+  const { t, lang } = useRestI18n()
+  const flags = useExistingVideos(FULL_VIDEO_SOURCES)
+  const [activeIndex, setActiveIndex] = useState(2)
+  const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const dragStartX = useRef<number | null>(null)
+
+  const prev = () => setActiveIndex((i) => Math.max(0, i - 1))
+  const next = () => setActiveIndex((i) => Math.min(FULL_VIDEOS.length - 1, i + 1))
+
+  const handleCardClick = (index: number) => {
+    if (index === activeIndex) {
+      setModalIndex(index)
+    } else {
+      setActiveIndex(index)
+    }
+  }
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    dragStartX.current = event.clientX
+  }
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return
+    const delta = event.clientX - dragStartX.current
+    dragStartX.current = null
+    if (Math.abs(delta) > 48) {
+      if (delta < 0) next()
+      else prev()
+    }
+  }
+
+  const modalItem = modalIndex !== null ? FULL_VIDEOS[modalIndex] : null
+
+  return (
+    <section id="full-videos" className="rest-section rest-section--full-videos">
+      <div className="rest-shell">
+        <SectionHead eyebrow={t('fullVideosEyebrow')} title={t('fullVideosTitle')} subtitle={t('fullVideosSubtitle')} />
+      </div>
+      <div
+        className="fv-stage"
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+      >
+        <div className="fv-arc">
+          {FULL_VIDEOS.map((item, index) => {
+            const offset = index - activeIndex
+            const absOffset = Math.abs(offset)
+            const title = translate(item.title, lang)
+            const available = flags?.[index] === true
+            const isCenter = offset === 0
+            const cardStyle = {
+              '--fv-offset': offset,
+              '--fv-abs': absOffset,
+              zIndex: 20 - absOffset,
+            } as CSSProperties
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`fv-card ${isCenter ? 'is-center' : ''}`}
+                style={cardStyle}
+                onClick={() => handleCardClick(index)}
+                aria-label={`${title} — ${item.duration}`}
+              >
+                {available ? (
+                  <PreviewVideo
+                    src={item.src}
+                    title={title}
+                    previewOnHover
+                    muted
+                    loop
+                    className="fv-card__video"
+                  />
+                ) : (
+                  <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
+                )}
+                <span className="fv-card__overlay" aria-hidden="true">
+                  <span className="fv-card__title">{title}</span>
+                  <span className="fv-card__dur">{item.duration}</span>
+                </span>
+                {isCenter && <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="fv-nav">
+          <button type="button" className="fv-nav__btn" onClick={prev} disabled={activeIndex === 0} aria-label={t('fullVideosPrev')}>
+            <IconArrow />
+          </button>
+          <span className="fv-nav__count">{String(activeIndex + 1).padStart(2, '0')} / {String(FULL_VIDEOS.length).padStart(2, '0')}</span>
+          <button type="button" className="fv-nav__btn fv-nav__btn--next" onClick={next} disabled={activeIndex === FULL_VIDEOS.length - 1} aria-label={t('fullVideosNext')}>
+            <IconArrow />
+          </button>
+        </div>
+      </div>
+
+      {modalItem && modalIndex !== null && (
+        <ShowreelModal
+          reel={modalItem}
+          available={flags?.[modalIndex] === true}
+          onClose={() => setModalIndex(null)}
+        />
+      )}
+    </section>
+  )
+}
+
 function FrameCard({ item, index, available }: { item: FrameItem; index: number; available: boolean }) {
   const { t, lang } = useRestI18n()
   const number = String(index + 1).padStart(2, '0')
@@ -984,6 +1096,7 @@ export function SiteSections() {
         <div className="rest-language"><button type="button" onClick={() => setLanguage(lang === 'en' ? 'ar' : 'en')} aria-label={t('language')}>{t('language')}</button></div>
         <SelectedProjects />
         <Showreel />
+        <FullVideos />
         <RecentFrames />
         <BeforeAfter />
         <SoundDesign />
