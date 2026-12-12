@@ -289,6 +289,26 @@ function PreviewVideo({
     }
   }, [previewOnHover, playing])
 
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    const onOtherPlay = (event: Event) => {
+      const other = (event as CustomEvent<HTMLVideoElement>).detail
+      if (other !== video) {
+        if (!video.paused) video.pause()
+        if (playing) onEnded?.()
+      }
+    }
+    window.addEventListener('portfolio:video-play', onOtherPlay)
+    return () => window.removeEventListener('portfolio:video-play', onOtherPlay)
+  }, [playing, onEnded])
+
+  const handlePlay = () => {
+    const video = ref.current
+    if (!video) return
+    window.dispatchEvent(new CustomEvent('portfolio:video-play', { detail: video }))
+  }
+
   const playPreview = () => {
     if (!previewOnHover || playing) return
     setWarmPreload('auto')
@@ -319,6 +339,7 @@ function PreviewVideo({
       controls={playing ? true : controls}
       playsInline
       preload={playing ? 'auto' : warmPreload}
+      onPlay={handlePlay}
       onMouseEnter={playPreview}
       onMouseLeave={stopPreview}
       onFocus={playPreview}
@@ -949,10 +970,9 @@ function Experience() {
 }
 
 function ContactAndFooter() {
-  const { t, lang } = useRestI18n()
+  const { t } = useRestI18n()
   const [year] = useState(() => new Date().getFullYear())
   const cvExists = useFileExists(CV_SRC)
-  const location = translate(PROFILE.location, lang)
 
   const contactLinks = [
     { id: 'email', name: t('email'), href: `mailto:${PROFILE.email}`, value: PROFILE.email, Icon: IconMail, external: false },
@@ -984,13 +1004,6 @@ function ContactAndFooter() {
             <div className="contact-unverified" aria-label={t('otherLinks')}>
               <span>{t('otherLinks')}</span><span className="contact-unverified__item">YouTube <em>{t('needsVerification')}</em></span><span className="contact-unverified__item">X <em>{t('needsVerification')}</em></span>
             </div>
-          </div>
-          <div className="contact-visual" aria-label={t('workstation')}>
-            <div className="workstation">
-              <div className="workstation__laptop"><div className="workstation__screen"><span className="workstation__bar">PORTFOLIO</span><strong>{PROFILE.name}</strong><span>{translate(PROFILE.role, lang)}</span><div className="workstation__timeline"><i /><i /><i /><i /></div><small>{PROFILE.email}</small></div></div>
-              <div className="workstation__base" />
-            </div>
-            <p className="contact-location">{location}</p>
           </div>
         </Reveal>
       </div>

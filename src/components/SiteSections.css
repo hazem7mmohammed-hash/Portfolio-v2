@@ -182,9 +182,7 @@
 .frame-card__caption h3 { margin-top:6px; font-family:var(--rest-display); font-size:1.35rem; font-weight:400; letter-spacing:.02em; text-transform:uppercase; }
 .frame-card__caption dl, .ba-card__body dl, .sfx-card__body dl { display:flex; gap:14px; margin:0; white-space:nowrap; }
 
-.ba-grid, .sfx-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,4vw,56px); }
-.ba-grid > :first-child, .sfx-grid > :first-child { grid-column:1; }
-.ba-grid > :last-child, .sfx-grid > :last-child { grid-column:3; }
+.ba-grid, .sfx-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),360px)); justify-content:center; gap:clamp(24px,4vw,56px); }
 .ba-card__media, .sfx-card__media { position:relative; aspect-ratio:9/16; overflow:hidden; border:1px solid var(--rest-line); background:#000; }
 .ba-card__media video, .ba-card__media .rest-media-placeholder, .sfx-card__media video, .sfx-card__media .rest-media-placeholder { display:block; width:100%; height:100%; }
 .ba-card__media video, .sfx-card__media video { object-fit:contain; }
@@ -249,7 +247,7 @@
 .experience-card__head > span { flex:none; border:1px solid var(--rest-line); padding:5px 8px; color:var(--rest-red-hot); font-size:8px; letter-spacing:.12em; text-transform:uppercase; }
 
 .rest-section--contact { padding-bottom:0; background:radial-gradient(ellipse 45% 55% at 100% 45%,rgba(150,0,0,.12),transparent 68%),var(--rest-panel); }
-.contact-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(280px,.8fr) minmax(300px,.85fr); gap:clamp(32px,4vw,62px); padding-bottom:clamp(64px,8vw,104px); }
+.contact-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); gap:clamp(32px,4vw,62px); padding-bottom:clamp(64px,8vw,104px); }
 .contact-intro { display:flex; flex-direction:column; align-items:flex-start; }
 .contact-title { margin:0 0 20px; max-width:640px; font-family:var(--rest-display); font-size:clamp(3.2rem,5.3vw,5.8rem); font-weight:400; letter-spacing:.005em; line-height:.88; text-transform:uppercase; }
 .contact-intro .rest-subtitle { max-width:450px; margin-bottom:24px; }
