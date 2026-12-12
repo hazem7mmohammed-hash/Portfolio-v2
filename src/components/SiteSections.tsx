@@ -789,9 +789,20 @@ function FrameCard({
   const number = String(index + 1).padStart(2, '0')
   const title = translate(item.title, lang)
   const mediaRef = useRef<HTMLDivElement | null>(null)
+  const lastSeekRef = useRef(0)
   const [scrubbing, setScrubbing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [timecode, setTimecode] = useState('00:00:00')
+
+  useEffect(() => {
+    if (!isPlaying) return
+    setScrubbing(false)
+    const box = mediaRef.current
+    if (box) {
+      box.style.setProperty('--fc-rx', '0deg')
+      box.style.setProperty('--fc-ry', '0deg')
+    }
+  }, [isPlaying])
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || isPlaying || !available) return
@@ -803,16 +814,17 @@ function FrameCard({
     const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
     const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
 
-    // 3D monitor tilt & specular sheen
-    box.style.setProperty('--fc-rx', `${((0.5 - ny) * 8).toFixed(2)}deg`)
-    box.style.setProperty('--fc-ry', `${((nx - 0.5) * 10).toFixed(2)}deg`)
+    box.style.setProperty('--fc-rx', `${((0.5 - ny) * 6).toFixed(2)}deg`)
+    box.style.setProperty('--fc-ry', `${((nx - 0.5) * 8).toFixed(2)}deg`)
     box.style.setProperty('--fc-mx', `${(nx * 100).toFixed(1)}%`)
     box.style.setProperty('--fc-my', `${(ny * 100).toFixed(1)}%`)
 
+    const now = performance.now()
     const video = box.querySelector('video')
-    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+    if (video && video.readyState >= 2 && Number.isFinite(video.duration) && video.duration > 0 && now - lastSeekRef.current > 55) {
+      lastSeekRef.current = now
       const targetTime = nx * video.duration
-      if (Math.abs(video.currentTime - targetTime) > 0.04) {
+      if (Math.abs(video.currentTime - targetTime) > 0.05) {
         video.currentTime = targetTime
       }
       setTimecode(formatTimecode(targetTime))
@@ -849,7 +861,7 @@ function FrameCard({
               <PreviewVideo
                 src={item.src}
                 title={title}
-                previewOnHover={!scrubbing}
+                previewOnHover={false}
                 muted
                 loop
                 preload="auto"
@@ -938,7 +950,7 @@ function RecentFrames() {
           <div className="nle-tracks">
             <span
               className={`nle-playhead ${activeClip !== null ? 'is-active' : ''}`}
-              style={{ left: `${playheadPercent.toFixed(2)}%` }}
+              style={{ left: `calc(34px + (100% - 34px) * ${(playheadPercent / 100).toFixed(4)})` }}
               aria-hidden="true"
             />
             <div className="nle-track-row">

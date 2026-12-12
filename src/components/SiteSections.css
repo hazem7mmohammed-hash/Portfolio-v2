@@ -167,7 +167,7 @@
 .rest-section--frames .rest-title { margin-inline:auto; }
 .rest-section--frames .rest-subtitle { max-width:560px; margin-inline:auto; text-align:center; }
 
-.recent-track { display:flex; justify-content:safe center; gap:clamp(18px,2.4vw,32px); margin-inline:calc(clamp(20px,4vw,56px)*-.15); padding:10px 4px 24px; overflow-x:auto; scroll-padding-inline:20px; scroll-snap-type:x proximity; scrollbar-color:var(--rest-red) #111; perspective: 1100px; }
+.recent-track { display:flex; justify-content:safe center; gap:clamp(18px,2.4vw,32px); margin-inline:calc(clamp(20px,4vw,56px)*-.15); padding:16px 4px 28px; overflow:visible; perspective: 1100px; }
 .recent-track .frame-card { flex:0 0 min(300px,76vw); scroll-snap-align:start; }
 .frame-card__trigger { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .frame-card__trigger:hover .fv-card__play, .frame-card__trigger:focus-visible .fv-card__play { background: var(--rest-red); border-color: var(--rest-red-hot); transform: translate(-50%, -50%) scale(1.08); }
