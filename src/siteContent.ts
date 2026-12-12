@@ -201,6 +201,27 @@ export const FULL_VIDEOS: FrameItem[] = [
     year: '2026',
     src: asset('videos/full/editor-mind.mp4'),
   },
+  {
+    id: 'full-your-actions',
+    title: { en: 'Your Actions', ar: 'أفعالك' },
+    duration: '0:41',
+    year: '2026',
+    src: asset('videos/full/your-actions.mp4'),
+  },
+  {
+    id: 'full-most-people',
+    title: { en: 'Most People', ar: 'أكثر الناس' },
+    duration: '0:26',
+    year: '2026',
+    src: asset('videos/full/most-people.mp4'),
+  },
+  {
+    id: 'full-arrogance-sfx',
+    title: { en: 'Arrogance (SFX Edit)', ar: 'الكبر — مؤثرات صوتية' },
+    duration: '0:27',
+    year: '2026',
+    src: asset('videos/full/arrogance-sfx.mp4'),
+  },
 ]
 
 export const FRAMES: FrameItem[] = [
