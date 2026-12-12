@@ -695,7 +695,58 @@ function FullVideos() {
   const flags = useExistingVideos(FULL_VIDEO_SOURCES)
   const [activeIndex, setActiveIndex] = useState(2)
   const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const dragStartX = useRef<number | null>(null)
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+
+    const target = { x: 0, y: 0 }
+    const current = { x: 0, y: 0 }
+    let frame = 0
+
+    const render = () => {
+      current.x += (target.x - current.x) * 0.08
+      current.y += (target.y - current.y) * 0.08
+      stage.style.setProperty('--fv-mx', current.x.toFixed(3))
+      stage.style.setProperty('--fv-my', current.y.toFixed(3))
+      const settling = Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001
+      frame = settling ? requestAnimationFrame(render) : 0
+    }
+
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const rect = stage.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      target.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      target.y = ((event.clientY - rect.top) / rect.height) * 2 - 1
+      kick()
+    }
+
+    const onLeave = () => {
+      target.x = 0
+      target.y = 0
+      kick()
+    }
+
+    stage.addEventListener('pointermove', onMove, { passive: true })
+    stage.addEventListener('pointerleave', onLeave)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      stage.removeEventListener('pointermove', onMove)
+      stage.removeEventListener('pointerleave', onLeave)
+      stage.style.removeProperty('--fv-mx')
+      stage.style.removeProperty('--fv-my')
+    }
+  }, [])
 
   const prev = () => setActiveIndex((i) => Math.max(0, i - 1))
   const next = () => setActiveIndex((i) => Math.min(FULL_VIDEOS.length - 1, i + 1))
@@ -730,6 +781,7 @@ function FullVideos() {
         <SectionHead eyebrow={t('fullVideosEyebrow')} title={t('fullVideosTitle')} subtitle={t('fullVideosSubtitle')} />
       </div>
       <div
+        ref={stageRef}
         className="fv-stage"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
