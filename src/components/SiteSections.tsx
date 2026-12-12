@@ -41,6 +41,7 @@ function useRestI18n() {
 
 function Reveal({ children, className = '', delay }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement | null>(null)
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const el = ref.current
@@ -49,7 +50,7 @@ function Reveal({ children, className = '', delay }: { children: ReactNode; clas
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            requestAnimationFrame(() => entry.target.classList.add('is-visible'))
+            setVisible(true)
             observer.unobserve(entry.target)
           }
         })
@@ -63,7 +64,7 @@ function Reveal({ children, className = '', delay }: { children: ReactNode; clas
   return (
     <div
       ref={ref}
-      className={`rest-reveal ${className}`}
+      className={`rest-reveal ${visible ? 'is-visible' : ''} ${className}`}
       style={delay != null ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}
