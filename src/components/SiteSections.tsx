@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -440,73 +439,37 @@ function SelectedProjects() {
   )
 }
 
-function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; available: boolean; onClose: () => void }) {
-  const { t, lang } = useRestI18n()
-  const title = translate(reel.title, lang)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
+function InlinePlayVideo({ src, title, className, onEnded }: { src: string; title: string; className?: string; onEnded?: () => void }) {
+  const ref = useRef<HTMLVideoElement | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!available || failed || !video) return
+    const video = ref.current
+    if (!video) return
     video.muted = false
     video.volume = 1
     void video.play().catch(() => {})
     return () => {
       video.pause()
-      video.currentTime = 0
     }
-  }, [available, failed, reel.src])
+  }, [src])
 
-  return createPortal(
-    <div className="rest-modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className="rest-modal__panel" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="rest-modal__close" onClick={onClose} autoFocus>
-          <IconClose />
-          <span>{t('close')}</span>
-        </button>
-        <div className="rest-modal__media">
-          {available && !failed ? (
-            <video
-              ref={videoRef}
-              src={reel.src}
-              title={title}
-              aria-label={title}
-              controls
-              autoPlay
-              playsInline
-              preload="auto"
-              className="rest-modal__video"
-              onError={() => setFailed(true)}
-            />
-          ) : (
-            <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
-          )}
-        </div>
-        <div className="rest-modal__body">
-          <p className="rest-eyebrow">{t('showreelLabel')}</p>
-          <h3 className="rest-modal__title">{title}</h3>
-          <dl className="rest-meta">
-            <div><dt>{t('year')}</dt><dd>{reel.year}</dd></div>
-            <div><dt>{t('duration')}</dt><dd>{reel.duration}</dd></div>
-          </dl>
-        </div>
-      </div>
-    </div>,
-    document.body,
+  if (failed) return <MediaPlaceholder title={title} source={sourceName(src)} text="Media unavailable" />
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      title={title}
+      aria-label={title}
+      controls
+      autoPlay
+      playsInline
+      preload="auto"
+      className={className}
+      onEnded={onEnded}
+      onError={() => setFailed(true)}
+    />
   )
 }
 
@@ -564,11 +527,20 @@ function Showreel() {
   const [reels] = useState<FrameItem[]>(() => shuffleReels(SHOWREELS))
   const [placements] = useState<ReelPlacement[]>(() => buildRandomPlacements(SHOWREELS.length))
   const flags = useExistingVideos(reels.map((reel) => reel.src))
-  const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null)
 
   const lastPlacement = placements[placements.length - 1]
   const lastCenter = lastPlacement ? lastPlacement.left + lastPlacement.width / 2 : 1800
   const trackWidth = lastPlacement ? lastPlacement.left + lastPlacement.width + 120 : 2000
+
+  useEffect(() => {
+    if (playingIndex === null) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPlayingIndex(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [playingIndex])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -620,8 +592,6 @@ function Showreel() {
     }
   }, [])
 
-  const modalReel = modalIndex !== null ? reels[modalIndex] : null
-
   return (
     <section id="showreel" ref={sectionRef} className="rest-section rest-section--showreel">
       <svg className="reel-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -645,6 +615,7 @@ function Showreel() {
           {reels.map((reel, index) => {
             const title = translate(reel.title, lang)
             const available = flags?.[index] === true
+            const isPlaying = playingIndex === index
             const place = placements[index]
             const slotStyle = {
               '--slot-left': `${place.left}px`,
@@ -656,36 +627,48 @@ function Showreel() {
               '--wiggle-deg': `${place.wiggleDeg}deg`,
             } as CSSProperties
             return (
-              <article key={reel.id} className={`reel-slot reel-slot--${index + 1}`} style={slotStyle}>
+              <article key={reel.id} className={`reel-slot reel-slot--${index + 1} ${isPlaying ? 'is-playing' : ''}`} style={slotStyle}>
                 <p className="reel-slot__meta">
                   <span>{title}, {reel.year}</span>
                 </p>
-                <button
-                  type="button"
-                  className="reel-slot__media"
-                  onClick={() => setModalIndex(index)}
-                  aria-label={`${t('showreelPlay')}: ${title}`}
-                >
-                  {available ? (
-                    <PreviewVideo src={reel.src} title={title} previewOnHover muted loop className="reel-slot__video" />
-                  ) : (
-                    <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
-                  )}
-                  <span className="reel-slot__play" aria-hidden="true"><IconPlay /></span>
-                  <span className="reel-slot__dur">{reel.duration}</span>
-                </button>
+                {isPlaying && available ? (
+                  <div className="reel-slot__media is-playing">
+                    <InlinePlayVideo
+                      src={reel.src}
+                      title={title}
+                      className="reel-slot__video"
+                      onEnded={() => setPlayingIndex(null)}
+                    />
+                    <button
+                      type="button"
+                      className="inline-video-close"
+                      onClick={() => setPlayingIndex(null)}
+                      aria-label={t('close')}
+                    >
+                      <IconClose />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="reel-slot__media"
+                    onClick={() => setPlayingIndex(index)}
+                    aria-label={`${t('showreelPlay')}: ${title}`}
+                  >
+                    {available ? (
+                      <PreviewVideo src={reel.src} title={title} previewOnHover muted loop className="reel-slot__video" />
+                    ) : (
+                      <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
+                    )}
+                    <span className="reel-slot__play" aria-hidden="true"><IconPlay /></span>
+                    <span className="reel-slot__dur">{reel.duration}</span>
+                  </button>
+                )}
               </article>
             )
           })}
         </div>
       </div>
-      {modalReel && modalIndex !== null && (
-        <ShowreelModal
-          reel={modalReel}
-          available={flags?.[modalIndex] === true}
-          onClose={() => setModalIndex(null)}
-        />
-      )}
     </section>
   )
 }
@@ -694,7 +677,7 @@ function FullVideos() {
   const { t, lang } = useRestI18n()
   const flags = useExistingVideos(FULL_VIDEO_SOURCES)
   const [activeIndex, setActiveIndex] = useState(2)
-  const [modalIndex, setModalIndex] = useState<number | null>(null)
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const arcRef = useRef<HTMLDivElement | null>(null)
@@ -753,11 +736,17 @@ function FullVideos() {
   }, [])
 
   const total = FULL_VIDEOS.length
-  const prev = useCallback(() => setActiveIndex((i) => (i - 1 + total) % total), [total])
-  const next = useCallback(() => setActiveIndex((i) => (i + 1) % total), [total])
+  const prev = useCallback(() => {
+    setPlayingIndex(null)
+    setActiveIndex((i) => (i - 1 + total) % total)
+  }, [total])
+  const next = useCallback(() => {
+    setPlayingIndex(null)
+    setActiveIndex((i) => (i + 1) % total)
+  }, [total])
 
   useEffect(() => {
-    if (paused || modalIndex !== null) return
+    if (paused || playingIndex !== null) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const id = window.setInterval(() => {
@@ -765,7 +754,7 @@ function FullVideos() {
     }, 3600)
 
     return () => window.clearInterval(id)
-  }, [paused, modalIndex, next])
+  }, [paused, playingIndex, next])
 
   useEffect(() => {
     const arc = arcRef.current
@@ -794,8 +783,9 @@ function FullVideos() {
 
   const handleCardClick = (index: number) => {
     if (index === activeIndex) {
-      setModalIndex(index)
+      setPlayingIndex((curr) => (curr === index ? null : index))
     } else {
+      setPlayingIndex(null)
       setActiveIndex(index)
     }
   }
@@ -813,8 +803,6 @@ function FullVideos() {
       else prev()
     }
   }
-
-  const modalItem = modalIndex !== null ? FULL_VIDEOS[modalIndex] : null
 
   return (
     <section id="full-videos" className="rest-section rest-section--full-videos">
@@ -842,11 +830,37 @@ function FullVideos() {
             const available = flags?.[index] === true
             const isCenter = offset === 0
             const isHiddenEdge = absOffset >= 3
+            const isPlaying = isCenter && playingIndex === index
             const cardStyle = {
               '--fv-offset': offset,
               '--fv-abs': absOffset,
               zIndex: isHiddenEdge ? 0 : 20 - absOffset,
             } as CSSProperties
+
+            if (isPlaying && available) {
+              return (
+                <div
+                  key={item.id}
+                  className="fv-card is-center is-playing"
+                  style={cardStyle}
+                >
+                  <InlinePlayVideo
+                    src={item.src}
+                    title={title}
+                    className="fv-card__video"
+                    onEnded={() => setPlayingIndex(null)}
+                  />
+                  <button
+                    type="button"
+                    className="inline-video-close"
+                    onClick={() => setPlayingIndex(null)}
+                    aria-label={t('close')}
+                  >
+                    <IconClose />
+                  </button>
+                </div>
+              )
+            }
 
             return (
               <button
@@ -889,14 +903,6 @@ function FullVideos() {
           </button>
         </div>
       </div>
-
-      {modalItem && modalIndex !== null && (
-        <ShowreelModal
-          reel={modalItem}
-          available={flags?.[modalIndex] === true}
-          onClose={() => setModalIndex(null)}
-        />
-      )}
     </section>
   )
 }

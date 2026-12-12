@@ -82,7 +82,11 @@
 .site-rest[dir='rtl'] .reel-editorial__quote { font-family: 'Cairo', 'Segoe UI', sans-serif; letter-spacing: 0; }
 
 .reel-slot { position: absolute; left: var(--slot-left, 0px); top: var(--slot-top, auto); bottom: var(--slot-bottom, auto); width: var(--slot-width, 180px); display: flex; flex-direction: column; gap: 7px; animation: reelWiggle var(--wiggle-dur, 5s) var(--wiggle-delay, 0s) ease-in-out infinite alternate; will-change: transform; transition: z-index 0s; }
-.reel-slot:hover, .reel-slot:focus-within { z-index: 12; animation-play-state: paused; }
+.reel-slot:hover, .reel-slot:focus-within, .reel-slot.is-playing { z-index: 12; animation-play-state: paused; }
+.reel-slot__media.is-playing, .fv-card.is-playing { cursor: default; border-color: var(--rest-red); }
+.reel-slot__media.is-playing .reel-slot__video, .fv-card.is-playing .fv-card__video { filter: none; transform: none; }
+.inline-video-close { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 6; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255, 255, 255, .28); border-radius: 50%; background: rgba(6, 6, 6, .76); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: border-color 180ms ease, color 180ms ease; }
+.inline-video-close:hover, .inline-video-close:focus-visible { border-color: var(--rest-red-hot); color: var(--rest-red-hot); outline: none; }
 
 @keyframes reelWiggle {
   0% { transform: translate3d(0, -4px, 0) rotate(calc(var(--wiggle-deg, 0.6deg) * -1)); }
