@@ -1,0 +1,12 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local logs & archives
+dev.log
+dev.err.log
+*.rar
+
+# Raw source video assets (exceeds GitHub 100 MB file limit)
+/Assets/
