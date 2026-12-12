@@ -1118,6 +1118,7 @@ function ContactAndFooter() {
 }
 
 export function SiteSections() {
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const [lang, setLang] = useState<Lang>(() => {
     try {
       return localStorage.getItem('portfolio-rest-lang') === 'ar' ? 'ar' : 'en'
@@ -1125,6 +1126,102 @@ export function SiteSections() {
       return 'en'
     }
   })
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+
+    const SELECTOR = '.reel-slot, .fv-card, .frame-card, .ba-card, .sfx-card'
+    const RADIUS = 460
+    const MAX_PUSH = 22
+    const state = new Map<HTMLElement, { x: number; y: number }>()
+    const mouse = { x: 0, y: 0, active: false }
+    let frame = 0
+
+    const tick = () => {
+      const cards = Array.from(root.querySelectorAll<HTMLElement>(SELECTOR))
+      let moving = false
+
+      for (const el of cards) {
+        let pos = state.get(el)
+        if (!pos) {
+          pos = { x: 0, y: 0 }
+          state.set(el, pos)
+        }
+
+        let tx = 0
+        let ty = 0
+
+        if (mouse.active) {
+          const rect = el.getBoundingClientRect()
+          const inside =
+            mouse.x >= rect.left &&
+            mouse.x <= rect.right &&
+            mouse.y >= rect.top &&
+            mouse.y <= rect.bottom
+
+          if (!inside && rect.width > 0 && rect.height > 0) {
+            const cx = rect.left + rect.width * 0.5
+            const cy = rect.top + rect.height * 0.5
+            const dx = cx - mouse.x
+            const dy = cy - mouse.y
+            const dist = Math.hypot(dx, dy)
+            if (dist > 1 && dist < RADIUS) {
+              const strength = Math.pow(1 - dist / RADIUS, 1.6)
+              tx = (dx / dist) * strength * MAX_PUSH
+              ty = (dy / dist) * strength * MAX_PUSH * 0.65
+            }
+          }
+        }
+
+        pos.x += (tx - pos.x) * 0.12
+        pos.y += (ty - pos.y) * 0.12
+
+        if (Math.abs(tx - pos.x) > 0.08 || Math.abs(ty - pos.y) > 0.08 || Math.abs(pos.x) > 0.08 || Math.abs(pos.y) > 0.08) {
+          moving = true
+        }
+
+        if (Math.abs(pos.x) < 0.05 && Math.abs(pos.y) < 0.05 && tx === 0 && ty === 0) {
+          if (el.style.translate) el.style.translate = ''
+        } else {
+          el.style.translate = `${pos.x.toFixed(1)}px ${pos.y.toFixed(1)}px`
+        }
+      }
+
+      frame = moving ? requestAnimationFrame(tick) : 0
+    }
+
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      mouse.x = event.clientX
+      mouse.y = event.clientY
+      mouse.active = true
+      kick()
+    }
+
+    const onLeave = () => {
+      mouse.active = false
+      kick()
+    }
+
+    root.addEventListener('pointermove', onMove, { passive: true })
+    root.addEventListener('pointerleave', onLeave)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      root.removeEventListener('pointermove', onMove)
+      root.removeEventListener('pointerleave', onLeave)
+      for (const el of state.keys()) {
+        el.style.translate = ''
+      }
+    }
+  }, [])
 
   const t = useCallback((key: RestKey) => COPY[lang][key], [lang])
   const value = { lang, t }
@@ -1153,7 +1250,7 @@ export function SiteSections() {
 
   return (
     <RestI18nContext.Provider value={value}>
-      <div className="site-rest" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} onClick={onClick}>
+      <div ref={rootRef} className="site-rest" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} onClick={onClick}>
         <div className="rest-language"><button type="button" onClick={() => setLanguage(lang === 'en' ? 'ar' : 'en')} aria-label={t('language')}>{t('language')}</button></div>
         <Showreel />
         <FullVideos />
