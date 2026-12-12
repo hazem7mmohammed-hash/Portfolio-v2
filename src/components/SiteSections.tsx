@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './SiteSections.css'
 import {
   BEFORE_AFTERS,
@@ -431,95 +433,131 @@ function SelectedProjects() {
   )
 }
 
-function Showreel() {
+function ShowreelModal({ reel, available, onClose }: { reel: FrameItem; available: boolean; onClose: () => void }) {
   const { t, lang } = useRestI18n()
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const flags = useExistingVideos(SHOWREEL_SOURCES)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [started, setStarted] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const title = translate(reel.title, lang)
 
-  const activeReel = SHOWREELS[activeIndex] ?? SHOWREELS[0]
-  const activeTitle = translate(activeReel.title, lang)
-  const hasReel = flags?.[activeIndex] === true
-
-  const start = () => {
-    setStarted(true)
-    const video = videoRef.current
-    if (!video) return
-    video.muted = false
-    void video.play().catch(() => {})
-  }
-
-  const selectReel = (index: number) => {
-    if (index === activeIndex) return
-    setActiveIndex(index)
-    setFailed(false)
-    setStarted(true)
-    requestAnimationFrame(() => {
-      const video = videoRef.current
-      if (!video) return
-      video.muted = false
-      void video.play().catch(() => {})
-    })
-  }
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [onClose])
 
   return (
-    <section id="showreel" className="rest-section rest-section--showreel">
+    <div className="rest-modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className="rest-modal__panel" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="rest-modal__close" onClick={onClose} autoFocus>
+          <IconClose />
+          <span>{t('close')}</span>
+        </button>
+        <div className="rest-modal__media">
+          {available ? (
+            <PreviewVideo src={reel.src} title={title} controls muted={false} className="rest-modal__video" />
+          ) : (
+            <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
+          )}
+        </div>
+        <div className="rest-modal__body">
+          <p className="rest-eyebrow">{t('showreelLabel')}</p>
+          <h3 className="rest-modal__title">{title}</h3>
+          <dl className="rest-meta">
+            <div><dt>{t('year')}</dt><dd>{reel.year}</dd></div>
+            <div><dt>{t('duration')}</dt><dd>{reel.duration}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Showreel() {
+  const { t, lang } = useRestI18n()
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const trackRef = useRef<HTMLDivElement | null>(null)
+  const flags = useExistingVideos(SHOWREEL_SOURCES)
+  const [modalIndex, setModalIndex] = useState<number | null>(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const stage = stageRef.current
+    const track = trackRef.current
+    if (!section || !stage || !track) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(min-width: 768px)').matches) return
+
+    gsap.registerPlugin(ScrollTrigger)
+    const ctx = gsap.context(() => {
+      const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth)
+      gsap.to(track, {
+        x: () => -getDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${Math.max(400, getDistance())}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+        },
+      })
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  const modalReel = modalIndex !== null ? SHOWREELS[modalIndex] : null
+
+  return (
+    <section id="showreel" ref={sectionRef} className="rest-section rest-section--showreel">
       <div className="rest-shell">
         <SectionHead eyebrow={t('showreelEyebrow')} title={t('showreelTitle')} subtitle={t('showreelSubtitle')} />
-        <Reveal className="reel-reveal" delay={100}>
-          <div className="reel-frame">
-            <span className="reel-corner reel-corner--tl" aria-hidden="true" />
-            <span className="reel-corner reel-corner--tr" aria-hidden="true" />
-            <span className="reel-corner reel-corner--bl" aria-hidden="true" />
-            <span className="reel-corner reel-corner--br" aria-hidden="true" />
-            {hasReel && !failed ? (
-              <>
-                <video
-                  key={activeReel.id}
-                  ref={videoRef}
-                  src={activeReel.src}
-                  title={activeTitle}
-                  muted={!started}
-                  controls={started}
-                  playsInline
-                  preload="metadata"
-                  className="reel-video"
-                  onError={() => setFailed(true)}
-                />
-                {!started && <button type="button" className="reel-play" onClick={start} aria-label={t('showreelPlay')}><span><IconPlay /></span></button>}
-                <span className="reel-label"><IconStar />{activeTitle}</span>
-              </>
-            ) : (
-              <div className="reel-placeholder-wrap">
-                <span className="reel-label"><IconStar />{activeTitle}</span>
-                <MediaPlaceholder title={activeTitle} source={sourceName(activeReel.src)} text={t('missingMedia')} />
-              </div>
-            )}
-          </div>
-          <div className="reel-playlist" role="tablist" aria-label={t('showreelLabel')}>
-            {SHOWREELS.map((reel, index) => {
-              const title = translate(reel.title, lang)
-              const isActive = index === activeIndex
-              return (
-                <button
-                  key={reel.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`reel-tab ${isActive ? 'is-active' : ''}`}
-                  onClick={() => selectReel(index)}
-                >
-                  <span className="reel-tab__num">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="reel-tab__title">{title}</span>
-                  <span className="reel-tab__dur">{reel.duration}</span>
-                </button>
-              )
-            })}
-          </div>
-        </Reveal>
       </div>
+      <div ref={stageRef} className="reel-gallery-stage">
+        <div ref={trackRef} className="reel-gallery-track">
+          {SHOWREELS.map((reel, index) => {
+            const title = translate(reel.title, lang)
+            const available = flags?.[index] === true
+            return (
+              <article key={reel.id} className={`reel-slot reel-slot--${index + 1}`}>
+                <p className="reel-slot__meta">
+                  <span>{title}</span>
+                  <span>{reel.year}</span>
+                </p>
+                <button
+                  type="button"
+                  className="reel-slot__media"
+                  onClick={() => setModalIndex(index)}
+                  aria-label={`${t('showreelPlay')}: ${title}`}
+                >
+                  {available ? (
+                    <PreviewVideo src={reel.src} title={title} previewOnHover muted loop className="reel-slot__video" />
+                  ) : (
+                    <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
+                  )}
+                  <span className="reel-slot__play" aria-hidden="true"><IconPlay /></span>
+                  <span className="reel-slot__dur">{reel.duration}</span>
+                </button>
+              </article>
+            )
+          })}
+        </div>
+      </div>
+      {modalReel && modalIndex !== null && (
+        <ShowreelModal
+          reel={modalReel}
+          available={flags?.[modalIndex] === true}
+          onClose={() => setModalIndex(null)}
+        />
+      )}
     </section>
   )
 }
