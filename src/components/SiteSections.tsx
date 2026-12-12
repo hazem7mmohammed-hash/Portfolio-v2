@@ -372,19 +372,32 @@ interface ReelPlacement {
 function buildRandomPlacements(count: number): ReelPlacement[] {
   const placements: ReelPlacement[] = []
   const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1440
+  const isMobile = viewportW < 768
   const heroSlot = 1 + Math.floor(Math.random() * Math.max(1, count - 1))
   let cursorX = 0
 
   for (let i = 0; i < count; i++) {
     const isHero = i === heroSlot
-    const width = isHero ? Math.round(310 + Math.random() * 45) : Math.round(240 + Math.random() * 45)
+    const width = isMobile
+      ? isHero
+        ? Math.round(188 + Math.random() * 24)
+        : Math.round(148 + Math.random() * 24)
+      : isHero
+        ? Math.round(310 + Math.random() * 45)
+        : Math.round(240 + Math.random() * 45)
     if (i === 0) {
-      cursorX = Math.max(360, Math.round(viewportW * 0.5 - width / 2))
+      cursorX = isMobile
+        ? Math.round(viewportW * 0.5 - width / 2)
+        : Math.max(360, Math.round(viewportW * 0.5 - width / 2))
     }
     // Strictly alternate bottom -> top -> bottom so slot 0 sits cleanly in the center
     const alignTop = i % 2 === 1
     const staggerStep = (i * 11) % 20
-    const offsetY = isHero ? Math.round(4 + Math.random() * 10) : Math.round(8 + staggerStep + Math.random() * 12)
+    const offsetY = isMobile
+      ? Math.round(14 + (i % 2) * 10)
+      : isHero
+        ? Math.round(4 + Math.random() * 10)
+        : Math.round(8 + staggerStep + Math.random() * 12)
     placements.push({
       left: cursorX,
       alignTop,
@@ -394,7 +407,7 @@ function buildRandomPlacements(count: number): ReelPlacement[] {
       wiggleDelay: Number((-Math.random() * 5).toFixed(2)),
       wiggleDeg: Number(((Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55)).toFixed(2)),
     })
-    cursorX += width + Math.round(180 + Math.random() * 120)
+    cursorX += width + (isMobile ? Math.round(88 + Math.random() * 56) : Math.round(180 + Math.random() * 120))
   }
 
   return placements
@@ -428,7 +441,6 @@ function Showreel() {
     const track = trackRef.current
     if (!section || !stage || !track) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!window.matchMedia('(min-width: 768px)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
