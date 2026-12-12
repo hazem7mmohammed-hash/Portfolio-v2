@@ -87,6 +87,9 @@
 .reel-slot__media.is-playing .reel-slot__video, .fv-card.is-playing .fv-card__video { filter: none; transform: none; }
 .inline-video-close { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 6; display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255, 255, 255, .28); border-radius: 50%; background: rgba(6, 6, 6, .76); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: border-color 180ms ease, color 180ms ease; }
 .inline-video-close:hover, .inline-video-close:focus-visible { border-color: var(--rest-red-hot); color: var(--rest-red-hot); outline: none; }
+.inline-video-hit { position: absolute; inset: 0; z-index: 4; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.inline-video-hit:hover ~ .fv-card__play, .inline-video-hit:focus-visible ~ .fv-card__play, .inline-video-hit:hover .fv-card__play, .inline-video-hit:focus-visible .fv-card__play { background: var(--rest-red); border-color: var(--rest-red-hot); transform: translate(-50%, -50%) scale(1.08); }
+.inline-video-hit:hover ~ .reel-slot__play, .inline-video-hit:focus-visible ~ .reel-slot__play { opacity: 1; background: var(--rest-red); border-color: var(--rest-red-hot); transform: translate(-50%, -50%) scale(1); }
 
 @keyframes reelWiggle {
   0% { transform: translate3d(0, -4px, 0) rotate(calc(var(--wiggle-deg, 0.6deg) * -1)); }

@@ -234,6 +234,9 @@ function PreviewVideo({
   controls = false,
   muted = true,
   loop = true,
+  preload = 'metadata',
+  playing = false,
+  onEnded,
 }: {
   src: string
   className?: string
@@ -242,12 +245,60 @@ function PreviewVideo({
   controls?: boolean
   muted?: boolean
   loop?: boolean
+  preload?: 'none' | 'metadata' | 'auto'
+  playing?: boolean
+  onEnded?: () => void
 }) {
   const ref = useRef<HTMLVideoElement | null>(null)
   const [failed, setFailed] = useState(false)
+  const [warmPreload, setWarmPreload] = useState(preload)
+
+  useEffect(() => {
+    setWarmPreload(preload)
+  }, [preload])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    if (playing) {
+      video.muted = false
+      video.volume = 1
+      void video.play().catch(() => {})
+    } else if (previewOnHover && !controls) {
+      video.muted = true
+      video.pause()
+    }
+  }, [playing, previewOnHover, controls])
+
+  useEffect(() => {
+    const video = ref.current
+    const host = video?.parentElement
+    if (!video || !host || !previewOnHover) return
+
+    const onEnter = () => {
+      if (playing) return
+      setWarmPreload('auto')
+      video.muted = true
+      void video.play().catch(() => {})
+    }
+
+    const onLeave = () => {
+      if (playing) return
+      video.pause()
+      video.currentTime = 0.1
+    }
+
+    host.addEventListener('mouseenter', onEnter)
+    host.addEventListener('mouseleave', onLeave)
+    return () => {
+      host.removeEventListener('mouseenter', onEnter)
+      host.removeEventListener('mouseleave', onLeave)
+    }
+  }, [previewOnHover, playing])
 
   const playPreview = () => {
-    if (!previewOnHover) return
+    if (!previewOnHover || playing) return
+    setWarmPreload('auto')
     const video = ref.current
     if (!video) return
     video.muted = true
@@ -255,7 +306,7 @@ function PreviewVideo({
   }
 
   const stopPreview = () => {
-    if (!previewOnHover) return
+    if (!previewOnHover || playing) return
     const video = ref.current
     if (!video) return
     video.pause()
@@ -271,13 +322,13 @@ function PreviewVideo({
       src={src}
       title={title}
       aria-label={title}
-      muted={muted}
-      loop={loop}
-      controls={controls}
+      muted={playing ? false : muted}
+      loop={playing ? false : loop}
+      controls={playing ? true : controls}
       playsInline
-      preload="metadata"
+      preload={playing ? 'auto' : warmPreload}
       onLoadedMetadata={(e) => {
-        if (!controls && e.currentTarget.currentTime === 0) {
+        if (!controls && !playing && e.currentTarget.currentTime === 0) {
           e.currentTarget.currentTime = 0.1
         }
       }}
@@ -285,39 +336,6 @@ function PreviewVideo({
       onMouseLeave={stopPreview}
       onFocus={playPreview}
       onBlur={stopPreview}
-      onError={() => setFailed(true)}
-    />
-  )
-}
-
-function InlinePlayVideo({ src, title, className, onEnded }: { src: string; title: string; className?: string; onEnded?: () => void }) {
-  const ref = useRef<HTMLVideoElement | null>(null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    const video = ref.current
-    if (!video) return
-    video.muted = false
-    video.volume = 1
-    void video.play().catch(() => {})
-    return () => {
-      video.pause()
-    }
-  }, [src])
-
-  if (failed) return <MediaPlaceholder title={title} source={sourceName(src)} text="Media unavailable" />
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      title={title}
-      aria-label={title}
-      controls
-      autoPlay
-      playsInline
-      preload="auto"
-      className={className}
       onEnded={onEnded}
       onError={() => setFailed(true)}
     />
@@ -482,14 +500,22 @@ function Showreel() {
                 <p className="reel-slot__meta">
                   <span>{title}, {reel.year}</span>
                 </p>
-                {isPlaying && available ? (
-                  <div className="reel-slot__media is-playing">
-                    <InlinePlayVideo
+                <div className={`reel-slot__media ${isPlaying ? 'is-playing' : ''}`}>
+                  {available ? (
+                    <PreviewVideo
                       src={reel.src}
                       title={title}
+                      previewOnHover
+                      muted
+                      loop
+                      playing={isPlaying}
                       className="reel-slot__video"
                       onEnded={() => setPlayingIndex(null)}
                     />
+                  ) : (
+                    <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
+                  )}
+                  {isPlaying && available ? (
                     <button
                       type="button"
                       className="inline-video-close"
@@ -498,23 +524,19 @@ function Showreel() {
                     >
                       <IconClose />
                     </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="reel-slot__media"
-                    onClick={() => setPlayingIndex(index)}
-                    aria-label={`${t('showreelPlay')}: ${title}`}
-                  >
-                    {available ? (
-                      <PreviewVideo src={reel.src} title={title} previewOnHover muted loop className="reel-slot__video" />
-                    ) : (
-                      <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
-                    )}
-                    <span className="reel-slot__play" aria-hidden="true"><IconPlay /></span>
-                    <span className="reel-slot__dur">{reel.duration}</span>
-                  </button>
-                )}
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="inline-video-hit"
+                        onClick={() => setPlayingIndex(index)}
+                        aria-label={`${t('showreelPlay')}: ${title}`}
+                      />
+                      <span className="reel-slot__play" aria-hidden="true"><IconPlay /></span>
+                      <span className="reel-slot__dur">{reel.duration}</span>
+                    </>
+                  )}
+                </div>
               </article>
             )
           })}
@@ -688,39 +710,11 @@ function FullVideos() {
               zIndex: isHiddenEdge ? 0 : 20 - absOffset,
             } as CSSProperties
 
-            if (isPlaying && available) {
-              return (
-                <div
-                  key={item.id}
-                  className="fv-card is-center is-playing"
-                  style={cardStyle}
-                >
-                  <InlinePlayVideo
-                    src={item.src}
-                    title={title}
-                    className="fv-card__video"
-                    onEnded={() => setPlayingIndex(null)}
-                  />
-                  <button
-                    type="button"
-                    className="inline-video-close"
-                    onClick={() => setPlayingIndex(null)}
-                    aria-label={t('close')}
-                  >
-                    <IconClose />
-                  </button>
-                </div>
-              )
-            }
-
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                className={`fv-card ${isCenter ? 'is-center' : ''} ${isHiddenEdge ? 'is-edge' : ''}`}
+                className={`fv-card ${isCenter ? 'is-center' : ''} ${isHiddenEdge ? 'is-edge' : ''} ${isPlaying ? 'is-playing' : ''}`}
                 style={cardStyle}
-                onClick={() => handleCardClick(index)}
-                aria-label={`${title} — ${item.duration}`}
               >
                 {available ? (
                   <PreviewVideo
@@ -729,17 +723,39 @@ function FullVideos() {
                     previewOnHover
                     muted
                     loop
+                    preload={isCenter ? 'auto' : 'metadata'}
+                    playing={isPlaying}
                     className="fv-card__video"
+                    onEnded={() => setPlayingIndex(null)}
                   />
                 ) : (
                   <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
                 )}
-                <span className="fv-card__overlay" aria-hidden="true">
-                  <span className="fv-card__title">{title}</span>
-                  <span className="fv-card__dur">{item.duration}</span>
-                </span>
-                {isCenter && <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>}
-              </button>
+                {isPlaying && available ? (
+                  <button
+                    type="button"
+                    className="inline-video-close"
+                    onClick={() => setPlayingIndex(null)}
+                    aria-label={t('close')}
+                  >
+                    <IconClose />
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="inline-video-hit"
+                      onClick={() => handleCardClick(index)}
+                      aria-label={`${title} — ${item.duration}`}
+                    />
+                    <span className="fv-card__overlay" aria-hidden="true">
+                      <span className="fv-card__title">{title}</span>
+                      <span className="fv-card__dur">{item.duration}</span>
+                    </span>
+                    {isCenter && <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>}
+                  </>
+                )}
+              </div>
             )
           })}
         </div>
@@ -782,19 +798,27 @@ function FrameCard({
       <article className="frame-card__inner">
         <div className="frame-card__media">
           {available ? (
-            isPlaying ? (
-              <>
-                <InlinePlayVideo src={item.src} title={title} className="frame-card__video" onEnded={onStop} />
+            <>
+              <PreviewVideo
+                src={item.src}
+                title={title}
+                previewOnHover
+                muted
+                loop
+                playing={isPlaying}
+                className="frame-card__video"
+                onEnded={onStop}
+              />
+              {isPlaying ? (
                 <button type="button" className="inline-video-close" onClick={onStop} aria-label={t('close')}>
                   <IconClose />
                 </button>
-              </>
-            ) : (
-              <button type="button" className="frame-card__trigger" onClick={onPlay} aria-label={`${t('showreelPlay')}: ${title}`}>
-                <PreviewVideo src={item.src} title={title} previewOnHover muted loop className="frame-card__video" />
-                <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>
-              </button>
-            )
+              ) : (
+                <button type="button" className="inline-video-hit" onClick={onPlay} aria-label={`${t('showreelPlay')}: ${title}`}>
+                  <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>
+                </button>
+              )}
+            </>
           ) : (
             <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
           )}
