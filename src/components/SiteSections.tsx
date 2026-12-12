@@ -748,8 +748,9 @@ function FullVideos() {
     }
   }, [])
 
-  const prev = () => setActiveIndex((i) => Math.max(0, i - 1))
-  const next = () => setActiveIndex((i) => Math.min(FULL_VIDEOS.length - 1, i + 1))
+  const total = FULL_VIDEOS.length
+  const prev = () => setActiveIndex((i) => (i - 1 + total) % total)
+  const next = () => setActiveIndex((i) => (i + 1) % total)
 
   const handleCardClick = (index: number) => {
     if (index === activeIndex) {
@@ -788,22 +789,26 @@ function FullVideos() {
       >
         <div className="fv-arc">
           {FULL_VIDEOS.map((item, index) => {
-            const offset = index - activeIndex
+            let offset = index - activeIndex
+            const half = total / 2
+            if (offset > half) offset -= total
+            if (offset < -half) offset += total
             const absOffset = Math.abs(offset)
             const title = translate(item.title, lang)
             const available = flags?.[index] === true
             const isCenter = offset === 0
+            const isHiddenEdge = absOffset >= 3
             const cardStyle = {
               '--fv-offset': offset,
               '--fv-abs': absOffset,
-              zIndex: 20 - absOffset,
+              zIndex: isHiddenEdge ? 0 : 20 - absOffset,
             } as CSSProperties
 
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`fv-card ${isCenter ? 'is-center' : ''}`}
+                className={`fv-card ${isCenter ? 'is-center' : ''} ${isHiddenEdge ? 'is-edge' : ''}`}
                 style={cardStyle}
                 onClick={() => handleCardClick(index)}
                 aria-label={`${title} — ${item.duration}`}
@@ -831,11 +836,11 @@ function FullVideos() {
         </div>
 
         <div className="fv-nav">
-          <button type="button" className="fv-nav__btn" onClick={prev} disabled={activeIndex === 0} aria-label={t('fullVideosPrev')}>
+          <button type="button" className="fv-nav__btn" onClick={prev} aria-label={t('fullVideosPrev')}>
             <IconArrow />
           </button>
-          <span className="fv-nav__count">{String(activeIndex + 1).padStart(2, '0')} / {String(FULL_VIDEOS.length).padStart(2, '0')}</span>
-          <button type="button" className="fv-nav__btn fv-nav__btn--next" onClick={next} disabled={activeIndex === FULL_VIDEOS.length - 1} aria-label={t('fullVideosNext')}>
+          <span className="fv-nav__count">{String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+          <button type="button" className="fv-nav__btn fv-nav__btn--next" onClick={next} aria-label={t('fullVideosNext')}>
             <IconArrow />
           </button>
         </div>

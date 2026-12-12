@@ -110,7 +110,8 @@
 .rest-section--full-videos .rest-title { margin-inline: auto; }
 .rest-section--full-videos .rest-subtitle { max-width: 560px; margin-inline: auto; text-align: center; }
 .fv-stage { position: relative; width: 100%; padding-block: clamp(16px, 3vw, 32px) 10px; user-select: none; touch-action: pan-y; perspective: 1300px; }
-.fv-arc { position: relative; height: clamp(390px, 56vh, 540px); width: 100%; transform-style: preserve-3d; transform: rotateX(calc(var(--fv-my, 0) * -4deg)) rotateY(calc(var(--fv-mx, 0) * 6deg)); will-change: transform; }
+.fv-arc { position: relative; height: clamp(390px, 56vh, 540px); width: 100%; transform-style: preserve-3d; transform: rotateX(calc(var(--fv-my, 0) * -4deg)) rotateY(calc(var(--fv-mx, 0) * 6deg)); will-change: transform; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%); }
+.fv-card.is-edge { opacity: 0; pointer-events: none; transition: none; }
 .fv-card {
   position: absolute;
   left: 50%;
