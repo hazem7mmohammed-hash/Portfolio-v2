@@ -594,56 +594,6 @@ function FullVideos() {
   const wheelAccum = useRef(0)
   const wheelLockUntil = useRef(0)
 
-  useEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-
-    const target = { x: 0, y: 0 }
-    const current = { x: 0, y: 0 }
-    let frame = 0
-
-    const render = () => {
-      current.x += (target.x - current.x) * 0.08
-      current.y += (target.y - current.y) * 0.08
-      stage.style.setProperty('--fv-mx', current.x.toFixed(3))
-      stage.style.setProperty('--fv-my', current.y.toFixed(3))
-      const settling = Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001
-      frame = settling ? requestAnimationFrame(render) : 0
-    }
-
-    const kick = () => {
-      if (!frame) frame = requestAnimationFrame(render)
-    }
-
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      const rect = stage.getBoundingClientRect()
-      if (!rect.width || !rect.height) return
-      target.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-      target.y = ((event.clientY - rect.top) / rect.height) * 2 - 1
-      kick()
-    }
-
-    const onLeave = () => {
-      target.x = 0
-      target.y = 0
-      kick()
-    }
-
-    stage.addEventListener('pointermove', onMove, { passive: true })
-    stage.addEventListener('pointerleave', onLeave)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      stage.removeEventListener('pointermove', onMove)
-      stage.removeEventListener('pointerleave', onLeave)
-      stage.style.removeProperty('--fv-mx')
-      stage.style.removeProperty('--fv-my')
-    }
-  }, [])
-
   const total = FULL_VIDEOS.length
   const prev = useCallback(() => {
     setPlayingIndex(null)
