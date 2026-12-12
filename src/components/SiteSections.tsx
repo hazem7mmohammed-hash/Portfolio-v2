@@ -260,22 +260,6 @@ function PreviewVideo({
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting && !video.paused) {
-          video.pause()
-          if (playing) onEnded?.()
-        }
-      },
-      { threshold: 0.2 },
-    )
-    io.observe(video)
-    return () => io.disconnect()
-  }, [playing, onEnded])
-
-  useEffect(() => {
-    const video = ref.current
-    if (!video) return
     if (playing) {
       video.muted = false
       video.volume = 1
@@ -317,7 +301,6 @@ function PreviewVideo({
     const onLeave = () => {
       if (playing) return
       video.pause()
-      video.currentTime = 0.1
     }
 
     host.addEventListener('mouseenter', onEnter)
@@ -342,7 +325,6 @@ function PreviewVideo({
     const video = ref.current
     if (!video) return
     video.pause()
-    video.currentTime = 0.1
   }
 
   if (failed) return <MediaPlaceholder title={title} source={sourceName(src)} text="Media unavailable" />
@@ -359,11 +341,6 @@ function PreviewVideo({
       controls={playing ? true : controls}
       playsInline
       preload={playing ? 'auto' : warmPreload}
-      onLoadedMetadata={(e) => {
-        if (!controls && !playing && e.currentTarget.currentTime === 0) {
-          e.currentTarget.currentTime = 0.1
-        }
-      }}
       onMouseEnter={playPreview}
       onMouseLeave={stopPreview}
       onFocus={playPreview}
@@ -544,6 +521,7 @@ function Showreel() {
                       previewOnHover
                       muted
                       loop
+                      preload="auto"
                       playing={isPlaying}
                       className="reel-slot__video"
                       onEnded={() => setPlayingIndex(null)}
@@ -709,7 +687,7 @@ function FullVideos() {
                     previewOnHover
                     muted
                     loop
-                    preload={isCenter ? 'auto' : 'metadata'}
+                    preload={absOffset <= 2 ? 'auto' : 'metadata'}
                     playing={isPlaying}
                     className="fv-card__video"
                     onEnded={() => setPlayingIndex(null)}
@@ -791,6 +769,7 @@ function FrameCard({
                 previewOnHover
                 muted
                 loop
+                preload="auto"
                 playing={isPlaying}
                 className="frame-card__video"
                 onEnded={onStop}
