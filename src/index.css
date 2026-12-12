@@ -266,13 +266,13 @@ img {
   transform: scaleY(1.72);
   transform-origin: 50% 0%;
   will-change: font-stretch, font-weight;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 52%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 88%);
 }
 
 .hero__word-char-in {
   display: inline-block;
-  background: linear-gradient(to bottom, rgba(165, 14, 10, 0.78) 0%, rgba(105, 8, 6, 0.56) 58%, rgba(45, 3, 3, 0.22) 100%);
+  background: linear-gradient(to bottom, rgba(135, 10, 8, 0.56) 0%, rgba(72, 4, 4, 0.34) 52%, rgba(12, 0, 0, 0.04) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
