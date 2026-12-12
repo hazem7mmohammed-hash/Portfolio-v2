@@ -1,0 +1,477 @@
+import { useEffect, useRef } from 'react'
+import type { CSSProperties } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+const PORTRAIT = import.meta.env.BASE_URL + 'portrait.png'
+const WORD = 'PORTFOLIO'
+
+const STATS = [
+  { value: '3+', label: ['Years', 'of editing'] },
+  { value: '1', label: ['After Effects', 'plugin built'] },
+  { value: 'AI', label: ['Driven creative', 'workflow'] },
+]
+
+function Star({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 0c.72 6.37 5.63 11.28 12 12-6.37.72-11.28 5.63-12 12-.72-6.37-5.63-11.28-12-12C6.37 11.28 11.28 6.37 12 0Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+/**
+ * Starts the floating-ember canvas. Returns controls so the caller can pause it
+ * whenever the hero leaves the screen or the tab is hidden.
+ */
+function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+  let width = 0
+  let height = 0
+
+  const resize = () => {
+    width = host.clientWidth
+    height = host.clientHeight
+    canvas.width = Math.round(width * dpr)
+    canvas.height = Math.round(height * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  resize()
+
+  type Ember = {
+    x: number
+    y: number
+    r: number
+    vy: number
+    vx: number
+    phase: number
+    sway: number
+    flicker: number
+    alpha: number
+    bokeh: boolean
+  }
+
+  const spawn = (anywhere = false): Ember => {
+    const bokeh = Math.random() < 0.22
+    return {
+      x: Math.random() * width,
+      y: anywhere ? height * (0.2 + Math.random() * 0.85) : height + 8 + Math.random() * 48,
+      r: bokeh ? 2.2 + Math.random() * 2.2 : 0.7 + Math.random() * 1.4,
+      vy: bokeh ? 0.22 + Math.random() * 0.35 : 0.35 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.28,
+      phase: Math.random() * Math.PI * 2,
+      sway: 0.18 + Math.random() * 0.45,
+      flicker: 2.5 + Math.random() * 5.5,
+      alpha: bokeh ? 0.18 + Math.random() * 0.22 : 0.45 + Math.random() * 0.5,
+      bokeh,
+    }
+  }
+
+  const embers = Array.from({ length: 48 }, () => spawn(true))
+
+  let frame = 0
+  let last = 0
+  const step = (now: number) => {
+    const dt = last ? Math.min(48, now - last) / 16.67 : 1
+    last = now
+    const t = now * 0.001
+
+    ctx.clearRect(0, 0, width, height)
+    ctx.globalCompositeOperation = 'lighter'
+
+    for (let i = 0; i < embers.length; i++) {
+      const e = embers[i]
+      e.phase += 0.018 * dt
+      const dx = (e.vx + Math.sin(e.phase) * e.sway + Math.cos(e.phase * 0.47) * 0.15) * dt
+      const dy = -e.vy * dt
+      e.x += dx
+      e.y += dy
+
+      if (e.y < -16 || e.x < -32 || e.x > width + 32) {
+        embers[i] = spawn(false)
+        continue
+      }
+
+      const fadeIn = Math.min(1, (height - e.y + 36) / 90)
+      const fadeOut = Math.min(1, Math.max(0, (e.y - height * 0.1) / (height * 0.42)))
+      const pulse = 0.72 + 0.28 * Math.sin(t * e.flicker + e.phase)
+      const a = e.alpha * fadeIn * fadeOut * pulse
+      if (a <= 0.01) continue
+
+      const outerR = e.bokeh ? e.r * 5.2 : e.r * 4.2
+      const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, outerR)
+      if (e.bokeh) {
+        grad.addColorStop(0, `rgba(255, 70, 30, ${(a * 0.65).toFixed(3)})`)
+        grad.addColorStop(0.45, `rgba(225, 16, 6, ${(a * 0.35).toFixed(3)})`)
+        grad.addColorStop(1, 'rgba(180, 0, 0, 0)')
+      } else {
+        grad.addColorStop(0, `rgba(255, 225, 175, ${a.toFixed(3)})`)
+        grad.addColorStop(0.22, `rgba(255, 95, 35, ${(a * 0.8).toFixed(3)})`)
+        grad.addColorStop(0.55, `rgba(225, 16, 6, ${(a * 0.28).toFixed(3)})`)
+        grad.addColorStop(1, 'rgba(180, 0, 0, 0)')
+      }
+
+      ctx.fillStyle = grad
+      ctx.beginPath()
+      if (e.bokeh) {
+        ctx.arc(e.x, e.y, outerR, 0, Math.PI * 2)
+      } else {
+        const angle = Math.atan2(dx, -dy)
+        ctx.ellipse(e.x, e.y, outerR * 0.85, outerR * 1.25, angle, 0, Math.PI * 2)
+      }
+      ctx.fill()
+    }
+
+    frame = requestAnimationFrame(step)
+  }
+
+  return {
+    start() {
+      if (frame) return
+      last = 0
+      frame = requestAnimationFrame(step)
+    },
+    stop() {
+      cancelAnimationFrame(frame)
+      frame = 0
+    },
+    resize,
+  }
+}
+
+export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const wordRef = useRef<HTMLSpanElement>(null)
+  const embersRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    gsap.registerPlugin(ScrollTrigger)
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({
+          defaults: { ease: 'none', duration: 1 },
+          scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+        })
+        .to('[data-depth="person"]', { yPercent: 6, scale: 1.07 }, 0)
+        .to('[data-depth="copy"]', { yPercent: -14, autoAlpha: 0, duration: 0.55 }, 0)
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const word = wordRef.current
+    if (!section || !word) return
+
+    const chars = Array.from(word.querySelectorAll<HTMLElement>('.hero__word-char'))
+    if (!chars.length) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    const REST_W = 70
+    const REST_G = 860
+    const kin = chars.map(() => ({ w: REST_W, g: REST_G, lw: REST_W, lg: REST_G, cx: 0, prox: 0 }))
+    const pointer = { x: 0, y: 0, active: false, lastMove: 0 }
+    let titleMid = 0
+    let frame = 0
+    let last = 0
+
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+    const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt))
+    const smoothstep = (e0: number, e1: number, x: number) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1)
+      return t * t * (3 - 2 * t)
+    }
+
+    const fitTitle = () => {
+      const sectionRect = section.getBoundingClientRect()
+      chars.forEach((c) => {
+        c.style.fontStretch = `${REST_W}%`
+        c.style.fontWeight = `${REST_G}`
+      })
+      kin.forEach((k) => {
+        k.w = REST_W
+        k.g = REST_G
+        k.lw = REST_W
+        k.lg = REST_G
+        k.prox = 0
+      })
+      section.style.setProperty('--hero-fs', '100px')
+      // The word box is full-width, so measure the glyphs themselves (sum of
+      // character widths) to know the rendered width at 100px.
+      const textWidth = chars.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)
+      // Size to the section width so the word spans the full screen/hero width.
+      const fs = (sectionRect.width / (textWidth || 330)) * 100
+      section.style.setProperty('--hero-fs', `${fs.toFixed(2)}px`)
+      chars.forEach((c, i) => {
+        const r = c.getBoundingClientRect()
+        kin[i].cx = r.left + r.width / 2
+      })
+      const tr = word.getBoundingClientRect()
+      titleMid = tr.top - sectionRect.top + tr.height * 0.32
+    }
+
+    const tickKinetic = (_t: number, dt: number) => {
+      const rect = section.getBoundingClientRect()
+      const idle = isTouch || !pointer.active || performance.now() - pointer.lastMove > 6000
+      const n = kin.length
+      const sig = Math.max(120, rect.width * 0.1)
+      const strength = idle ? 0 : 1 - smoothstep(rect.height * 0.18, rect.height * 0.8, Math.abs(pointer.y - titleMid))
+      let mean = 0
+      for (let i = 0; i < n; i++) {
+        const k = kin[i]
+        if (idle) k.prox = 0
+        else {
+          const dx = (pointer.x - k.cx) / sig
+          k.prox = strength * Math.exp(-dx * dx)
+        }
+        mean += k.prox
+      }
+      mean /= n
+      const amp = reduced ? 0 : idle ? 0 : 50
+      for (let i = 0; i < n; i++) {
+        const k = kin[i]
+        const d = k.prox - mean
+        const tw = clamp(REST_W + amp * d, 62, 122)
+        const tg = clamp(REST_G + (idle ? 0 : 110) * d, 700, 900)
+        k.w = damp(k.w, tw, 6.5, dt)
+        k.g = damp(k.g, tg, 6.5, dt)
+        if (Math.abs(k.w - k.lw) > 0.06 || Math.abs(k.g - k.lg) > 0.6) {
+          k.lw = k.w
+          k.lg = k.g
+          const s = chars[i].style
+          s.fontStretch = `${k.w.toFixed(1)}%`
+          s.fontWeight = `${Math.round(k.g)}`
+        }
+      }
+    }
+
+    const tick = (now: number) => {
+      const dt = last ? Math.min(64, now - last) / 1000 : 1 / 60
+      last = now
+      if (!reduced) tickKinetic(now / 1000, dt)
+      frame = requestAnimationFrame(tick)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const rect = section.getBoundingClientRect()
+      pointer.x = event.clientX
+      pointer.y = event.clientY - rect.top
+      pointer.active = true
+      pointer.lastMove = performance.now()
+    }
+
+    const onLeave = () => {
+      pointer.active = false
+      pointer.lastMove = 0
+    }
+
+    const onResize = () => fitTitle()
+
+    fitTitle()
+    void document.fonts.ready.then(fitTitle).catch(() => {})
+    section.addEventListener('pointermove', onMove, { passive: true })
+    section.addEventListener('pointerleave', onLeave)
+    window.addEventListener('resize', onResize, { passive: true })
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      section.removeEventListener('pointermove', onMove)
+      section.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (reduceMotion || !finePointer) return
+
+    const layers = Array.from(section.querySelectorAll<HTMLElement>('[data-pointer]')).map((el) => ({
+      el,
+      depth: Number(el.dataset.pointer) || 0,
+    }))
+    if (!layers.length) return
+
+    const target = { x: 0, y: 0 }
+    const current = { x: 0, y: 0 }
+    let frame = 0
+
+    const render = () => {
+      current.x += (target.x - current.x) * 0.08
+      current.y += (target.y - current.y) * 0.08
+      for (const { el, depth } of layers) {
+        el.style.transform = `translate3d(${(-current.x * depth).toFixed(2)}px, ${(-current.y * depth * 0.55).toFixed(2)}px, 0)`
+      }
+      const settling = Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001
+      frame = settling ? requestAnimationFrame(render) : 0
+    }
+
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      const rect = section.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      target.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      target.y = ((event.clientY - rect.top) / rect.height) * 2 - 1
+      kick()
+    }
+
+    const onLeave = () => {
+      target.x = 0
+      target.y = 0
+      kick()
+    }
+
+    section.addEventListener('pointermove', onMove, { passive: true })
+    section.addEventListener('pointerleave', onLeave)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      section.removeEventListener('pointermove', onMove)
+      section.removeEventListener('pointerleave', onLeave)
+      for (const { el } of layers) {
+        el.style.transform = ''
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let visible = true
+    const embers = !reduceMotion && embersRef.current ? createEmbers(embersRef.current, section) : null
+
+    const syncEmbers = () => {
+      if (!embers) return
+      if (visible && document.visibilityState === 'visible') embers.start()
+      else embers.stop()
+    }
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncEmbers()
+    })
+    io.observe(section)
+
+    const onVisibility = () => syncEmbers()
+    const onResize = () => embers?.resize()
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('resize', onResize, { passive: true })
+    syncEmbers()
+
+    return () => {
+      io.disconnect()
+      embers?.stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
+  return (
+    <section className="hero" ref={sectionRef}>
+      <header className="topbar">
+        <div className="topbar__brand">
+          <span className="topbar__title">Hazem Mohamed</span>
+          <span className="topbar__subtitle">Video Editor &amp; Motion Designer</span>
+        </div>
+        <div className="topbar__status">
+          <Star className="topbar__star" />
+          <span>Cairo, Egypt · Available</span>
+        </div>
+      </header>
+
+      <div className="hero__atmosphere" aria-hidden="true">
+        <div className="hero__atmosphere-parallax" />
+      </div>
+      <div className="hero__vignette" aria-hidden="true" />
+      <canvas className="hero__embers" ref={embersRef} aria-hidden="true" />
+
+      <div className="hero__stage">
+        <span className="hero__word" ref={wordRef} aria-hidden="true">
+          {WORD.split('').map((ch, i) => (
+            <span className="hero__word-char" key={i}>
+              <span className="hero__word-char-in" style={{ '--i': i } as CSSProperties}>
+                {ch}
+              </span>
+            </span>
+          ))}
+        </span>
+
+        <div className="hero__portrait-wrap">
+          <div className="hero__portrait-parallax" data-depth="person">
+            <div className="hero__portrait-pointer" data-pointer="52">
+              <img className="hero__portrait" src={PORTRAIT} alt="Hazem Mohamed" />
+            </div>
+          </div>
+        </div>
+
+        <div className="hero__content" data-depth="copy">
+          <p className="hero__greeting">Hey, I&apos;m</p>
+          <h1 className="hero__name">
+            <span>Hazem</span>
+            <span>Mohamed</span>
+          </h1>
+          <p className="hero__role">Video Editor &amp; Motion Designer</p>
+          <p className="hero__copy">
+            Crafting high-impact commercials, music videos, and social edits with rhythmic pacing, bold color, and
+            custom After Effects tooling.
+          </p>
+          <div className="hero__available">
+            <span className="hero__available-icon" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M2.2 6.3 4.8 8.8 9.8 3.2"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span>Available for freelance projects</span>
+          </div>
+        </div>
+
+        <div className="hero__note">
+          <div className="hero__note-ring" aria-hidden="true">
+            <Star className="hero__note-star" />
+          </div>
+          <p className="hero__note-copy">Rhythmic cuts, punchy color &amp; custom motion systems.</p>
+        </div>
+
+        <div className="hero__stats">
+          {STATS.map((stat) => (
+            <div className="hero__stat" key={stat.value}>
+              <span className="hero__stat-value">{stat.value}</span>
+              <span className="hero__stat-label">
+                {stat.label.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
