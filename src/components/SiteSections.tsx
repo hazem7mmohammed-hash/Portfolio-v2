@@ -12,28 +12,19 @@ import {
   FULL_VIDEOS,
   PROCESS,
   PROFILE,
-  PROJECTS,
   SFX_CLIPS,
   SHOWREELS,
   SKILL_GROUPS,
   asset,
   translate,
 } from '../siteContent'
-import type { FrameItem, Lang, LocalizedString, Project, ProjectCategory, RestKey } from '../siteContent'
+import type { FrameItem, Lang, LocalizedString, RestKey } from '../siteContent'
 
-const PROJECT_SOURCES = PROJECTS.map((project) => project.src)
 const FULL_VIDEO_SOURCES = FULL_VIDEOS.map((item) => item.src)
 const FRAME_SOURCES = FRAMES.map((frame) => frame.src)
 const BA_SOURCES = BEFORE_AFTERS.map((item) => item.src)
 const SFX_SOURCES = SFX_CLIPS.map((item) => item.src)
 const CV_SRC = asset('cv/Hazem_MohamedCV.pdf')
-
-const CATEGORY_KEYS: Record<ProjectCategory, RestKey> = {
-  commercials: 'categoryCommercials',
-  music: 'categoryMusic',
-  social: 'categorySocial',
-  docs: 'categoryDocs',
-}
 
 interface RestI18nValue {
   lang: Lang
@@ -296,146 +287,6 @@ function PreviewVideo({
       onBlur={stopPreview}
       onError={() => setFailed(true)}
     />
-  )
-}
-
-function ProjectModal({ project, available, onClose }: { project: Project; available: boolean; onClose: () => void }) {
-  const { t, lang } = useRestI18n()
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
-  return (
-    <div className="rest-modal" role="dialog" aria-modal="true" aria-label={translate(project.title, lang)} onClick={onClose}>
-      <div className="rest-modal__panel" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="rest-modal__close" onClick={onClose} autoFocus>
-          <IconClose />
-          <span>{t('close')}</span>
-        </button>
-        <div className="rest-modal__media">
-          {available ? (
-            <PreviewVideo src={project.src} title={translate(project.title, lang)} controls muted={false} className="rest-modal__video" />
-          ) : (
-            <MediaPlaceholder title={translate(project.title, lang)} source={sourceName(project.src)} text={t('missingMedia')} />
-          )}
-        </div>
-        <div className="rest-modal__body">
-          <p className="rest-eyebrow">{t(CATEGORY_KEYS[project.category])}</p>
-          <h3 className="rest-modal__title">{translate(project.title, lang)}</h3>
-          <p className="rest-modal__desc">{translate(project.description, lang)}</p>
-          <dl className="rest-meta">
-            <div><dt>{t('year')}</dt><dd>{project.year}</dd></div>
-            <div><dt>{t('duration')}</dt><dd>{project.duration}</dd></div>
-          </dl>
-          <div className="rest-tools">
-            <span>{t('tools')}</span>
-            <ul>{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ProjectCard({ project, index, available, onOpen }: { project: Project; index: number; available: boolean; onOpen: (project: Project) => void }) {
-  const { t, lang } = useRestI18n()
-  const ref = useRef<HTMLVideoElement | null>(null)
-  const [failed, setFailed] = useState(false)
-  const title = translate(project.title, lang)
-  const number = String(index + 1).padStart(2, '0')
-
-  const playPreview = () => {
-    const video = ref.current
-    if (!video || !available) return
-    video.muted = true
-    void video.play().catch(() => {})
-  }
-  const stopPreview = () => {
-    const video = ref.current
-    if (!video) return
-    video.pause()
-    video.currentTime = 0
-  }
-
-  return (
-    <Reveal className="project-card" delay={(index % 3) * 80}>
-      <article className="project-card__inner">
-        <button type="button" className="project-card__media" onClick={() => onOpen(project)} aria-label={title}>
-          {available && !failed ? (
-            <video ref={ref} src={project.src} title={title} muted loop playsInline preload="metadata" onMouseEnter={playPreview} onMouseLeave={stopPreview} onError={() => setFailed(true)} />
-          ) : (
-            <MediaPlaceholder title={title} source={sourceName(project.src)} text={t('missingMedia')} />
-          )}
-          <span className="project-card__number">{number}</span>
-          <span className="project-card__duration">{project.duration}</span>
-        </button>
-        <button type="button" className="project-card__caption" onClick={() => onOpen(project)}>
-          <span className="project-card__text">
-            <strong>{title}</strong>
-            <span>{t(CATEGORY_KEYS[project.category])}</span>
-          </span>
-          <IconArrow />
-        </button>
-        <dl className="project-card__meta">
-          <div><dt>{t('year')}</dt><dd>{project.year}</dd></div>
-          <div><dt>{t('duration')}</dt><dd>{project.duration}</dd></div>
-        </dl>
-        <p className="project-card__description">{translate(project.description, lang)}</p>
-        <ul className="project-card__tools">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-      </article>
-    </Reveal>
-  )
-}
-
-function SelectedProjects() {
-  const { t } = useRestI18n()
-  const [viewAll, setViewAll] = useState(false)
-  const [active, setActive] = useState<Project | null>(null)
-  const projectFlags = useExistingVideos(PROJECT_SOURCES)
-  const visibleProjects = viewAll ? PROJECTS : PROJECTS.slice(0, 3)
-
-  return (
-    <section id="work" className="rest-section rest-section--projects">
-      <div className="rest-shell">
-        <Reveal className="rest-section-head">
-          <div className="rest-heading-row">
-            <div>
-              <p className="rest-eyebrow">{t('projectsEyebrow')}</p>
-              <h2 className="rest-title">{t('projectsTitle')}</h2>
-            </div>
-            <a href="#work" className="rest-text-link" onClick={(event) => { event.preventDefault(); setViewAll((value) => !value) }}>
-              {viewAll ? t('viewLess') : t('viewAll')}
-              <IconArrow />
-            </a>
-          </div>
-        </Reveal>
-
-        <div className={`project-grid ${viewAll ? 'project-grid--all' : ''}`}>
-          {visibleProjects.map((project) => {
-            const originalIndex = PROJECTS.findIndex((item) => item.id === project.id)
-            return <ProjectCard key={project.id} project={project} index={originalIndex} available={projectFlags?.[originalIndex] === true} onOpen={setActive} />
-          })}
-        </div>
-      </div>
-
-      {active && (
-        <ProjectModal
-          project={active}
-          available={projectFlags?.[PROJECTS.findIndex((item) => item.id === active.id)] === true}
-          onClose={() => setActive(null)}
-        />
-      )}
-    </section>
   )
 }
 
@@ -907,7 +758,21 @@ function FullVideos() {
   )
 }
 
-function FrameCard({ item, index, available }: { item: FrameItem; index: number; available: boolean }) {
+function FrameCard({
+  item,
+  index,
+  available,
+  isPlaying,
+  onPlay,
+  onStop,
+}: {
+  item: FrameItem
+  index: number
+  available: boolean
+  isPlaying: boolean
+  onPlay: () => void
+  onStop: () => void
+}) {
   const { t, lang } = useRestI18n()
   const number = String(index + 1).padStart(2, '0')
   const title = translate(item.title, lang)
@@ -916,9 +781,25 @@ function FrameCard({ item, index, available }: { item: FrameItem; index: number;
     <Reveal className="frame-card" delay={index * 70}>
       <article className="frame-card__inner">
         <div className="frame-card__media">
-          {available ? <PreviewVideo src={item.src} title={title} previewOnHover muted loop className="frame-card__video" /> : <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />}
+          {available ? (
+            isPlaying ? (
+              <>
+                <InlinePlayVideo src={item.src} title={title} className="frame-card__video" onEnded={onStop} />
+                <button type="button" className="inline-video-close" onClick={onStop} aria-label={t('close')}>
+                  <IconClose />
+                </button>
+              </>
+            ) : (
+              <button type="button" className="frame-card__trigger" onClick={onPlay} aria-label={`${t('showreelPlay')}: ${title}`}>
+                <PreviewVideo src={item.src} title={title} previewOnHover muted loop className="frame-card__video" />
+                <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>
+              </button>
+            )
+          ) : (
+            <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
+          )}
           <span className="frame-card__num">{number}</span>
-          <span className="frame-card__duration">{item.duration}</span>
+          {!isPlaying && <span className="frame-card__duration">{item.duration}</span>}
         </div>
         <div className="frame-card__caption">
           <div><p>{t('frameNumber')} {number}</p><h3>{title}</h3></div>
@@ -932,12 +813,25 @@ function FrameCard({ item, index, available }: { item: FrameItem; index: number;
 function RecentFrames() {
   const { t } = useRestI18n()
   const flags = useExistingVideos(FRAME_SOURCES)
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null)
 
   return (
     <section id="recent" className="rest-section rest-section--frames">
       <div className="rest-shell">
         <SectionHead eyebrow={t('recentEyebrow')} title={t('recentTitle')} subtitle={t('recentSubtitle')} />
-        <div className="recent-track">{FRAMES.map((frame, index) => <FrameCard key={frame.id} item={frame} index={index} available={flags?.[index] === true} />)}</div>
+        <div className="recent-track">
+          {FRAMES.map((frame, index) => (
+            <FrameCard
+              key={frame.id}
+              item={frame}
+              index={index}
+              available={flags?.[index] === true}
+              isPlaying={playingIndex === index}
+              onPlay={() => setPlayingIndex(index)}
+              onStop={() => setPlayingIndex(null)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -1201,7 +1095,6 @@ export function SiteSections() {
     <RestI18nContext.Provider value={value}>
       <div className="site-rest" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} onClick={onClick}>
         <div className="rest-language"><button type="button" onClick={() => setLanguage(lang === 'en' ? 'ar' : 'en')} aria-label={t('language')}>{t('language')}</button></div>
-        <SelectedProjects />
         <Showreel />
         <FullVideos />
         <RecentFrames />
