@@ -45,59 +45,18 @@ body {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 90% 60% at 50% -12%, rgba(225, 6, 0, 0.26) 0%, rgba(109, 0, 0, 0.12) 42%, transparent 70%),
-    radial-gradient(ellipse 65% 55% at 8% 36%, rgba(225, 6, 0, 0.16) 0%, transparent 62%),
-    radial-gradient(ellipse 70% 55% at 92% 68%, rgba(255, 28, 10, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 95% 50% at 50% 108%, rgba(180, 10, 8, 0.24) 0%, transparent 66%),
-    linear-gradient(135deg, #070203 0%, #030303 48%, #090203 100%);
+  background: linear-gradient(180deg, #4b0202 0%, #1c0101 38%, #070000 72%, #000000 100%);
 }
 
 .site-backdrop__glow {
   position: absolute;
-  inset: -20%;
+  inset: -25%;
   background:
-    conic-gradient(from 210deg at 22% 28%, transparent 0deg, rgba(225, 6, 0, 0.14) 38deg, transparent 84deg),
-    conic-gradient(from 35deg at 78% 66%, transparent 0deg, rgba(255, 28, 10, 0.12) 42deg, transparent 92deg),
-    radial-gradient(circle at 30% 25%, rgba(255, 28, 10, 0.14) 0%, transparent 34%),
-    radial-gradient(circle at 75% 65%, rgba(225, 6, 0, 0.12) 0%, transparent 38%);
-  filter: blur(48px);
+    radial-gradient(ellipse 78% 58% at 50% 8%, rgba(225, 6, 0, 0.52) 0%, rgba(120, 0, 0, 0.24) 45%, transparent 75%),
+    radial-gradient(ellipse 65% 50% at 18% 46%, rgba(180, 8, 4, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 50% at 84% 68%, rgba(150, 4, 4, 0.22) 0%, transparent 72%);
+  filter: blur(90px);
   animation: backdropDrift 18s ease-in-out infinite alternate;
-}
-
-.site-backdrop__streaks {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(62% 1.6% at 24% 28%, rgba(255, 28, 10, 0.22) 0%, transparent 72%),
-    radial-gradient(54% 1.4% at 76% 62%, rgba(225, 6, 0, 0.2) 0%, transparent 72%),
-    radial-gradient(48% 1.2% at 42% 84%, rgba(244, 238, 233, 0.08) 0%, transparent 70%);
-  mix-blend-mode: screen;
-}
-
-.site-backdrop__contours {
-  position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  opacity: 0.9;
-  animation: contourFloat 24s ease-in-out infinite alternate;
-}
-
-.site-backdrop__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.site-backdrop__grain {
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  mix-blend-mode: overlay;
 }
 
 @keyframes backdropDrift {
@@ -109,18 +68,8 @@ body {
   }
 }
 
-@keyframes contourFloat {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(-1.5%, 1.5%, 0) scale(1.03);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .site-backdrop__glow,
-  .site-backdrop__contours {
+  .site-backdrop__glow {
     animation: none;
   }
 }
