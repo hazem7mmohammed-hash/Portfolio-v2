@@ -20,10 +20,6 @@ import {
 } from '../siteContent'
 import type { FrameItem, Lang, LocalizedString, RestKey } from '../siteContent'
 
-const FULL_VIDEO_SOURCES = FULL_VIDEOS.map((item) => item.src)
-const FRAME_SOURCES = FRAMES.map((frame) => frame.src)
-const BA_SOURCES = BEFORE_AFTERS.map((item) => item.src)
-const SFX_SOURCES = SFX_CLIPS.map((item) => item.src)
 const CV_SRC = asset('cv/Hazem_MohamedCV.pdf')
 
 interface RestI18nValue {
@@ -201,24 +197,6 @@ function useFileExists(src: string): boolean | null {
   }, [src])
 
   return exists
-}
-
-function useExistingVideos(srcs: string[]): boolean[] | null {
-  const [flags, setFlags] = useState<boolean[] | null>(null)
-  const key = srcs.join('|')
-
-  useEffect(() => {
-    let alive = true
-    if (srcs.length === 0) return
-    Promise.all(srcs.map(fileExists)).then((values) => {
-      if (alive) setFlags(values)
-    })
-    return () => {
-      alive = false
-    }
-  }, [key])
-
-  return flags
 }
 
 function sourceName(src: string) {
@@ -408,7 +386,6 @@ function Showreel() {
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [reels] = useState<FrameItem[]>(() => shuffleReels(SHOWREELS))
   const [placements] = useState<ReelPlacement[]>(() => buildRandomPlacements(SHOWREELS.length))
-  const flags = useExistingVideos(reels.map((reel) => reel.src))
   const [playingIndex, setPlayingIndex] = useState<number | null>(null)
 
   const lastPlacement = placements[placements.length - 1]
@@ -496,7 +473,6 @@ function Showreel() {
 
           {reels.map((reel, index) => {
             const title = translate(reel.title, lang)
-            const available = flags?.[index] === true
             const isPlaying = playingIndex === index
             const place = placements[index]
             const slotStyle = {
@@ -514,22 +490,18 @@ function Showreel() {
                   <span>{title}, {reel.year}</span>
                 </p>
                 <div className={`reel-slot__media ${isPlaying ? 'is-playing' : ''}`}>
-                  {available ? (
-                    <PreviewVideo
-                      src={reel.src}
-                      title={title}
-                      previewOnHover
-                      muted
-                      loop
-                      preload="auto"
-                      playing={isPlaying}
-                      className="reel-slot__video"
-                      onEnded={() => setPlayingIndex(null)}
-                    />
-                  ) : (
-                    <MediaPlaceholder title={title} source={sourceName(reel.src)} text={t('missingMedia')} />
-                  )}
-                  {isPlaying && available ? (
+                  <PreviewVideo
+                    src={reel.src}
+                    title={title}
+                    previewOnHover
+                    muted
+                    loop
+                    preload="auto"
+                    playing={isPlaying}
+                    className="reel-slot__video"
+                    onEnded={() => setPlayingIndex(null)}
+                  />
+                  {isPlaying ? (
                     <button
                       type="button"
                       className="inline-video-close"
@@ -562,7 +534,6 @@ function Showreel() {
 
 function FullVideos() {
   const { t, lang } = useRestI18n()
-  const flags = useExistingVideos(FULL_VIDEO_SOURCES)
   const [activeIndex, setActiveIndex] = useState(2)
   const [playingIndex, setPlayingIndex] = useState<number | null>(null)
   const [paused, setPaused] = useState(false)
@@ -664,7 +635,6 @@ function FullVideos() {
             if (offset < -half) offset += total
             const absOffset = Math.abs(offset)
             const title = translate(item.title, lang)
-            const available = flags?.[index] === true
             const isCenter = offset === 0
             const isHiddenEdge = absOffset >= 3
             const isPlaying = isCenter && playingIndex === index
@@ -680,22 +650,18 @@ function FullVideos() {
                 className={`fv-card ${isCenter ? 'is-center' : ''} ${isHiddenEdge ? 'is-edge' : ''} ${isPlaying ? 'is-playing' : ''}`}
                 style={cardStyle}
               >
-                {available ? (
-                  <PreviewVideo
-                    src={item.src}
-                    title={title}
-                    previewOnHover
-                    muted
-                    loop
-                    preload={absOffset <= 2 ? 'auto' : 'metadata'}
-                    playing={isPlaying}
-                    className="fv-card__video"
-                    onEnded={() => setPlayingIndex(null)}
-                  />
-                ) : (
-                  <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
-                )}
-                {isPlaying && available ? (
+                <PreviewVideo
+                  src={item.src}
+                  title={title}
+                  previewOnHover
+                  muted
+                  loop
+                  preload={absOffset <= 2 ? 'auto' : 'metadata'}
+                  playing={isPlaying}
+                  className="fv-card__video"
+                  onEnded={() => setPlayingIndex(null)}
+                />
+                {isPlaying ? (
                   <button
                     type="button"
                     className="inline-video-close"
@@ -741,14 +707,12 @@ function FullVideos() {
 function FrameCard({
   item,
   index,
-  available,
   isPlaying,
   onPlay,
   onStop,
 }: {
   item: FrameItem
   index: number
-  available: boolean
   isPlaying: boolean
   onPlay: () => void
   onStop: () => void
@@ -761,31 +725,25 @@ function FrameCard({
     <Reveal className="frame-card" delay={index * 70}>
       <article className="frame-card__inner">
         <div className="frame-card__media">
-          {available ? (
-            <>
-              <PreviewVideo
-                src={item.src}
-                title={title}
-                previewOnHover
-                muted
-                loop
-                preload="auto"
-                playing={isPlaying}
-                className="frame-card__video"
-                onEnded={onStop}
-              />
-              {isPlaying ? (
-                <button type="button" className="inline-video-close" onClick={onStop} aria-label={t('close')}>
-                  <IconClose />
-                </button>
-              ) : (
-                <button type="button" className="inline-video-hit" onClick={onPlay} aria-label={`${t('showreelPlay')}: ${title}`}>
-                  <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>
-                </button>
-              )}
-            </>
+          <PreviewVideo
+            src={item.src}
+            title={title}
+            previewOnHover
+            muted
+            loop
+            preload="auto"
+            playing={isPlaying}
+            className="frame-card__video"
+            onEnded={onStop}
+          />
+          {isPlaying ? (
+            <button type="button" className="inline-video-close" onClick={onStop} aria-label={t('close')}>
+              <IconClose />
+            </button>
           ) : (
-            <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
+            <button type="button" className="inline-video-hit" onClick={onPlay} aria-label={`${t('showreelPlay')}: ${title}`}>
+              <span className="fv-card__play" aria-hidden="true"><IconPlay /></span>
+            </button>
           )}
           <span className="frame-card__num">{number}</span>
           {!isPlaying && <span className="frame-card__duration">{item.duration}</span>}
@@ -801,7 +759,6 @@ function FrameCard({
 
 function RecentFrames() {
   const { t } = useRestI18n()
-  const flags = useExistingVideos(FRAME_SOURCES)
   const [playingIndex, setPlayingIndex] = useState<number | null>(null)
 
   return (
@@ -814,7 +771,6 @@ function RecentFrames() {
               key={frame.id}
               item={frame}
               index={index}
-              available={flags?.[index] === true}
               isPlaying={playingIndex === index}
               onPlay={() => setPlayingIndex(index)}
               onStop={() => setPlayingIndex(null)}
@@ -828,7 +784,6 @@ function RecentFrames() {
 
 function BeforeAfter() {
   const { t, lang } = useRestI18n()
-  const flags = useExistingVideos(BA_SOURCES)
 
   return (
     <section id="before-after" className="rest-section rest-section--muted rest-section--before">
@@ -841,7 +796,7 @@ function BeforeAfter() {
               <Reveal key={item.id} className="ba-card" delay={index * 100}>
                 <article className="ba-card__inner">
                   <div className="ba-card__media">
-                    {flags?.[index] === true ? <PreviewVideo src={item.src} title={title} controls muted loop={false} className="ba-card__video" /> : <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />}
+                    <PreviewVideo src={item.src} title={title} controls muted loop={false} preload="auto" className="ba-card__video" />
                     <span className="ba-card__tag">{t('beforeTag')}</span>
                   </div>
                   <div className="ba-card__body">
@@ -860,7 +815,6 @@ function BeforeAfter() {
 
 function SoundDesign() {
   const { t, lang } = useRestI18n()
-  const flags = useExistingVideos(SFX_SOURCES)
 
   return (
     <section id="sfx" className="rest-section rest-section--sfx">
@@ -874,7 +828,7 @@ function SoundDesign() {
                 <article className="sfx-card__inner">
                   <div className="sfx-card__wave" aria-hidden="true">{Array.from({ length: 18 }).map((_, bar) => <span key={bar} />)}</div>
                   <div className="sfx-card__media">
-                    {flags?.[index] === true ? <PreviewVideo src={item.src} title={title} controls muted={false} loop={false} className="sfx-card__video" /> : <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />}
+                    <PreviewVideo src={item.src} title={title} controls muted={false} loop={false} preload="auto" className="sfx-card__video" />
                     <span className="sfx-card__tag">{t('sfxTag')}</span>
                   </div>
                   <div className="sfx-card__body">
