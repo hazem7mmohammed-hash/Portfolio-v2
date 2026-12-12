@@ -760,6 +760,14 @@ function FullVideos() {
   )
 }
 
+function formatTimecode(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00:00'
+  const mins = Math.floor(seconds / 60)
+  const secs = Math.floor(seconds % 60)
+  const frames = Math.floor((seconds % 1) * 24)
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}:${String(frames).padStart(2, '0')}`
+}
+
 function FrameCard({
   item,
   index,
@@ -767,6 +775,7 @@ function FrameCard({
   isPlaying,
   onPlay,
   onStop,
+  onScrubReport,
 }: {
   item: FrameItem
   index: number
@@ -774,23 +783,76 @@ function FrameCard({
   isPlaying: boolean
   onPlay: () => void
   onStop: () => void
+  onScrubReport: (index: number | null, progress: number) => void
 }) {
   const { t, lang } = useRestI18n()
   const number = String(index + 1).padStart(2, '0')
   const title = translate(item.title, lang)
+  const mediaRef = useRef<HTMLDivElement | null>(null)
+  const [scrubbing, setScrubbing] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [timecode, setTimecode] = useState('00:00:00')
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || isPlaying || !available) return
+    const box = mediaRef.current
+    if (!box) return
+    const rect = box.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+
+    const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+    const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+
+    // 3D monitor tilt & specular sheen
+    box.style.setProperty('--fc-rx', `${((0.5 - ny) * 8).toFixed(2)}deg`)
+    box.style.setProperty('--fc-ry', `${((nx - 0.5) * 10).toFixed(2)}deg`)
+    box.style.setProperty('--fc-mx', `${(nx * 100).toFixed(1)}%`)
+    box.style.setProperty('--fc-my', `${(ny * 100).toFixed(1)}%`)
+
+    const video = box.querySelector('video')
+    if (video && Number.isFinite(video.duration) && video.duration > 0) {
+      const targetTime = nx * video.duration
+      if (Math.abs(video.currentTime - targetTime) > 0.04) {
+        video.currentTime = targetTime
+      }
+      setTimecode(formatTimecode(targetTime))
+    }
+
+    setScrubbing(true)
+    setProgress(nx)
+    onScrubReport(index, nx)
+  }
+
+  const handlePointerLeave = () => {
+    const box = mediaRef.current
+    if (box) {
+      box.style.setProperty('--fc-rx', '0deg')
+      box.style.setProperty('--fc-ry', '0deg')
+    }
+    if (!isPlaying) {
+      setScrubbing(false)
+      onScrubReport(null, 0)
+    }
+  }
 
   return (
-    <Reveal className="frame-card" delay={index * 70}>
+    <Reveal className={`frame-card ${scrubbing ? 'is-scrubbing' : ''} ${isPlaying ? 'is-playing' : ''}`} delay={index * 70}>
       <article className="frame-card__inner">
-        <div className="frame-card__media">
+        <div
+          ref={mediaRef}
+          className="frame-card__media"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           {available ? (
             <>
               <PreviewVideo
                 src={item.src}
                 title={title}
-                previewOnHover
+                previewOnHover={!scrubbing}
                 muted
                 loop
+                preload="auto"
                 playing={isPlaying}
                 className="frame-card__video"
                 onEnded={onStop}
@@ -808,6 +870,20 @@ function FrameCard({
           ) : (
             <MediaPlaceholder title={title} source={sourceName(item.src)} text={t('missingMedia')} />
           )}
+          <div className="frame-card__sheen" aria-hidden="true" />
+          {!isPlaying && (
+            <>
+              <span className="frame-card__tc" aria-hidden="true">{scrubbing ? timecode : `24FPS · ${item.duration}`}</span>
+              <span
+                className="frame-card__playhead"
+                style={{ left: `${(progress * 100).toFixed(2)}%` }}
+                aria-hidden="true"
+              />
+              <span className="frame-card__bar" aria-hidden="true">
+                <i style={{ width: `${(progress * 100).toFixed(2)}%` }} />
+              </span>
+            </>
+          )}
           <span className="frame-card__num">{number}</span>
           {!isPlaying && <span className="frame-card__duration">{item.duration}</span>}
         </div>
@@ -821,9 +897,18 @@ function FrameCard({
 }
 
 function RecentFrames() {
-  const { t } = useRestI18n()
+  const { t, lang } = useRestI18n()
   const flags = useExistingVideos(FRAME_SOURCES)
   const [playingIndex, setPlayingIndex] = useState<number | null>(null)
+  const [scrubInfo, setScrubInfo] = useState<{ index: number | null; progress: number }>({ index: null, progress: 0 })
+
+  const activeClip = playingIndex ?? scrubInfo.index
+  const activeProgress = playingIndex !== null ? 0.5 : scrubInfo.progress
+  const totalClips = FRAMES.length
+  const playheadPercent =
+    activeClip !== null
+      ? ((activeClip + activeProgress) / totalClips) * 100
+      : 0
 
   return (
     <section id="recent" className="rest-section rest-section--frames">
@@ -839,8 +924,59 @@ function RecentFrames() {
               isPlaying={playingIndex === index}
               onPlay={() => setPlayingIndex(index)}
               onStop={() => setPlayingIndex(null)}
+              onScrubReport={(idx, prog) => setScrubInfo({ index: idx, progress: prog })}
             />
           ))}
+        </div>
+
+        <div className="nle-timeline" aria-label="Interactive NLE timeline">
+          <div className="nle-ruler" aria-hidden="true">
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span key={i} className={i % 4 === 0 ? 'is-major' : ''} />
+            ))}
+          </div>
+          <div className="nle-tracks">
+            <span
+              className={`nle-playhead ${activeClip !== null ? 'is-active' : ''}`}
+              style={{ left: `${playheadPercent.toFixed(2)}%` }}
+              aria-hidden="true"
+            />
+            <div className="nle-track-row">
+              <span className="nle-track-label">V1</span>
+              <div className="nle-clips">
+                {FRAMES.map((frame, index) => {
+                  const isActive = activeClip === index
+                  const isPlaying = playingIndex === index
+                  return (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      className={`nle-clip ${isActive ? 'is-active' : ''} ${isPlaying ? 'is-playing' : ''}`}
+                      onClick={() => setPlayingIndex((curr) => (curr === index ? null : index))}
+                    >
+                      <span>{String(index + 1).padStart(2, '0')} · {translate(frame.title, lang)}</span>
+                      <em>{frame.duration}</em>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div className="nle-track-row nle-track-row--audio">
+              <span className="nle-track-label">A1</span>
+              <div className="nle-clips">
+                {FRAMES.map((frame, index) => {
+                  const isActive = activeClip === index
+                  return (
+                    <div key={frame.id} className={`nle-wave ${isActive ? 'is-active' : ''}`} aria-hidden="true">
+                      {Array.from({ length: 16 }).map((_, bar) => (
+                        <i key={bar} />
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
