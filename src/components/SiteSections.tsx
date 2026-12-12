@@ -260,6 +260,22 @@ function PreviewVideo({
   useEffect(() => {
     const video = ref.current
     if (!video) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && !video.paused) {
+          video.pause()
+          if (playing) onEnded?.()
+        }
+      },
+      { threshold: 0.2 },
+    )
+    io.observe(video)
+    return () => io.disconnect()
+  }, [playing, onEnded])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
     if (playing) {
       video.muted = false
       video.volume = 1
@@ -269,6 +285,22 @@ function PreviewVideo({
       video.pause()
     }
   }, [playing, previewOnHover, controls])
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && !video.paused) {
+          video.pause()
+          if (playing) onEnded?.()
+        }
+      },
+      { threshold: 0.2 },
+    )
+    io.observe(video)
+    return () => io.disconnect()
+  }, [playing, onEnded])
 
   useEffect(() => {
     const video = ref.current
@@ -363,13 +395,17 @@ interface ReelPlacement {
 
 function buildRandomPlacements(count: number): ReelPlacement[] {
   const placements: ReelPlacement[] = []
-  let cursorX = 56 + Math.round(Math.random() * 60)
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1440
   const heroSlot = 1 + Math.floor(Math.random() * Math.max(1, count - 1))
+  let cursorX = 0
 
   for (let i = 0; i < count; i++) {
     const isHero = i === heroSlot
     const width = isHero ? Math.round(310 + Math.random() * 45) : Math.round(240 + Math.random() * 45)
-    // Strictly alternate bottom -> top -> bottom so slot 0 sits below the top-left editorial header
+    if (i === 0) {
+      cursorX = Math.max(360, Math.round(viewportW * 0.5 - width / 2))
+    }
+    // Strictly alternate bottom -> top -> bottom so slot 0 sits cleanly in the center
     const alignTop = i % 2 === 1
     const staggerStep = (i * 11) % 20
     const offsetY = isHero ? Math.round(4 + Math.random() * 10) : Math.round(8 + staggerStep + Math.random() * 12)
