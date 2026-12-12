@@ -118,7 +118,45 @@ export const PROJECTS: Project[] = [
   },
 ]
 
-export const SHOWREEL_SRC = asset('videos/showreel.mp4')
+export const SHOWREELS: FrameItem[] = [
+  {
+    id: 'showreel-main',
+    title: { en: 'Main Showreel', ar: 'الشوريل الرئيسي' },
+    duration: '1:06',
+    year: '2026',
+    src: asset('videos/showreel/showreel.mp4'),
+  },
+  {
+    id: 'showreel-f',
+    title: { en: 'Showreel Cut II', ar: 'شوريل — نسخة 2' },
+    duration: '0:33',
+    year: '2026',
+    src: asset('videos/showreel/showreel-f.mp4'),
+  },
+  {
+    id: 'showreel-1',
+    title: { en: 'Showreel Cut III', ar: 'شوريل — نسخة 3' },
+    duration: '0:34',
+    year: '2026',
+    src: asset('videos/showreel/showreel-1.mp4'),
+  },
+  {
+    id: 'ramadan-recap',
+    title: { en: 'Ramadan Recap', ar: 'ملخص رمضان' },
+    duration: '0:44',
+    year: '2026',
+    src: asset('videos/showreel/ramadan-recap-v2.mp4'),
+  },
+  {
+    id: 'why-hire-me',
+    title: { en: 'Why Hire Me', ar: 'لماذا توظفني' },
+    duration: '0:19',
+    year: '2026',
+    src: asset('videos/showreel/why-should-you-hire-me.mp4'),
+  },
+]
+
+export const SHOWREEL_SRC = SHOWREELS[0].src
 
 export const FRAMES: FrameItem[] = [
   {

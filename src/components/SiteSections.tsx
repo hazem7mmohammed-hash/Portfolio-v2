@@ -11,7 +11,7 @@ import {
   PROFILE,
   PROJECTS,
   SFX_CLIPS,
-  SHOWREEL_SRC,
+  SHOWREELS,
   SKILL_GROUPS,
   asset,
   translate,
@@ -19,6 +19,7 @@ import {
 import type { FrameItem, Lang, LocalizedString, Project, ProjectCategory, RestKey } from '../siteContent'
 
 const PROJECT_SOURCES = PROJECTS.map((project) => project.src)
+const SHOWREEL_SOURCES = SHOWREELS.map((reel) => reel.src)
 const FRAME_SOURCES = FRAMES.map((frame) => frame.src)
 const BA_SOURCES = BEFORE_AFTERS.map((item) => item.src)
 const SFX_SOURCES = SFX_CLIPS.map((item) => item.src)
@@ -431,11 +432,16 @@ function SelectedProjects() {
 }
 
 function Showreel() {
-  const { t } = useRestI18n()
+  const { t, lang } = useRestI18n()
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const hasReel = useFileExists(SHOWREEL_SRC)
+  const flags = useExistingVideos(SHOWREEL_SOURCES)
+  const [activeIndex, setActiveIndex] = useState(0)
   const [started, setStarted] = useState(false)
   const [failed, setFailed] = useState(false)
+
+  const activeReel = SHOWREELS[activeIndex] ?? SHOWREELS[0]
+  const activeTitle = translate(activeReel.title, lang)
+  const hasReel = flags?.[activeIndex] === true
 
   const start = () => {
     setStarted(true)
@@ -443,6 +449,19 @@ function Showreel() {
     if (!video) return
     video.muted = false
     void video.play().catch(() => {})
+  }
+
+  const selectReel = (index: number) => {
+    if (index === activeIndex) return
+    setActiveIndex(index)
+    setFailed(false)
+    setStarted(true)
+    requestAnimationFrame(() => {
+      const video = videoRef.current
+      if (!video) return
+      video.muted = false
+      void video.play().catch(() => {})
+    })
   }
 
   return (
@@ -455,18 +474,49 @@ function Showreel() {
             <span className="reel-corner reel-corner--tr" aria-hidden="true" />
             <span className="reel-corner reel-corner--bl" aria-hidden="true" />
             <span className="reel-corner reel-corner--br" aria-hidden="true" />
-            {hasReel === true && !failed ? (
+            {hasReel && !failed ? (
               <>
-                <video ref={videoRef} src={SHOWREEL_SRC} title={t('showreelTitle')} muted={!started} controls={started} playsInline preload="metadata" className="reel-video" onError={() => setFailed(true)} />
+                <video
+                  key={activeReel.id}
+                  ref={videoRef}
+                  src={activeReel.src}
+                  title={activeTitle}
+                  muted={!started}
+                  controls={started}
+                  playsInline
+                  preload="metadata"
+                  className="reel-video"
+                  onError={() => setFailed(true)}
+                />
                 {!started && <button type="button" className="reel-play" onClick={start} aria-label={t('showreelPlay')}><span><IconPlay /></span></button>}
-                <span className="reel-label"><IconStar />{t('showreelLabel')}</span>
+                <span className="reel-label"><IconStar />{activeTitle}</span>
               </>
             ) : (
               <div className="reel-placeholder-wrap">
-                <span className="reel-label"><IconStar />{t('showreelLabel')}</span>
-                <MediaPlaceholder title={t('showreelTitle')} source={sourceName(SHOWREEL_SRC)} text={t('missingMedia')} />
+                <span className="reel-label"><IconStar />{activeTitle}</span>
+                <MediaPlaceholder title={activeTitle} source={sourceName(activeReel.src)} text={t('missingMedia')} />
               </div>
             )}
+          </div>
+          <div className="reel-playlist" role="tablist" aria-label={t('showreelLabel')}>
+            {SHOWREELS.map((reel, index) => {
+              const title = translate(reel.title, lang)
+              const isActive = index === activeIndex
+              return (
+                <button
+                  key={reel.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`reel-tab ${isActive ? 'is-active' : ''}`}
+                  onClick={() => selectReel(index)}
+                >
+                  <span className="reel-tab__num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="reel-tab__title">{title}</span>
+                  <span className="reel-tab__dur">{reel.duration}</span>
+                </button>
+              )
+            })}
           </div>
         </Reveal>
       </div>
