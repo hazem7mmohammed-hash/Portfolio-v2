@@ -724,8 +724,8 @@ img {
     width: auto;
     max-width: 94vw;
     margin-left: -4%;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0, 0, 0, 0.72) 78%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 54%, rgba(0, 0, 0, 0.72) 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 44%, rgba(0, 0, 0, 0.5) 68%, transparent 88%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 44%, rgba(0, 0, 0, 0.5) 68%, transparent 88%);
   }
 
   .hero__content {
@@ -736,7 +736,7 @@ img {
     min-width: 0;
     width: auto;
     max-width: none;
-    margin-top: -54px;
+    margin-top: -74px;
     z-index: 7;
   }
 
