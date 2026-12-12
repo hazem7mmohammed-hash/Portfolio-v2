@@ -37,7 +37,7 @@
 .rest-media-placeholder code { max-width: 100%; overflow-wrap: anywhere; color: #d6aaa4; font-size: 9px; letter-spacing: .03em; text-transform: none; }
 .rest-media-placeholder__icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--rest-red-line); border-radius: 50%; color: var(--rest-red-hot); }
 
-.rest-language { display: flex; justify-content: flex-end; padding-block: 14px; padding-inline: clamp(20px,4vw,56px); border-top: 1px solid var(--rest-line); border-bottom: 1px solid var(--rest-line); background: rgba(5, 5, 5, 0.55); backdrop-filter: blur(8px); }
+.rest-language { display: flex; justify-content: flex-end; padding-block: 14px; padding-inline: clamp(20px,4vw,56px); border-top: 0; border-bottom: 0; background: transparent; }
 .rest-language button { min-width: 72px; min-height: 38px; border: 1px solid var(--rest-line); border-radius: 999px; background: transparent; color: var(--rest-muted); font-size: 10px; letter-spacing: .12em; cursor: pointer; }
 .rest-language button:hover, .rest-language button:focus-visible { border-color: var(--rest-red); color: var(--rest-ink); }
 .rest-language + .rest-section { border-top: 0; }
@@ -70,8 +70,8 @@
 .project-card__tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .project-card__tools li, .skill-groups li, .rest-tools li { border: 1px solid var(--rest-line); padding: 5px 7px; color: #c8bbb5; font-size: 8px; letter-spacing: .04em; }
 
-.rest-section--showreel { position: relative; height: 100svh; min-height: 620px; padding-block: 0; overflow: clip; }
-.reel-contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.rest-section--showreel { position: relative; height: 100svh; min-height: 620px; padding-block: 0; border-top: 0; overflow: clip; }
+.reel-contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%); }
 .reel-gallery-stage { position: relative; z-index: 1; width: 100%; height: 100%; overflow: clip; }
 .reel-gallery-track { position: relative; height: 100%; width: var(--track-width, clamp(1900px, 165vw, 2500px)); will-change: transform; }
 
