@@ -565,6 +565,7 @@ function Showreel() {
   const [modalIndex, setModalIndex] = useState<number | null>(null)
 
   const lastPlacement = placements[placements.length - 1]
+  const lastCenter = lastPlacement ? lastPlacement.left + lastPlacement.width / 2 : 1800
   const trackWidth = lastPlacement ? lastPlacement.left + lastPlacement.width + 120 : 2000
 
   useEffect(() => {
@@ -577,7 +578,8 @@ function Showreel() {
 
     gsap.registerPlugin(ScrollTrigger)
     const ctx = gsap.context(() => {
-      const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth)
+      const getDistance = () =>
+        Math.max(0, lastCenter - stage.clientWidth * 0.5, track.scrollWidth - stage.clientWidth)
       const isRtl = () => getComputedStyle(section).direction === 'rtl'
       gsap.to(track, {
         x: () => {
@@ -588,7 +590,7 @@ function Showreel() {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.max(300, getDistance())}`,
+          end: () => `+=${Math.max(400, getDistance())}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.8,
