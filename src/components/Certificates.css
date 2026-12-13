@@ -169,10 +169,28 @@
   pointer-events: none;
 }
 
-.cert-card {
+.cert-slot {
   position: absolute;
-  top: 50%;
-  width: clamp(230px, 23vw, 330px);
+  top: 52%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.cert-slot--left {
+  left: clamp(20px, 5vw, 84px);
+}
+
+.cert-slot--right {
+  right: clamp(20px, 5vw, 84px);
+}
+
+.cert-slot--left-low {
+  left: clamp(20px, 5vw, 84px);
+}
+
+.cert-card {
+  position: relative;
+  width: clamp(240px, 24vw, 340px);
   padding: 10px 10px 14px;
   border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: 6px;
@@ -181,6 +199,8 @@
   text-align: start;
   cursor: pointer;
   pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.25);
   rotate: var(--cert-tilt, -4deg);
   will-change: transform, opacity;
@@ -193,21 +213,6 @@
   scale: 1.04;
   box-shadow: 0 36px 84px rgba(0, 0, 0, 0.78), 0 0 0 2px rgba(225, 6, 0, 0.65);
   outline: none;
-}
-
-.cert-card--left {
-  left: clamp(18px, 4.5vw, 72px);
-  margin-top: -120px;
-}
-
-.cert-card--right {
-  right: clamp(18px, 4.5vw, 72px);
-  margin-top: -90px;
-}
-
-.cert-card--left-low {
-  left: clamp(22px, 5vw, 84px);
-  margin-top: -60px;
 }
 
 .cert-card__frame {
@@ -314,15 +319,15 @@
     padding: 8px 8px 12px;
   }
 
-  .cert-card--left {
-    left: 12px;
+  .cert-slot--left {
+    left: 14px;
   }
 
-  .cert-card--right {
-    right: 12px;
+  .cert-slot--right {
+    right: 14px;
   }
 
-  .cert-card--left-low {
-    left: 16px;
+  .cert-slot--left-low {
+    left: 14px;
   }
 }

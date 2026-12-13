@@ -223,50 +223,49 @@ export function Certificates() {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=220%',
+          end: '+=300%',
           pin: true,
-          scrub: 0.65,
+          scrub: 0.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
 
-      // Shift through rich red shades while scrolling
-      tl.to('.cert-bg--crimson', { autoAlpha: 1, duration: 0.35 }, 0.05)
-        .to('.cert-bg--scarlet', { autoAlpha: 1, duration: 0.35 }, 0.38)
-        .to('.cert-bg--burgundy', { autoAlpha: 1, duration: 0.35 }, 0.7)
+      // Shift through rich red shades across the 3 certificate beats
+      tl.to('.cert-bg--crimson', { autoAlpha: 1, duration: 0.3 }, 0.1)
+        .to('.cert-bg--scarlet', { autoAlpha: 1, duration: 0.3 }, 0.38)
+        .to('.cert-bg--burgundy', { autoAlpha: 1, duration: 0.3 }, 0.66)
 
-      // Word & Portrait enter and exit smoothly with scroll (down & up)
+      // Word & Portrait enter cleanly at the start and exit at the end
       tl.fromTo(
         '.cert-word',
-        { y: 80, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, ease: 'power2.out', duration: 0.22 },
+        { y: 64, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, ease: 'power2.out', duration: 0.1 },
         0,
       )
         .fromTo(
           '.cert-portrait-wrap',
-          { y: 110, scale: 0.94, autoAlpha: 0 },
-          { y: 0, scale: 1, autoAlpha: 1, ease: 'power2.out', duration: 0.24 },
-          0.03,
+          { y: 84, scale: 0.96, autoAlpha: 0 },
+          { y: 0, scale: 1, autoAlpha: 1, ease: 'power2.out', duration: 0.1 },
+          0.02,
         )
-        .to('.cert-portrait-wrap', { scale: 1.05, duration: 0.5 }, 0.27)
-        .to('.cert-word', { y: -100, autoAlpha: 0, ease: 'power1.in', duration: 0.22 }, 0.78)
-        .to('.cert-portrait-wrap', { y: -110, autoAlpha: 0, ease: 'power1.in', duration: 0.22 }, 0.78)
+        .to('.cert-portrait-wrap', { scale: 1.04, duration: 0.76 }, 0.12)
+        .to('.cert-word', { y: -80, autoAlpha: 0, ease: 'power1.in', duration: 0.12 }, 0.88)
+        .to('.cert-portrait-wrap', { y: -90, autoAlpha: 0, ease: 'power1.in', duration: 0.12 }, 0.88)
 
-      // Certificate cards appear from below and scroll upward across the stage
+      // One certificate per scroll beat: enter -> hold -> exit upward
       const cards = gsap.utils.toArray<HTMLElement>('.cert-card')
       cards.forEach((card, i) => {
-        const startAt = 0.08 + i * 0.19
-        const travelDur = 0.58
+        const beatStart = 0.1 + i * 0.26
         tl.fromTo(
           card,
-          { y: () => window.innerHeight * 0.78, autoAlpha: 0, scale: 0.9 },
-          { y: 0, autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.2 },
-          startAt,
+          { y: 180, autoAlpha: 0, scale: 0.94 },
+          { y: 0, autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.07 },
+          beatStart,
         ).to(
           card,
-          { y: () => -window.innerHeight * 0.88, autoAlpha: 0.1, ease: 'power1.in', duration: travelDur - 0.2 },
-          startAt + 0.2,
+          { y: -180, autoAlpha: 0, scale: 0.96, ease: 'power1.in', duration: 0.07 },
+          beatStart + 0.19,
         )
       })
     }, section)
@@ -326,31 +325,32 @@ export function Certificates() {
           </div>
         </div>
 
-        {/* Floating editorial certificate cards beside Hazem */}
-        <div className="cert-cards" data-cert-pointer="26">
+        {/* Floating editorial certificate cards beside Hazem (1 per scroll beat) */}
+        <div className="cert-cards" data-cert-pointer="24">
           {CERTIFICATES.map((cert) => (
-            <button
-              key={cert.id}
-              type="button"
-              className={`cert-card cert-card--${cert.lane}`}
-              style={{ '--cert-tilt': `${cert.tilt}deg` } as CSSProperties}
-              onClick={() => setActiveCert(cert)}
-              aria-label={`${cert.title} (${cert.level})`}
-            >
-              <div className="cert-card__frame">
-                <img src={cert.src} alt={`${cert.title} - ${cert.level}`} loading="lazy" />
-              </div>
-              <div className="cert-card__footer">
-                <div className="cert-card__meta">
-                  <strong className="cert-card__title">{cert.title}</strong>
-                  <span className="cert-card__sub">
-                    {cert.issuer} · {cert.level} · {cert.date}
-                  </span>
+            <div key={cert.id} className={`cert-slot cert-slot--${cert.lane}`}>
+              <button
+                type="button"
+                className="cert-card"
+                style={{ '--cert-tilt': `${cert.tilt}deg` } as CSSProperties}
+                onClick={() => setActiveCert(cert)}
+                aria-label={`${cert.title} (${cert.level})`}
+              >
+                <div className="cert-card__frame">
+                  <img src={cert.src} alt={`${cert.title} - ${cert.level}`} loading="lazy" />
                 </div>
-                <span className="cert-card__action">Inspect</span>
-              </div>
-              <span className="cert-card__corner" aria-hidden="true" />
-            </button>
+                <div className="cert-card__footer">
+                  <div className="cert-card__meta">
+                    <strong className="cert-card__title">{cert.title}</strong>
+                    <span className="cert-card__sub">
+                      {cert.issuer} · {cert.level} · {cert.date}
+                    </span>
+                  </div>
+                  <span className="cert-card__action">Inspect</span>
+                </div>
+                <span className="cert-card__corner" aria-hidden="true" />
+              </button>
+            </div>
           ))}
         </div>
       </div>
