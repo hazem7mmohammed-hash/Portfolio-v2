@@ -17,6 +17,7 @@ type CertItem = {
   src: string
   tilt: number
   lane: 'left' | 'right' | 'left-low'
+  caption: string
 }
 
 const CERTIFICATES: CertItem[] = [
@@ -29,6 +30,7 @@ const CERTIFICATES: CertItem[] = [
     src: import.meta.env.BASE_URL + 'certificates/cert-level-1.webp',
     tilt: -5.5,
     lane: 'left',
+    caption: "Yeah, I'm not just an editor",
   },
   {
     id: 'level-2',
@@ -39,6 +41,7 @@ const CERTIFICATES: CertItem[] = [
     src: import.meta.env.BASE_URL + 'certificates/cert-level-2.webp',
     tilt: 4.5,
     lane: 'right',
+    caption: 'Digital marketing diploma with verified certificate',
   },
   {
     id: 'level-3',
@@ -49,6 +52,7 @@ const CERTIFICATES: CertItem[] = [
     src: import.meta.env.BASE_URL + 'certificates/cert-level-3.webp',
     tilt: -3.5,
     lane: 'left-low',
+    caption: "I can also work as an organic marketer, but I'm still learning because I love this niche",
   },
 ]
 
@@ -246,10 +250,13 @@ export function Certificates() {
         },
       )
 
+      const isMobile = window.matchMedia('(max-width: 900px)').matches
+
       gsap.fromTo(
         '.cert-portrait-wrap',
-        { y: 70, scale: 0.96, autoAlpha: 0 },
+        isMobile ? { x: 140, scale: 0.96, autoAlpha: 0 } : { y: 70, scale: 0.96, autoAlpha: 0 },
         {
+          x: 0,
           y: 0,
           scale: 1,
           autoAlpha: 1,
@@ -257,6 +264,24 @@ export function Certificates() {
           scrollTrigger: { trigger: section, start: 'top 82%', end: 'top 20%', scrub: 0.6 },
         },
       )
+
+      gsap.utils.toArray<HTMLElement>('.cert-caption').forEach((caption) => {
+        gsap.fromTo(
+          caption,
+          { y: 28, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: caption.closest('.cert-slot') || caption,
+              start: 'top 66%',
+              end: 'top 42%',
+              scrub: 0.45,
+            },
+          },
+        )
+      })
 
       gsap.to('.cert-bg--crimson', {
         autoAlpha: 1,
@@ -338,9 +363,9 @@ export function Certificates() {
         </div>
       </div>
 
-      {/* Certificate cards scrolling normally beside Hazem */}
+      {/* Certificate cards + tracking sentences scrolling normally beside Hazem */}
       <div className="cert-flow" data-cert-pointer="24">
-        {CERTIFICATES.map((cert) => (
+        {CERTIFICATES.map((cert, idx) => (
           <div key={cert.id} className={`cert-slot cert-slot--${cert.lane}`}>
             <button
               type="button"
@@ -363,6 +388,11 @@ export function Certificates() {
               </div>
               <span className="cert-card__corner" aria-hidden="true" />
             </button>
+
+            <div className="cert-caption">
+              <span className="cert-caption__num">0{idx + 1}</span>
+              <p className="cert-caption__text">{cert.caption}</p>
+            </div>
           </div>
         ))}
       </div>
