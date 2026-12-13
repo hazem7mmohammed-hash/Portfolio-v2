@@ -210,8 +210,11 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
+    ScrollTrigger.config({ ignoreMobileResize: true })
     const ring = section.querySelector<HTMLElement>('.hero__note-ring')
     const star = section.querySelector<HTMLElement>('.hero__note-star')
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    const isTallInitial = section.offsetHeight > window.innerHeight
 
     const getPortalMetrics = () => {
       if (!ring) return { dx: 0, dy: 0, targetScale: 40 }
@@ -220,7 +223,7 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
       const ringInSecX = ringRect.left - secRect.left + ringRect.width / 2
       const ringInSecY = ringRect.top - secRect.top + ringRect.height / 2
       const pinnedSecTop =
-        section.offsetHeight > window.innerHeight ? window.innerHeight - section.offsetHeight : 0
+        isTallInitial ? window.innerHeight - section.offsetHeight : 0
       const dx = window.innerWidth / 2 - ringInSecX
       const dy = window.innerHeight / 2 - (pinnedSecTop + ringInSecY)
       const diag = Math.hypot(window.innerWidth, window.innerHeight)
@@ -228,13 +231,12 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
       return { dx, dy, targetScale }
     }
 
-    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: section,
-          start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
+          start: isTallInitial ? 'bottom bottom' : 'top top',
           end: isTouch ? '+=105%' : '+=155%',
           pin: true,
           scrub: 0.7,
@@ -413,7 +415,13 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
       kick()
     }
 
-    const onResize = () => fitTitle()
+    let lastW = section.clientWidth
+    const onResize = () => {
+      if (section.clientWidth !== lastW) {
+        lastW = section.clientWidth
+        fitTitle()
+      }
+    }
 
     fitTitle()
     void document.fonts.ready.then(fitTitle).catch(() => {})
@@ -662,6 +670,8 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
                 height={1280}
                 fetchPriority="high"
                 decoding="async"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 alt="Hazem Mohamed"
               />
             </div>
@@ -707,6 +717,8 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
               width={72}
               height={72}
               decoding="async"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               alt="Adobe Premiere Pro"
               title="Adobe Premiere Pro"
             />
@@ -716,6 +728,8 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
               width={72}
               height={72}
               decoding="async"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               alt="Adobe After Effects"
               title="Adobe After Effects"
             />
@@ -725,6 +739,8 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
               width={72}
               height={72}
               decoding="async"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               alt="CapCut"
               title="CapCut"
             />

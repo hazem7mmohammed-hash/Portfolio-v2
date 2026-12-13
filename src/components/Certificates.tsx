@@ -370,7 +370,7 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
         {/* Centered Hazem cutout portrait (same treatment & parallax as Hero) */}
         <div className="cert-portrait-wrap">
           <div className="cert-portrait-pointer" data-cert-pointer="52">
-            <img
+              <img
               className="cert-portrait"
               src={PORTRAIT}
               srcSet={`${PORTRAIT_540} 540w, ${PORTRAIT} 960w`}
@@ -379,6 +379,8 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               height={1280}
               loading="lazy"
               decoding="async"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               alt="Hazem Mohamed"
             />
           </div>
@@ -398,7 +400,7 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               dir={lang === 'ar' ? 'rtl' : 'ltr'}
             >
               <div className="cert-card__frame">
-                <img src={cert.src} width={900} height={634} alt={`${cert.title[lang]} - ${cert.level[lang]}`} loading="lazy" decoding="async" />
+                <img src={cert.src} width={900} height={634} alt={`${cert.title[lang]} - ${cert.level[lang]}`} loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
               </div>
               <div className="cert-card__footer">
                 <div className="cert-card__meta">
@@ -443,7 +445,7 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               {lang === 'ar' ? 'إغلاق' : 'Close'}
             </button>
             <div className="cert-modal__media">
-              <img src={activeCert.src} alt={`${activeCert.title[lang]} - ${activeCert.level[lang]}`} />
+              <img src={activeCert.src} alt={`${activeCert.title[lang]} - ${activeCert.level[lang]}`} draggable={false} onContextMenu={(e) => e.preventDefault()} />
             </div>
             <div className="rest-modal__body">
               <h3>{activeCert.title[lang]}</h3>

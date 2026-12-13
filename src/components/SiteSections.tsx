@@ -202,6 +202,20 @@ function sourceName(src: string) {
   return src
 }
 
+function IconFullscreen() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function posterFor(src: string) {
   return src.replace(/\/videos\//, '/posters/').replace(/\.mp4(?:[#?].*)?$/i, '.webp')
 }
@@ -346,27 +360,58 @@ function PreviewVideo({
 
   if (failed) return <MediaPlaceholder title={title} source={sourceName(src)} text="Media unavailable" />
 
+  const openFullscreen = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    const video = ref.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+    if (!video) return
+    setWarmPreload('auto')
+    video.muted = false
+    video.volume = 1
+    void video.play().catch(() => {})
+    if (video.requestFullscreen) {
+      void video.requestFullscreen().catch(() => {
+        video.webkitEnterFullscreen?.()
+      })
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen()
+    }
+  }
+
   return (
-    <video
-      ref={ref}
-      className={className}
-      src={src}
-      poster={posterReady ? posterFor(src) : undefined}
-      title={title}
-      aria-label={title}
-      muted={playing ? false : muted}
-      loop={playing ? false : loop}
-      controls={playing ? true : controls}
-      playsInline
-      preload={playing ? 'auto' : warmPreload}
-      onPlay={handlePlay}
-      onMouseEnter={playPreview}
-      onMouseLeave={stopPreview}
-      onFocus={playPreview}
-      onBlur={stopPreview}
-      onEnded={onEnded}
-      onError={() => setFailed(true)}
-    />
+    <div className="preview-video-host">
+      <video
+        ref={ref}
+        className={className}
+        src={src}
+        poster={posterReady ? posterFor(src) : undefined}
+        title={title}
+        aria-label={title}
+        muted={playing ? false : muted}
+        loop={playing ? false : loop}
+        controls={playing ? true : controls}
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
+        playsInline
+        preload={playing ? 'auto' : warmPreload}
+        onContextMenu={(e) => e.preventDefault()}
+        onPlay={handlePlay}
+        onMouseEnter={playPreview}
+        onMouseLeave={stopPreview}
+        onFocus={playPreview}
+        onBlur={stopPreview}
+        onEnded={onEnded}
+        onError={() => setFailed(true)}
+      />
+      <button
+        type="button"
+        className="video-fs-btn"
+        onClick={openFullscreen}
+        aria-label={`Fullscreen: ${title}`}
+        title="Fullscreen"
+      >
+        <IconFullscreen />
+      </button>
+    </div>
   )
 }
 
@@ -1000,6 +1045,13 @@ function ContactAndFooter() {
 
 export function SiteSections({ lang }: { lang: Lang }) {
   const rootRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   useEffect(() => {
     const root = rootRef.current

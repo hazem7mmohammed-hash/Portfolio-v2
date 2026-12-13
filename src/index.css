@@ -126,6 +126,13 @@ img {
   max-width: 100%;
 }
 
+img,
+video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 /* ---------- Hero shell ---------- */
 
 .hero {
