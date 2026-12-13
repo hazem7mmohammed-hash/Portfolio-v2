@@ -313,7 +313,7 @@ img {
 }
 
 .hero__portrait {
-  height: 101%;
+  height: 92%;
   width: auto;
   max-width: none;
   margin-left: -3%;
@@ -331,9 +331,9 @@ img {
 .hero__content {
   position: absolute;
   left: clamp(26px, 3.4vw, 54px);
-  bottom: clamp(78px, 12.6vh, 140px);
+  bottom: clamp(56px, 9.5vh, 112px);
   z-index: 7;
-  width: min(440px, 42vw);
+  width: min(410px, 38vw);
 }
 
 .hero__greeting {
@@ -351,7 +351,7 @@ img {
 .hero__name {
   font-family: var(--bold);
   font-weight: 400;
-  font-size: clamp(3.9rem, 7.8vw, 8.2rem);
+  font-size: clamp(3.3rem, 6.6vw, 7rem);
   line-height: 0.86;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -468,9 +468,9 @@ img {
 .hero__stats {
   position: absolute;
   right: clamp(26px, 3.4vw, 54px);
-  bottom: clamp(48px, 7vh, 76px);
+  bottom: clamp(38px, 5.5vh, 62px);
   z-index: 7;
-  width: min(360px, 32vw);
+  width: min(330px, 29vw);
 }
 
 .hero__stat {
@@ -502,7 +502,7 @@ img {
 .hero__stat-value {
   font-family: var(--bold);
   font-weight: 400;
-  font-size: clamp(2.9rem, 4vw, 4.1rem);
+  font-size: clamp(2.5rem, 3.4vw, 3.5rem);
   line-height: 0.82;
   letter-spacing: 0.005em;
   color: var(--red-hot);

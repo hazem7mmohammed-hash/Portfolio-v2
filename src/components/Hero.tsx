@@ -172,31 +172,28 @@ export function Hero() {
       return { dx, dy, targetScale }
     }
 
-    const ctx = gsap.context(() => {
+      const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: section,
           start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
-          end: '+=145%',
+          end: '+=165%',
           pin: true,
-          scrub: 0.6,
+          scrub: 0.7,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
 
-      tl.to('.hero__note-copy', { autoAlpha: 0, x: 24, duration: 0.22 }, 0)
-        .to(
-          ['[data-depth="copy"]', '.hero__stats', '.topbar'],
-          { yPercent: -10, autoAlpha: 0, duration: 0.36 },
-          0,
-        )
-        .to(
-          ['.hero__word', '[data-depth="person"]', '.hero__embers', '.hero__atmosphere'],
-          { scale: 0.94, autoAlpha: 0, duration: 0.48 },
-          0,
-        )
+      tl.to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
+        .to('.topbar', { yPercent: -45, autoAlpha: 0, duration: 0.52 }, 0)
+        .to('[data-depth="copy"]', { yPercent: -18, x: -28, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__stats', { yPercent: 18, x: 28, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__word', { yPercent: -14, scale: 1.1, autoAlpha: 0, duration: 0.78 }, 0)
+        .to('[data-depth="person"]', { yPercent: 8, scale: 1.14, duration: 0.82 }, 0)
+        .to('[data-depth="person"]', { autoAlpha: 0, duration: 0.45 }, 0.38)
+        .to(['.hero__embers', '.hero__atmosphere'], { scale: 1.08, autoAlpha: 0, duration: 0.78 }, 0.08)
 
       if (ring) {
         tl.to(
@@ -206,17 +203,17 @@ export function Hero() {
             y: () => getPortalMetrics().dy,
             scale: () => getPortalMetrics().targetScale,
             ease: 'power2.in',
-            duration: 0.85,
+            duration: 0.88,
           },
           0,
         )
       }
 
       if (star) {
-        tl.to(star, { rotation: 90, ease: 'power1.inOut', duration: 0.72 }, 0).to(
+        tl.to(star, { rotation: 135, ease: 'power1.inOut', duration: 0.76 }, 0).to(
           star,
-          { autoAlpha: 0, scale: 1.6, duration: 0.24 },
-          0.62,
+          { autoAlpha: 0, scale: 1.7, duration: 0.24 },
+          0.64,
         )
       }
 
@@ -269,7 +266,7 @@ export function Hero() {
       // character widths) to know the rendered width at 100px.
       const textWidth = chars.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)
       // Size to the section width so the word spans the full screen/hero width.
-      const fs = (sectionRect.width / (textWidth || 330)) * 100
+      const fs = (sectionRect.width / (textWidth || 330)) * 92
       section.style.setProperty('--hero-fs', `${fs.toFixed(2)}px`)
       chars.forEach((c, i) => {
         const r = c.getBoundingClientRect()
