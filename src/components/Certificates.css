@@ -126,13 +126,6 @@
 
 .cert-word__char-in {
   display: inline-block;
-  opacity: 0;
-  transform: translateY(112%);
-}
-
-.rest-section--certificates.is-entered .cert-word__char-in {
-  animation: charRise 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(0.12s + var(--i, 0) * 0.065s);
 }
 
 /* ---------- Centered Portrait (matches Hero .hero__portrait) ---------- */
@@ -156,20 +149,15 @@
 }
 
 .cert-portrait {
-  height: min(92%, 860px);
+  height: 92%;
   width: auto;
-  max-width: 92vw;
+  max-width: none;
   object-fit: contain;
   object-position: bottom;
   will-change: transform;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.92) 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.92) 84%, transparent 100%);
-  filter: grayscale(1) contrast(1.15) brightness(0.95) drop-shadow(0 28px 56px rgba(0, 0, 0, 0.9));
-  opacity: 0;
-}
-
-.rest-section--certificates.is-entered .cert-portrait {
-  animation: portraitIn 1.65s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
+  filter: grayscale(1) contrast(1.15) brightness(0.95) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
 }
 
 /* ---------- Reference-inspired Certificate Cards ---------- */

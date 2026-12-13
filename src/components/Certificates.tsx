@@ -54,25 +54,7 @@ const CERTIFICATES: CertItem[] = [
 export function Certificates() {
   const sectionRef = useRef<HTMLElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
-  const [entered, setEntered] = useState(false)
   const [activeCert, setActiveCert] = useState<CertItem | null>(null)
-
-  // Trigger entry animation when section reaches viewport
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setEntered(true)
-          io.disconnect()
-        }
-      },
-      { threshold: 0.12 },
-    )
-    io.observe(section)
-    return () => io.disconnect()
-  }, [])
 
   // Kinetic variable-font word + portrait pointer/gyro parallax (mirrors Hero)
   useEffect(() => {
@@ -168,13 +150,12 @@ export function Certificates() {
       }
 
       if (!reduced) {
-        pState.x += (pState.tx - pState.x) * Math.min(1, 1 - Math.exp(-9 * dt))
-        pState.y += (pState.ty - pState.y) * Math.min(1, 1 - Math.exp(-9 * dt))
+        pState.x += (pState.tx - pState.x) * 0.08
+        pState.y += (pState.ty - pState.y) * 0.08
         for (const t of pointerTargets) {
-          const x = pState.x * t.depth
-          const y = pState.y * t.depth * 0.55
-          const rot = pState.x * t.depth * 0.055
-          t.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(3)}deg)`
+          const x = -pState.x * t.depth
+          const y = -pState.y * t.depth * 0.55
+          t.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`
         }
       }
 
@@ -255,23 +236,37 @@ export function Certificates() {
         .to('.cert-bg--scarlet', { autoAlpha: 1, duration: 0.35 }, 0.38)
         .to('.cert-bg--burgundy', { autoAlpha: 1, duration: 0.35 }, 0.7)
 
-      // Subtle depth drift on the centered portrait & word
-      tl.to('.cert-portrait-wrap', { scale: 1.05, duration: 1 }, 0)
+      // Word & Portrait enter and exit smoothly with scroll (down & up)
+      tl.fromTo(
+        '.cert-word',
+        { y: 80, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, ease: 'power2.out', duration: 0.22 },
+        0,
+      )
+        .fromTo(
+          '.cert-portrait-wrap',
+          { y: 110, scale: 0.94, autoAlpha: 0 },
+          { y: 0, scale: 1, autoAlpha: 1, ease: 'power2.out', duration: 0.24 },
+          0.03,
+        )
+        .to('.cert-portrait-wrap', { scale: 1.05, duration: 0.5 }, 0.27)
+        .to('.cert-word', { y: -100, autoAlpha: 0, ease: 'power1.in', duration: 0.22 }, 0.78)
+        .to('.cert-portrait-wrap', { y: -110, autoAlpha: 0, ease: 'power1.in', duration: 0.22 }, 0.78)
 
       // Certificate cards appear from below and scroll upward across the stage
       const cards = gsap.utils.toArray<HTMLElement>('.cert-card')
       cards.forEach((card, i) => {
-        const startAt = i * 0.22
-        const travelDur = 0.62
+        const startAt = 0.08 + i * 0.19
+        const travelDur = 0.58
         tl.fromTo(
           card,
           { y: () => window.innerHeight * 0.78, autoAlpha: 0, scale: 0.9 },
-          { y: 0, autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.22 },
+          { y: 0, autoAlpha: 1, scale: 1, ease: 'power2.out', duration: 0.2 },
           startAt,
         ).to(
           card,
-          { y: () => -window.innerHeight * 0.88, autoAlpha: 0.15, ease: 'power1.in', duration: travelDur - 0.22 },
-          startAt + 0.22,
+          { y: () => -window.innerHeight * 0.88, autoAlpha: 0.1, ease: 'power1.in', duration: travelDur - 0.2 },
+          startAt + 0.2,
         )
       })
     }, section)
@@ -293,7 +288,7 @@ export function Certificates() {
     <section
       id="certificate"
       ref={sectionRef}
-      className={`rest-section rest-section--certificates ${entered ? 'is-entered' : ''}`}
+      className="rest-section rest-section--certificates"
       aria-label="Certificates"
     >
       {/* Seamless multi-shade red background layers (feathered top & bottom) */}
