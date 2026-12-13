@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 're
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './SiteSections.css'
+import { Certificates } from './Certificates'
 import {
   BEFORE_AFTERS,
   COPY,
@@ -1150,6 +1151,7 @@ export function SiteSections() {
         <RecentFrames />
         <BeforeAfter />
         <SoundDesign />
+        <Certificates />
         <EducationSkills />
         <WorkProcess />
         <CreativePhilosophy />
