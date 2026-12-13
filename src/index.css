@@ -423,6 +423,63 @@ img {
   height: 9px;
 }
 
+.hero__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 20px;
+  animation: rise 0.9s 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #e9dfdb;
+}
+
+.hero__tool-badge {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 70, 45, 0.55);
+  background: radial-gradient(circle at 30% 25%, rgba(225, 6, 0, 0.24), #0a0304 75%);
+  box-shadow:
+    inset 0 0 10px rgba(225, 6, 0, 0.26),
+    0 0 16px rgba(225, 6, 0, 0.22);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.hero__tool-badge svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hero__tool:hover .hero__tool-badge {
+  transform: translateY(-2px);
+  border-color: var(--red-hot);
+  box-shadow:
+    inset 0 0 12px rgba(255, 42, 31, 0.42),
+    0 0 22px rgba(225, 6, 0, 0.45);
+}
+
+.hero__tool-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c9b9b4;
+}
+
 /* ---------- Ring note ---------- */
 
 .hero__note {

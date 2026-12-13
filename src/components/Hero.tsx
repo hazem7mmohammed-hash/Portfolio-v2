@@ -579,6 +579,30 @@ export function Hero() {
             </span>
             <span>Available for freelance projects</span>
           </div>
+          <div className="hero__tools" aria-label="Editing tools">
+            <span className="hero__tool" title="Adobe Premiere Pro">
+              <span className="hero__tool-badge">Pr</span>
+              <span className="hero__tool-label">Premiere Pro</span>
+            </span>
+            <span className="hero__tool" title="Adobe After Effects">
+              <span className="hero__tool-badge">Ae</span>
+              <span className="hero__tool-label">After Effects</span>
+            </span>
+            <span className="hero__tool" title="CapCut">
+              <span className="hero__tool-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                  <path
+                    d="M5.5 8.5 18.5 15.5M18.5 8.5 5.5 15.5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              <span className="hero__tool-label">CapCut</span>
+            </span>
+          </div>
         </div>
 
         <div className="hero__note">

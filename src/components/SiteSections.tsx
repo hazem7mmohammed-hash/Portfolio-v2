@@ -15,7 +15,6 @@ import {
   PROFILE,
   SFX_CLIPS,
   SHOWREELS,
-  SKILL_GROUPS,
   asset,
   translate,
 } from '../siteContent'
@@ -880,36 +879,6 @@ function SoundDesign() {
   )
 }
 
-function EducationSkills() {
-  const { t, lang } = useRestI18n()
-
-  return (
-    <section id="education" className="rest-section rest-section--muted">
-      <div className="rest-shell">
-        <SectionHead eyebrow={t('educationEyebrow')} title={t('educationTitle')} subtitle={t('educationSubtitle')} />
-        <div className="education-grid">
-          <Reveal className="education-column">
-            <h3 className="rest-column-title">{t('education')}</h3>
-            <div className="education-card">
-              <span className="education-card__num">01</span>
-              <h4>{translate(EDUCATION.role, lang)}</h4><p className="education-card__org">{translate(EDUCATION.org, lang)}</p>
-              <p className="education-card__meta">{translate(EDUCATION.location, lang)}</p><span className="education-card__status">{translate(EDUCATION.period, lang)}</span>
-              <p className="education-card__note">{t('selfTaught')}</p><p className="education-card__note">{t('selfTaughtBody')}</p>
-              <ul>{EDUCATION.points.map((point) => <li key={translate(point, lang)}>{translate(point, lang)}</li>)}</ul>
-            </div>
-          </Reveal>
-          <Reveal className="education-column" delay={100}>
-            <h3 className="rest-column-title">{t('skills')}</h3>
-            <div className="skill-groups">
-              {SKILL_GROUPS.map((group) => <div className="skill-group" key={group.id}><h4>{translate(group.label, lang)}</h4><ul>{group.items.map((skill) => <li key={skill.name}>{skill.name}</li>)}</ul></div>)}
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function WorkProcess() {
   const { t, lang } = useRestI18n()
 
@@ -1152,7 +1121,6 @@ export function SiteSections() {
         <BeforeAfter />
         <SoundDesign />
         <Certificates />
-        <EducationSkills />
         <WorkProcess />
         <CreativePhilosophy />
         <Experience />
