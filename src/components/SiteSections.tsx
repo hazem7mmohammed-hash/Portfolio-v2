@@ -1028,13 +1028,7 @@ function ContactAndFooter() {
 
 export function SiteSections() {
   const rootRef = useRef<HTMLDivElement | null>(null)
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      return localStorage.getItem('portfolio-rest-lang') === 'ar' ? 'ar' : 'en'
-    } catch {
-      return 'en'
-    }
-  })
+  const [lang] = useState<Lang>('en')
 
   useEffect(() => {
     const root = rootRef.current
@@ -1135,15 +1129,6 @@ export function SiteSections() {
   const t = useCallback((key: RestKey) => COPY[lang][key], [lang])
   const value = { lang, t }
 
-  const setLanguage = (next: Lang) => {
-    setLang(next)
-    try {
-      localStorage.setItem('portfolio-rest-lang', next)
-    } catch {
-      return
-    }
-  }
-
   const onClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement
     const anchor = target.closest('a[href^="#"]')
@@ -1160,7 +1145,6 @@ export function SiteSections() {
   return (
     <RestI18nContext.Provider value={value}>
       <div ref={rootRef} className="site-rest" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} onClick={onClick}>
-        <div className="rest-language"><button type="button" onClick={() => setLanguage(lang === 'en' ? 'ar' : 'en')} aria-label={t('language')}>{t('language')}</button></div>
         <Showreel />
         <FullVideos />
         <RecentFrames />
