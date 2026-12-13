@@ -339,7 +339,10 @@ function PreviewVideo({
   const handlePlay = () => {
     const video = ref.current
     if (!video) return
-    window.dispatchEvent(new CustomEvent('portfolio:video-play', { detail: video }))
+    // Only stop other playing videos when the user explicitly plays (not on muted hover preview)
+    if (playing || controls || !video.muted) {
+      window.dispatchEvent(new CustomEvent('portfolio:video-play', { detail: video }))
+    }
   }
 
   const playPreview = () => {
