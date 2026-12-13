@@ -158,8 +158,8 @@
   object-fit: contain;
   object-position: bottom;
   will-change: transform;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.94) 86%, rgba(0, 0, 0, 0.82) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.55) 78%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0, 0, 0, 0.55) 78%, transparent 96%);
   filter: grayscale(1) contrast(1.15) brightness(0.95) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
 }
 
