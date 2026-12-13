@@ -7,9 +7,7 @@ import { Certificates } from './Certificates'
 import {
   BEFORE_AFTERS,
   COPY,
-  EDUCATION,
   FRAMES,
-  FREELANCE_EXPERIENCE,
   FULL_VIDEOS,
   PROCESS,
   PROFILE,
@@ -18,7 +16,7 @@ import {
   asset,
   translate,
 } from '../siteContent'
-import type { FrameItem, Lang, LocalizedString, RestKey } from '../siteContent'
+import type { FrameItem, Lang, RestKey } from '../siteContent'
 
 const CV_SRC = asset('cv/Hazem_MohamedCV.pdf')
 
@@ -923,34 +921,6 @@ function CreativePhilosophy() {
   )
 }
 
-function LocalizedPoints({ points, lang }: { points: LocalizedString[]; lang: Lang }) {
-  return <ul className="experience__points">{points.map((point) => <li key={translate(point, lang)}>{translate(point, lang)}</li>)}</ul>
-}
-
-function Experience() {
-  const { t, lang } = useRestI18n()
-
-  return (
-    <section id="experience" className="rest-section rest-section--muted">
-      <div className="rest-shell">
-        <SectionHead eyebrow={t('experienceEyebrow')} title={t('experienceTitle')} subtitle={t('experienceSubtitle')} />
-        <div className="experience-grid">
-          <Reveal className="experience-card">
-            <span className="experience-card__number">01</span>
-            <div className="experience-card__head"><div><h3>{translate(FREELANCE_EXPERIENCE.role, lang)}</h3><p>{translate(FREELANCE_EXPERIENCE.org, lang)} · {translate(FREELANCE_EXPERIENCE.location, lang)}</p></div><span>{translate(FREELANCE_EXPERIENCE.period, lang)}</span></div>
-            <LocalizedPoints points={FREELANCE_EXPERIENCE.points} lang={lang} />
-          </Reveal>
-          <Reveal className="experience-card experience-card--education" delay={100}>
-            <span className="experience-card__number">02</span>
-            <div className="experience-card__head"><div><h3>{translate(EDUCATION.role, lang)}</h3><p>{translate(EDUCATION.org, lang)} · {translate(EDUCATION.location, lang)}</p></div><span>{translate(EDUCATION.period, lang)}</span></div>
-            <LocalizedPoints points={EDUCATION.points} lang={lang} />
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function ContactAndFooter() {
   const { t } = useRestI18n()
   const [year] = useState(() => new Date().getFullYear())
@@ -1123,7 +1093,6 @@ export function SiteSections() {
         <Certificates />
         <WorkProcess />
         <CreativePhilosophy />
-        <Experience />
         <ContactAndFooter />
       </div>
     </RestI18nContext.Provider>

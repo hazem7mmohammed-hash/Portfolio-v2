@@ -51,13 +51,29 @@ body {
 .site-backdrop__glow {
   position: absolute;
   inset: -15%;
-  background:
-    radial-gradient(ellipse 48% 50% at 50% 38%, rgba(225, 6, 0, 0.28) 0%, rgba(120, 0, 0, 0.14) 44%, transparent 74%),
-    radial-gradient(ellipse 64% 38% at 50% 94%, rgba(150, 6, 4, 0.2) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 36% at 15% 65%, rgba(180, 6, 2, 0.1) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 36% at 85% 25%, rgba(180, 6, 2, 0.1) 0%, transparent 70%);
-  filter: blur(64px);
+  filter: blur(72px);
   animation: backdropDrift 18s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.site-backdrop__glow--crimson {
+  background:
+    radial-gradient(ellipse 52% 52% at 50% 38%, rgba(210, 8, 2, 0.34) 0%, rgba(110, 0, 0, 0.18) 46%, transparent 76%),
+    radial-gradient(ellipse 68% 42% at 50% 92%, rgba(145, 6, 4, 0.24) 0%, transparent 72%);
+  opacity: var(--bd-crimson, 0.85);
+}
+
+.site-backdrop__glow--ruby {
+  background:
+    radial-gradient(ellipse 56% 52% at 22% 55%, rgba(165, 4, 28, 0.36) 0%, rgba(85, 0, 14, 0.18) 48%, transparent 76%),
+    radial-gradient(ellipse 50% 48% at 82% 32%, rgba(225, 18, 10, 0.28) 0%, transparent 72%);
+  opacity: var(--bd-ruby, 0.35);
+}
+
+.site-backdrop__glow--black {
+  background:
+    radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0, 0, 0, 0.82) 0%, rgba(10, 1, 2, 0.52) 60%, transparent 90%);
+  opacity: var(--bd-dark, 0.35);
 }
 
 .site-backdrop__vignette {
