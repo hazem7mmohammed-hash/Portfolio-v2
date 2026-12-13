@@ -591,14 +591,27 @@ function FullVideos() {
   }, [total])
 
   useEffect(() => {
-    if (paused || playingIndex !== null) return
+    const stage = stageRef.current
+    if (!stage || paused || playingIndex !== null) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    let inView = false
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = Boolean(entries[0]?.isIntersecting)
+      },
+      { threshold: 0.1 },
+    )
+    io.observe(stage)
+
     const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') next()
+      if (inView && document.visibilityState === 'visible') next()
     }, 3600)
 
-    return () => window.clearInterval(id)
+    return () => {
+      io.disconnect()
+      window.clearInterval(id)
+    }
   }, [paused, playingIndex, next])
 
   useEffect(() => {

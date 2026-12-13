@@ -27,9 +27,13 @@ export function App() {
       if (window.scrollY > 4) activate()
     }
 
-    const timer = window.setTimeout(activate, 8000)
+    const timer =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(activate, { timeout: 1500 })
+        : window.setTimeout(activate, 1200)
     const cleanup = () => {
-      window.clearTimeout(timer)
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(timer)
+      else window.clearTimeout(timer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('wheel', activate)
       window.removeEventListener('touchmove', activate)

@@ -73,6 +73,9 @@ export function Certificates() {
     const kin = chars.map(() => ({ w: REST_W, g: REST_G, lw: REST_W, lg: REST_G, cx: 0, prox: 0 }))
     const pointer = { x: 0, y: 0, active: false, lastMove: 0 }
     let titleMid = 0
+    let secW = section.clientWidth || 1000
+    let secH = section.clientHeight || 800
+    let visible = false
     let frame = 0
     let last = 0
 
@@ -84,7 +87,8 @@ export function Certificates() {
     }
 
     const fitTitle = () => {
-      const sectionRect = section.getBoundingClientRect()
+      secW = section.clientWidth || 1000
+      secH = section.clientHeight || 800
       chars.forEach((c) => {
         c.style.fontStretch = `${REST_W}%`
         c.style.fontWeight = `${REST_G}`
@@ -97,15 +101,20 @@ export function Certificates() {
         k.prox = 0
       })
       section.style.setProperty('--cert-fs', '100px')
-      const textWidth = chars.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)
-      const fs = (sectionRect.width / (textWidth || 380)) * 100
+      const firstRect = chars[0].getBoundingClientRect()
+      const lastRect = chars[chars.length - 1].getBoundingClientRect()
+      const textWidth = lastRect.right - firstRect.left
+      const fs = (secW / (textWidth || 380)) * 100
       section.style.setProperty('--cert-fs', `${fs.toFixed(2)}px`)
-      chars.forEach((c, i) => {
-        const r = c.getBoundingClientRect()
-        kin[i].cx = r.left + r.width / 2
-      })
-      const tr = word.getBoundingClientRect()
-      titleMid = tr.top - sectionRect.top + tr.height * 0.35
+      if (!isTouch && !reduced) {
+        const sectionRect = section.getBoundingClientRect()
+        const tr = word.getBoundingClientRect()
+        const rects = chars.map((c) => c.getBoundingClientRect())
+        rects.forEach((r, i) => {
+          kin[i].cx = r.left + r.width / 2
+        })
+        titleMid = tr.top - sectionRect.top + tr.height * 0.35
+      }
     }
 
     const pointerTargets = Array.from(section.querySelectorAll<HTMLElement>('[data-cert-pointer]')).map((el) => ({
@@ -117,11 +126,10 @@ export function Certificates() {
     const tick = (now: number) => {
       const dt = last ? Math.min(64, now - last) / 1000 : 1 / 60
       last = now
-      const rect = section.getBoundingClientRect()
       const idle = isTouch || !pointer.active || performance.now() - pointer.lastMove > 6000
       const n = kin.length
-      const sig = Math.max(120, rect.width * 0.1)
-      const strength = idle ? 0 : 1 - smoothstep(rect.height * 0.18, rect.height * 0.85, Math.abs(pointer.y - titleMid))
+      const sig = Math.max(120, secW * 0.1)
+      const strength = idle ? 0 : 1 - smoothstep(secH * 0.18, secH * 0.85, Math.abs(pointer.y - titleMid))
       let mean = 0
       for (let i = 0; i < n; i++) {
         const k = kin[i]
@@ -134,6 +142,7 @@ export function Certificates() {
       }
       mean /= n
       const amp = reduced || idle ? 0 : 50
+      let settled = idle
       for (let i = 0; i < n; i++) {
         const k = kin[i]
         const d = k.prox - mean
@@ -141,6 +150,7 @@ export function Certificates() {
         const tg = clamp(REST_G + (idle ? 0 : 110) * d, 700, 900)
         k.w = damp(k.w, tw, 6.5, dt)
         k.g = damp(k.g, tg, 6.5, dt)
+        if (Math.abs(k.w - REST_W) > 0.08 || Math.abs(k.g - REST_G) > 0.8) settled = false
         if (Math.abs(k.w - k.lw) > 0.06 || Math.abs(k.g - k.lg) > 0.6) {
           k.lw = k.w
           k.lg = k.g
@@ -153,6 +163,7 @@ export function Certificates() {
       if (!reduced) {
         pState.x += (pState.tx - pState.x) * 0.08
         pState.y += (pState.ty - pState.y) * 0.08
+        if (Math.abs(pState.tx - pState.x) > 0.002 || Math.abs(pState.ty - pState.y) > 0.002) settled = false
         for (const t of pointerTargets) {
           const x = -pState.x * t.depth
           const y = -pState.y * t.depth * 0.55
@@ -160,7 +171,14 @@ export function Certificates() {
         }
       }
 
-      frame = requestAnimationFrame(tick)
+      frame = visible && !settled ? requestAnimationFrame(tick) : 0
+    }
+
+    const kick = () => {
+      if (!frame && visible && !reduced && !isTouch) {
+        last = 0
+        frame = requestAnimationFrame(tick)
+      }
     }
 
     const onPointerMove = (e: PointerEvent) => {
@@ -171,12 +189,14 @@ export function Certificates() {
       pointer.lastMove = performance.now()
       pState.tx = clamp((e.clientX - r.left) / Math.max(1, r.width) - 0.5, -0.5, 0.5) * 2
       pState.ty = clamp((e.clientY - r.top) / Math.max(1, r.height) - 0.5, -0.5, 0.5) * 2
+      kick()
     }
 
     const onPointerLeave = () => {
       pointer.active = false
       pState.tx = 0
       pState.ty = 0
+      kick()
     }
 
     fitTitle()
@@ -186,12 +206,8 @@ export function Certificates() {
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          if (!frame) {
-            last = 0
-            frame = requestAnimationFrame(tick)
-          }
-        } else {
+        visible = Boolean(entries[0]?.isIntersecting)
+        if (!visible) {
           cancelAnimationFrame(frame)
           frame = 0
         }
