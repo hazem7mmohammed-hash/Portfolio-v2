@@ -15,7 +15,7 @@ type CertItem = {
   date: string
   src: string
   tilt: number
-  lane: 'left' | 'right' | 'center-left'
+  lane: 'left' | 'right' | 'left-low'
 }
 
 const CERTIFICATES: CertItem[] = [
@@ -47,7 +47,7 @@ const CERTIFICATES: CertItem[] = [
     date: '31/10/2026',
     src: import.meta.env.BASE_URL + 'certificates/cert-level-3.jpg',
     tilt: -3.5,
-    lane: 'center-left',
+    lane: 'left-low',
   },
 ]
 
@@ -305,12 +305,16 @@ export function Certificates() {
       </div>
 
       <div className="cert-stage">
+        <div className="cert-atmosphere" aria-hidden="true">
+          <div className="cert-atmosphere-parallax" data-cert-pointer="18" />
+        </div>
+
         <div className="cert-header">
           <p className="rest-eyebrow">Verified Credentials</p>
         </div>
 
         {/* Giant kinetic word behind Hazem (same design & animation as Hero PORTFOLIO) */}
-        <span className="cert-word" ref={wordRef} aria-hidden="true">
+        <span className="cert-word" ref={wordRef} data-cert-pointer="-14" aria-hidden="true">
           {WORD.split('').map((ch, i) => (
             <span className="cert-word__char" key={i}>
               <span className="cert-word__char-in" style={{ '--i': i } as CSSProperties}>
@@ -322,13 +326,13 @@ export function Certificates() {
 
         {/* Centered Hazem cutout portrait (same treatment & parallax as Hero) */}
         <div className="cert-portrait-wrap">
-          <div className="cert-portrait-pointer" data-cert-pointer="42">
+          <div className="cert-portrait-pointer" data-cert-pointer="52">
             <img className="cert-portrait" src={PORTRAIT} alt="Hazem Mohamed" loading="lazy" />
           </div>
         </div>
 
-        {/* Floating editorial certificate cards */}
-        <div className="cert-cards">
+        {/* Floating editorial certificate cards beside Hazem */}
+        <div className="cert-cards" data-cert-pointer="26">
           {CERTIFICATES.map((cert) => (
             <button
               key={cert.id}

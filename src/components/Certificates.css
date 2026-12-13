@@ -57,6 +57,23 @@
   overflow: hidden;
 }
 
+.cert-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cert-atmosphere-parallax {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 40% 48% at 50% 48%, rgba(225, 6, 0, 0.34) 0%, rgba(130, 0, 0, 0.16) 46%, transparent 74%),
+    radial-gradient(ellipse 58% 32% at 50% 94%, rgba(150, 6, 4, 0.2) 0%, transparent 72%);
+  will-change: transform;
+}
+
 .cert-header {
   position: relative;
   z-index: 6;
@@ -137,7 +154,7 @@
 }
 
 .cert-portrait {
-  height: min(86%, 760px);
+  height: min(92%, 860px);
   width: auto;
   max-width: 92vw;
   object-fit: contain;
@@ -145,7 +162,7 @@
   will-change: transform;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.92) 84%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.92) 84%, transparent 100%);
-  filter: contrast(1.06) saturate(0.86) drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
+  filter: grayscale(1) contrast(1.15) brightness(0.95) drop-shadow(0 28px 56px rgba(0, 0, 0, 0.9));
   opacity: 0;
 }
 
@@ -189,18 +206,18 @@
 }
 
 .cert-card--left {
-  left: clamp(18px, 6vw, 96px);
+  left: clamp(18px, 4.5vw, 72px);
   margin-top: -120px;
 }
 
 .cert-card--right {
-  right: clamp(18px, 6vw, 96px);
+  right: clamp(18px, 4.5vw, 72px);
   margin-top: -90px;
 }
 
-.cert-card--center-left {
-  left: clamp(28px, 14vw, 220px);
-  margin-top: -50px;
+.cert-card--left-low {
+  left: clamp(22px, 5vw, 84px);
+  margin-top: -60px;
 }
 
 .cert-card__frame {
@@ -308,15 +325,14 @@
   }
 
   .cert-card--left {
-    left: 16px;
+    left: 12px;
   }
 
   .cert-card--right {
-    right: 16px;
+    right: 12px;
   }
 
-  .cert-card--center-left {
-    left: 50%;
-    margin-left: calc(clamp(200px, 62vw, 270px) * -0.5);
+  .cert-card--left-low {
+    left: 16px;
   }
 }
