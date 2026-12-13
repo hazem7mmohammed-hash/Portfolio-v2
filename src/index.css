@@ -441,15 +441,17 @@ img {
 
 .hero__tools {
   display: flex;
+  width: 100%;
   align-items: center;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 14px;
   animation: rise 0.9s 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero__tool-img {
-  width: 42px;
-  height: 42px;
+  width: clamp(54px, 4.8vw, 72px);
+  height: clamp(54px, 4.8vw, 72px);
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 14px rgba(225, 6, 0, 0.25));
