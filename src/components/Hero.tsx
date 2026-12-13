@@ -506,8 +506,8 @@ export function Hero() {
           </h1>
           <p className="hero__role">Video Editor &amp; Motion Designer</p>
           <p className="hero__copy">
-            Crafting high-impact commercials, music videos, and social edits with rhythmic pacing, bold color, and
-            custom After Effects tooling.
+            Freelance video editor with 3+ years of hands-on experience in short-form and long-form content &mdash;
+            strong motion graphics in After Effects and an AI-driven, multidisciplinary approach to every project.
           </p>
           <div className="hero__available">
             <span className="hero__available-icon" aria-hidden="true">
