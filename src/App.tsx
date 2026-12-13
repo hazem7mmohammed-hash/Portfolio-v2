@@ -27,17 +27,19 @@ export function App() {
       if (window.scrollY > 4) activate()
     }
 
-    const timer = window.setTimeout(activate, 3500)
+    const timer = window.setTimeout(activate, 8000)
     const cleanup = () => {
       window.clearTimeout(timer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('wheel', activate)
       window.removeEventListener('touchmove', activate)
+      window.removeEventListener('keydown', activate)
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('wheel', activate, { passive: true, once: true })
     window.addEventListener('touchmove', activate, { passive: true, once: true })
+    window.addEventListener('keydown', activate, { passive: true, once: true })
     return cleanup
   }, [mountRest])
 

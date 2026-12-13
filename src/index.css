@@ -51,15 +51,15 @@ body {
 .site-backdrop__glow {
   position: absolute;
   inset: -15%;
-  filter: blur(72px);
   animation: backdropDrift 18s ease-in-out infinite alternate;
   will-change: opacity, transform;
 }
 
 .site-backdrop__glow--crimson {
   background:
-    radial-gradient(ellipse 52% 52% at 50% 38%, rgba(210, 8, 2, 0.34) 0%, rgba(110, 0, 0, 0.18) 46%, transparent 76%),
-    radial-gradient(ellipse 68% 42% at 50% 92%, rgba(145, 6, 4, 0.24) 0%, transparent 72%);
+    radial-gradient(ellipse 56% 56% at 50% 38%, rgba(210, 8, 2, 0.3) 0%, rgba(110, 0, 0, 0.16) 48%, transparent 78%),
+    radial-gradient(ellipse 70% 45% at 50% 92%, rgba(145, 6, 4, 0.22) 0%, transparent 74%);
+  filter: blur(36px);
   opacity: var(--bd-crimson, 0.85);
 }
 

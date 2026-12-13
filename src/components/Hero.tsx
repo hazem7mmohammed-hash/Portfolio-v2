@@ -100,11 +100,16 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
     [1, 'rgba(180, 0, 0, 0)'],
   ])
 
-  const embers = Array.from({ length: isTouch ? 24 : 40 }, () => spawn(true))
+  const embers = Array.from({ length: isTouch ? 18 : 36 }, () => spawn(true))
 
   let frame = 0
   let last = 0
+  const minInterval = isTouch ? 32 : 0
   const step = (now: number) => {
+    if (minInterval && last && now - last < minInterval) {
+      frame = requestAnimationFrame(step)
+      return
+    }
     const dt = last ? Math.min(48, now - last) / 16.67 : 1
     last = now
     const t = now * 0.001
@@ -251,10 +256,11 @@ export function Hero() {
       void initScroll()
     }
 
-    const timer = window.setTimeout(trigger, 2800)
+    const timer = window.setTimeout(trigger, 8000)
     window.addEventListener('scroll', trigger, { passive: true, once: true })
     window.addEventListener('wheel', trigger, { passive: true, once: true })
     window.addEventListener('touchmove', trigger, { passive: true, once: true })
+    window.addEventListener('keydown', trigger, { passive: true, once: true })
 
     return () => {
       cancelled = true
@@ -262,6 +268,7 @@ export function Hero() {
       window.removeEventListener('scroll', trigger)
       window.removeEventListener('wheel', trigger)
       window.removeEventListener('touchmove', trigger)
+      window.removeEventListener('keydown', trigger)
       revert?.()
     }
   }, [])
@@ -281,8 +288,11 @@ export function Hero() {
     const kin = chars.map(() => ({ w: REST_W, g: REST_G, lw: REST_W, lg: REST_G, cx: 0, prox: 0 }))
     const pointer = { x: 0, y: 0, active: false, lastMove: 0 }
     let titleMid = 0
+    let secW = section.clientWidth || 1000
+    let secH = section.clientHeight || 800
     let frame = 0
     let last = 0
+    let visible = true
 
     const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
     const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt))
@@ -293,6 +303,8 @@ export function Hero() {
 
     const fitTitle = () => {
       const sectionRect = section.getBoundingClientRect()
+      secW = sectionRect.width || 1000
+      secH = sectionRect.height || 800
       chars.forEach((c) => {
         c.style.fontStretch = `${REST_W}%`
         c.style.fontWeight = `${REST_G}`
@@ -320,11 +332,10 @@ export function Hero() {
     }
 
     const tickKinetic = (_t: number, dt: number) => {
-      const rect = section.getBoundingClientRect()
       const idle = isTouch || !pointer.active || performance.now() - pointer.lastMove > 6000
       const n = kin.length
-      const sig = Math.max(120, rect.width * 0.1)
-      const strength = idle ? 0 : 1 - smoothstep(rect.height * 0.18, rect.height * 0.8, Math.abs(pointer.y - titleMid))
+      const sig = Math.max(120, secW * 0.1)
+      const strength = idle ? 0 : 1 - smoothstep(secH * 0.18, secH * 0.8, Math.abs(pointer.y - titleMid))
       let mean = 0
       for (let i = 0; i < n; i++) {
         const k = kin[i]
@@ -336,7 +347,8 @@ export function Hero() {
         mean += k.prox
       }
       mean /= n
-      const amp = reduced ? 0 : idle ? 0 : 50
+      const amp = reduced || idle ? 0 : 50
+      let settled = idle
       for (let i = 0; i < n; i++) {
         const k = kin[i]
         const d = k.prox - mean
@@ -344,6 +356,7 @@ export function Hero() {
         const tg = clamp(REST_G + (idle ? 0 : 110) * d, 700, 900)
         k.w = damp(k.w, tw, 6.5, dt)
         k.g = damp(k.g, tg, 6.5, dt)
+        if (Math.abs(k.w - REST_W) > 0.08 || Math.abs(k.g - REST_G) > 0.8) settled = false
         if (Math.abs(k.w - k.lw) > 0.06 || Math.abs(k.g - k.lg) > 0.6) {
           k.lw = k.w
           k.lg = k.g
@@ -352,13 +365,21 @@ export function Hero() {
           s.fontWeight = `${Math.round(k.g)}`
         }
       }
+      return !settled
     }
 
     const tick = (now: number) => {
       const dt = last ? Math.min(64, now - last) / 1000 : 1 / 60
       last = now
-      if (!reduced) tickKinetic(now / 1000, dt)
-      frame = requestAnimationFrame(tick)
+      const active = visible && !reduced && tickKinetic(now / 1000, dt)
+      frame = active ? requestAnimationFrame(tick) : 0
+    }
+
+    const kick = () => {
+      if (!frame && visible && !reduced && !isTouch) {
+        last = 0
+        frame = requestAnimationFrame(tick)
+      }
     }
 
     const onMove = (event: PointerEvent) => {
@@ -368,11 +389,13 @@ export function Hero() {
       pointer.y = event.clientY - rect.top
       pointer.active = true
       pointer.lastMove = performance.now()
+      kick()
     }
 
     const onLeave = () => {
       pointer.active = false
       pointer.lastMove = 0
+      kick()
     }
 
     const onResize = () => fitTitle()
@@ -385,12 +408,8 @@ export function Hero() {
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          if (!frame) {
-            last = 0
-            frame = requestAnimationFrame(tick)
-          }
-        } else {
+        visible = Boolean(entries[0]?.isIntersecting)
+        if (!visible) {
           cancelAnimationFrame(frame)
           frame = 0
         }
