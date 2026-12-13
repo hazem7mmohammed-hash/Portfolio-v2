@@ -1170,7 +1170,7 @@ export function SiteSections({ lang }: { lang: Lang }) {
 
   return (
     <RestI18nContext.Provider value={value}>
-      <div ref={rootRef} className="site-rest" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} onClick={onClick}>
+      <div ref={rootRef} className="site-rest" dir="ltr" data-lang={lang} lang={lang} onClick={onClick}>
         <Showreel />
         <FullVideos />
         <RecentFrames />

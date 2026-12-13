@@ -36,7 +36,7 @@ const CERTIFICATES: CertItem[] = [
     lane: 'left',
     caption: {
       en: "Yeah, I'm not just an editor",
-      ar: 'نعم، أنا لست مجرد مونتير',
+      ar: 'أيوه، أنا مش مجرد مونتير',
     },
   },
   {
@@ -53,7 +53,7 @@ const CERTIFICATES: CertItem[] = [
     lane: 'right',
     caption: {
       en: 'Digital marketing diploma with verified certificate',
-      ar: 'دبلومة تسويق رقمي بشهادة موثقة',
+      ar: 'دبلومة تسويق رقمي بشهادة معتمدة وموثقة',
     },
   },
   {
@@ -70,7 +70,7 @@ const CERTIFICATES: CertItem[] = [
     lane: 'left-low',
     caption: {
       en: "I can also work as an organic marketer, but I'm still learning because I love this niche",
-      ar: 'أستطيع أيضاً العمل كمسوّق أورجانيك، وما زلت أتعلم لأني أحب هذا المجال',
+      ar: 'بقدر أشتغل كمان كـ Organic Marketer، ولسه بتعلم عشان بحب المجال ده',
     },
   },
 ]
@@ -397,7 +397,6 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               style={{ '--cert-tilt': `${cert.tilt}deg` } as CSSProperties}
               onClick={() => setActiveCert(cert)}
               aria-label={`${cert.title[lang]} (${cert.level[lang]})`}
-              dir={lang === 'ar' ? 'rtl' : 'ltr'}
             >
               <div className="cert-card__frame">
                 <img src={cert.src} width={900} height={634} alt={`${cert.title[lang]} - ${cert.level[lang]}`} loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
@@ -414,9 +413,9 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               <span className="cert-card__corner" aria-hidden="true" />
             </button>
 
-            <div className="cert-caption" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            <div className="cert-caption">
               <span className="cert-caption__num">0{idx + 1}</span>
-              <p className="cert-caption__text">
+              <p className="cert-caption__text" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
                 {cert.caption[lang].split(' ').map((word, wIdx) => (
                   <span
                     key={wIdx}

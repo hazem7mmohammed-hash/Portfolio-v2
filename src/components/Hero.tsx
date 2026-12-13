@@ -198,9 +198,8 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
   }
 }
 
-export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }) {
+export function Hero({ lang }: { lang: Lang }) {
   const copy = HERO_COPY[lang]
-  const isRtl = lang === 'ar'
   const sectionRef = useRef<HTMLElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const embersRef = useRef<HTMLCanvasElement>(null)
@@ -620,7 +619,7 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
 
   return (
     <section className="hero" ref={sectionRef} data-lang={lang}>
-      <header className="topbar" dir={isRtl ? 'rtl' : 'ltr'}>
+      <header className="topbar">
         <div className="topbar__brand">
           <span className="topbar__title">{copy.brand}</span>
           <span className="topbar__subtitle">{copy.subtitle}</span>
@@ -630,14 +629,6 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
             <Star className="topbar__star" />
             <span>{copy.status}</span>
           </div>
-          <button
-            type="button"
-            className="topbar__lang"
-            onClick={onToggleLang}
-            aria-label={copy.toggleLabel}
-          >
-            {copy.toggle}
-          </button>
         </div>
       </header>
 
@@ -678,14 +669,14 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
           </div>
         </div>
 
-        <div className="hero__content" data-depth="copy" dir={isRtl ? 'rtl' : 'ltr'}>
+        <div className="hero__content" data-depth="copy">
           <p className="hero__greeting">{copy.greeting}</p>
           <h1 className="hero__name">
             <span>{copy.firstName}</span>
             <span>{copy.lastName}</span>
           </h1>
           <p className="hero__role">{copy.role}</p>
-          <p className="hero__copy">{copy.bio}</p>
+          <p className="hero__copy" dir={lang === 'ar' ? 'rtl' : 'ltr'}>{copy.bio}</p>
           <div className="hero__available">
             <span className="hero__available-icon" aria-hidden="true">
               <svg viewBox="0 0 12 12" fill="none">
@@ -702,14 +693,14 @@ export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => v
           </div>
         </div>
 
-        <div className="hero__note" dir={isRtl ? 'rtl' : 'ltr'}>
+        <div className="hero__note">
           <div className="hero__note-ring" aria-hidden="true">
             <Star className="hero__note-star" />
           </div>
-          <p className="hero__note-copy">{copy.note}</p>
+          <p className="hero__note-copy" dir={lang === 'ar' ? 'rtl' : 'ltr'}>{copy.note}</p>
         </div>
 
-        <div className="hero__stats" dir={isRtl ? 'rtl' : 'ltr'}>
+        <div className="hero__stats">
           <div className="hero__tools" aria-label="Editing tools">
             <img
               className="hero__tool-img"

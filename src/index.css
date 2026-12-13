@@ -14,7 +14,7 @@
   --condensed: 'Bebas Neue', 'League Gothic', 'Arial Narrow', sans-serif;
   --sans: 'Inter', system-ui, -apple-system, sans-serif;
   --script: 'Great Vibes', 'Segoe Script', cursive;
-  --cairo: 'Cairo', 'Segoe UI', sans-serif;
+  --cairo: 'Thmanyah Sans', 'Cairo', 'Segoe UI', sans-serif;
   --nav-h: 64px;
   --echo-depth: 0.06em;
   --echo-angle: 42deg;
@@ -252,28 +252,36 @@ video {
     display: flex;
     align-items: center;
     gap: 14px;
+    padding-inline-end: 82px;
   }
 
-  .topbar__lang {
+  .floating-lang {
+    position: fixed;
+    top: 17px;
+    right: clamp(20px, 3.4vw, 54px);
+    z-index: 120;
     min-height: 30px;
-    padding: 0 12px;
-    border: 1px solid rgba(255, 70, 45, 0.48);
+    padding: 0 13px;
+    border: 1px solid rgba(255, 70, 45, 0.52);
     border-radius: 999px;
-    background: rgba(10, 3, 4, 0.84);
+    background: rgba(10, 3, 4, 0.86);
+    backdrop-filter: blur(8px);
     color: #f4eee9;
     font-family: var(--cairo);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     cursor: pointer;
-    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease;
   }
 
-  .topbar__lang:hover,
-  .topbar__lang:focus-visible {
+  .floating-lang:hover,
+  .floating-lang:focus-visible {
     border-color: var(--red-hot);
     color: #fff;
-    box-shadow: 0 0 14px rgba(225, 6, 0, 0.42);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 14px rgba(225, 6, 0, 0.45);
     outline: none;
   }
 
@@ -791,11 +799,14 @@ video {
   .topbar__right {
     gap: 10px;
     margin-inline-start: auto;
+    padding-inline-end: 74px;
   }
 
-  .topbar__lang {
+  .floating-lang {
+    top: 14px;
+    right: 16px;
     min-height: 28px;
-    padding: 0 10px;
+    padding: 0 11px;
     font-size: 10px;
   }
 

@@ -75,8 +75,16 @@ export function App() {
   return (
     <>
       <SiteBackdrop />
+      <button
+        type="button"
+        className="floating-lang"
+        onClick={toggleLang}
+        aria-label={lang === 'en' ? 'Switch language to Arabic' : 'التبديل إلى الإنجليزية'}
+      >
+        {lang === 'en' ? 'العربية' : 'EN'}
+      </button>
       <main className="site-main">
-        <Hero lang={lang} onToggleLang={toggleLang} />
+        <Hero lang={lang} />
         {mountRest && (
           <Suspense fallback={null}>
             <SiteSections lang={lang} />
