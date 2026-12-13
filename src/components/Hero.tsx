@@ -581,23 +581,73 @@ export function Hero() {
           </div>
           <div className="hero__tools" aria-label="Editing tools">
             <span className="hero__tool" title="Adobe Premiere Pro">
-              <span className="hero__tool-badge">Pr</span>
+              <span className="hero__tool-badge" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="2" y="2" width="32" height="32" rx="7.5" fill="url(#ccBgPr)" stroke="url(#ccRim)" strokeWidth="1.4" />
+                  <path
+                    d="M10.4 24.5V11.3h5.1c1.7 0 3 .4 3.9 1.2.9.8 1.3 1.9 1.3 3.3 0 1.4-.4 2.5-1.3 3.3-.9.8-2.2 1.2-3.9 1.2h-2.5v4.2h-2.6Zm2.6-6.3h2.3c.9 0 1.6-.2 2.1-.6.5-.4.7-1 .7-1.8 0-.8-.2-1.4-.7-1.8-.5-.4-1.2-.6-2.1-.6H13v4.8Zm9.2 6.3v-9.6h2.3l.1 1.4c.3-.5.7-.9 1.2-1.2.5-.3 1.1-.4 1.7-.4.3 0 .6 0 .8.1l-.2 2.3c-.3-.1-.6-.1-.9-.1-.7 0-1.3.2-1.8.6-.5.4-.7 1-.7 1.8v5.1h-2.5Z"
+                    fill="#fff4f2"
+                  />
+                  <defs>
+                    <linearGradient id="ccBgPr" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#260508" />
+                      <stop offset="1" stopColor="#090102" />
+                    </linearGradient>
+                    <linearGradient id="ccRim" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#ff4638" />
+                      <stop offset="1" stopColor="#8c0400" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </span>
               <span className="hero__tool-label">Premiere Pro</span>
             </span>
+
             <span className="hero__tool" title="Adobe After Effects">
-              <span className="hero__tool-badge">Ae</span>
+              <span className="hero__tool-badge" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="2" y="2" width="32" height="32" rx="7.5" fill="url(#ccBgAe)" stroke="url(#ccRimAe)" strokeWidth="1.4" />
+                  <path
+                    d="M17.2 24.5 16 21.1h-4.7l-1.2 3.4H7.5l4.9-13.2h2.7l4.8 13.2h-2.7Zm-5.2-5.5h3.3l-1.6-4.9-1.7 4.9Zm11.7 5.7c-1.5 0-2.6-.4-3.5-1.3-.9-.9-1.3-2.1-1.3-3.6v-.3c0-1 .2-1.9.6-2.7.4-.8 1-1.4 1.7-1.8.7-.4 1.5-.6 2.4-.6 1.4 0 2.5.4 3.2 1.3.8.9 1.2 2.1 1.2 3.6v1h-6.6c.1.8.4 1.4.8 1.9.5.4 1.1.7 1.8.7.9 0 1.7-.3 2.3-1l1.2 1.4c-.4.5-.9.8-1.5 1.1-.7.2-1.4.3-2.3.3Zm-.1-8.5c-.6 0-1.1.2-1.5.6-.4.4-.6 1-.7 1.8h4.1v-.2c0-.7-.2-1.3-.5-1.6-.3-.4-.8-.6-1.4-.6Z"
+                    fill="#fff4f2"
+                  />
+                  <defs>
+                    <linearGradient id="ccBgAe" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#260508" />
+                      <stop offset="1" stopColor="#090102" />
+                    </linearGradient>
+                    <linearGradient id="ccRimAe" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#ff4638" />
+                      <stop offset="1" stopColor="#8c0400" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </span>
               <span className="hero__tool-label">After Effects</span>
             </span>
+
             <span className="hero__tool" title="CapCut">
               <span className="hero__tool-badge" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                <svg viewBox="0 0 36 36" fill="none">
+                  <rect x="2" y="2" width="32" height="32" rx="7.5" fill="url(#ccBgCap)" stroke="url(#ccRimCap)" strokeWidth="1.4" />
                   <path
-                    d="M5.5 8.5 18.5 15.5M18.5 8.5 5.5 15.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
+                    d="M9.5 11.4c0-.9.7-1.6 1.6-1.6h4.2l11.2 6.8v2.7l-11.2-6.8H12v11h3.3l11.2-6.8v2.7l-11.2 6.8h-4.2c-.9 0-1.6-.7-1.6-1.6V11.4Z"
+                    fill="#fff4f2"
                   />
+                  <path
+                    d="M26.5 11.4c0-.9-.7-1.6-1.6-1.6h-2.1l-3.4 2.1 2.4 1.5 2.2-1.3v11.8l-2.2-1.3-2.4 1.5 3.4 2.1h2.1c.9 0 1.6-.7 1.6-1.6V11.4Z"
+                    fill="#ff5c4d"
+                  />
+                  <defs>
+                    <linearGradient id="ccBgCap" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#260508" />
+                      <stop offset="1" stopColor="#090102" />
+                    </linearGradient>
+                    <linearGradient id="ccRimCap" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#ff4638" />
+                      <stop offset="1" stopColor="#8c0400" />
+                    </linearGradient>
+                  </defs>
                 </svg>
               </span>
               <span className="hero__tool-label">CapCut</span>

@@ -440,36 +440,25 @@ img {
 }
 
 .hero__tool-badge {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 70, 45, 0.55);
-  background: radial-gradient(circle at 30% 25%, rgba(225, 6, 0, 0.24), #0a0304 75%);
-  box-shadow:
-    inset 0 0 10px rgba(225, 6, 0, 0.26),
-    0 0 16px rgba(225, 6, 0, 0.22);
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  border-radius: 8px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(225, 6, 0, 0.25));
+  transition: transform 200ms ease, filter 200ms ease;
 }
 
 .hero__tool-badge svg {
-  width: 17px;
-  height: 17px;
+  width: 36px;
+  height: 36px;
+  display: block;
 }
 
 .hero__tool:hover .hero__tool-badge {
-  transform: translateY(-2px);
-  border-color: var(--red-hot);
-  box-shadow:
-    inset 0 0 12px rgba(255, 42, 31, 0.42),
-    0 0 22px rgba(225, 6, 0, 0.45);
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 18px rgba(255, 42, 31, 0.48));
 }
 
 .hero__tool-label {
