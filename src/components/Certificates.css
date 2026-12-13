@@ -358,31 +358,32 @@
   }
 
   .cert-word {
-    top: 12%;
+    top: 40%;
   }
 
   .cert-portrait-pointer {
     justify-content: flex-end;
-    padding-bottom: 2vh;
+    padding-bottom: 0;
     padding-right: 0;
   }
 
   .cert-portrait {
-    height: min(74%, 520px);
-    margin-right: -8vw;
+    height: min(58vh, 420px);
+    max-width: 52vw;
+    margin-right: -4vw;
   }
 
   .cert-flow {
-    margin-top: -62svh;
-    padding-inline: 14px;
-    gap: 96px;
+    margin-top: -58svh;
+    padding-inline: 12px;
+    gap: 108px;
   }
 
   .cert-slot,
   .cert-slot--right {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
   }
 
   .cert-slot--right .cert-caption {
@@ -390,16 +391,30 @@
   }
 
   .cert-card {
-    width: clamp(172px, 50vw, 230px);
-    padding: 8px 8px 12px;
+    width: min(46vw, 198px);
+    padding: 6px 6px 10px;
+  }
+
+  .cert-card__footer {
+    padding: 7px 10px 0 2px;
+    gap: 6px;
+  }
+
+  .cert-card__title {
+    font-size: 10.5px;
+  }
+
+  .cert-card__sub,
+  .cert-card__action {
+    font-size: 8.5px;
   }
 
   .cert-caption {
-    width: min(56vw, 240px);
+    width: min(46vw, 198px);
   }
 
   .cert-caption__text {
-    font-size: 1.05rem;
-    line-height: 1.12;
+    font-size: 0.92rem;
+    line-height: 1.14;
   }
 }
