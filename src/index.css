@@ -769,6 +769,7 @@ img {
     width: auto;
     max-width: 94vw;
     margin-left: -4%;
+    filter: none;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 44%, rgba(0, 0, 0, 0.5) 68%, transparent 88%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 44%, rgba(0, 0, 0, 0.5) 68%, transparent 88%);
   }

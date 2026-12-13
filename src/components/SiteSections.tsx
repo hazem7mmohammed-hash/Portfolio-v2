@@ -232,6 +232,23 @@ function PreviewVideo({
   const ref = useRef<HTMLVideoElement | null>(null)
   const [failed, setFailed] = useState(false)
   const [warmPreload, setWarmPreload] = useState(preload)
+  const [posterReady, setPosterReady] = useState(false)
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video || posterReady) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPosterReady(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(video)
+    return () => io.disconnect()
+  }, [posterReady])
 
   useEffect(() => {
     setWarmPreload(preload)
@@ -334,7 +351,7 @@ function PreviewVideo({
       ref={ref}
       className={className}
       src={src}
-      poster={posterFor(src)}
+      poster={posterReady ? posterFor(src) : undefined}
       title={title}
       aria-label={title}
       muted={playing ? false : muted}

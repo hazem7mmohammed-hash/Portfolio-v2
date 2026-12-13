@@ -190,13 +190,14 @@ export function Hero() {
       return { dx, dy, targetScale }
     }
 
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: section,
           start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
-          end: '+=165%',
+          end: isTouch ? '+=105%' : '+=155%',
           pin: true,
           scrub: 0.7,
           anticipatePin: 1,
