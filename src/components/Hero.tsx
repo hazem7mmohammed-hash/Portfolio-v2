@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-const PORTRAIT = import.meta.env.BASE_URL + 'portrait.png'
+const PORTRAIT = import.meta.env.BASE_URL + 'portrait-960.webp'
+const PORTRAIT_540 = import.meta.env.BASE_URL + 'portrait-540.webp'
 const WORD = 'PORTFOLIO'
 
 const STATS = [
@@ -30,7 +31,8 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+  const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
   let width = 0
   let height = 0
 
@@ -72,7 +74,35 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
     }
   }
 
-  const embers = Array.from({ length: 48 }, () => spawn(true))
+  // Pre-render radial sprites once to avoid creating gradients every frame
+  const makeSprite = (size: number, stops: Array<[number, string]>) => {
+    const c = document.createElement('canvas')
+    c.width = size
+    c.height = size
+    const gctx = c.getContext('2d')
+    if (gctx) {
+      const half = size / 2
+      const grad = gctx.createRadialGradient(half, half, 0, half, half, half)
+      for (const [pos, col] of stops) grad.addColorStop(pos, col)
+      gctx.fillStyle = grad
+      gctx.fillRect(0, 0, size, size)
+    }
+    return c
+  }
+
+  const bokehSprite = makeSprite(48, [
+    [0, 'rgba(255, 70, 30, 0.65)'],
+    [0.45, 'rgba(225, 16, 6, 0.35)'],
+    [1, 'rgba(180, 0, 0, 0)'],
+  ])
+  const emberSprite = makeSprite(28, [
+    [0, 'rgba(255, 225, 175, 1)'],
+    [0.22, 'rgba(255, 95, 35, 0.8)'],
+    [0.55, 'rgba(225, 16, 6, 0.28)'],
+    [1, 'rgba(180, 0, 0, 0)'],
+  ])
+
+  const embers = Array.from({ length: isTouch ? 24 : 40 }, () => spawn(true))
 
   let frame = 0
   let last = 0
@@ -104,28 +134,11 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
       if (a <= 0.01) continue
 
       const outerR = e.bokeh ? e.r * 5.2 : e.r * 4.2
-      const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, outerR)
-      if (e.bokeh) {
-        grad.addColorStop(0, `rgba(255, 70, 30, ${(a * 0.65).toFixed(3)})`)
-        grad.addColorStop(0.45, `rgba(225, 16, 6, ${(a * 0.35).toFixed(3)})`)
-        grad.addColorStop(1, 'rgba(180, 0, 0, 0)')
-      } else {
-        grad.addColorStop(0, `rgba(255, 225, 175, ${a.toFixed(3)})`)
-        grad.addColorStop(0.22, `rgba(255, 95, 35, ${(a * 0.8).toFixed(3)})`)
-        grad.addColorStop(0.55, `rgba(225, 16, 6, ${(a * 0.28).toFixed(3)})`)
-        grad.addColorStop(1, 'rgba(180, 0, 0, 0)')
-      }
-
-      ctx.fillStyle = grad
-      ctx.beginPath()
-      if (e.bokeh) {
-        ctx.arc(e.x, e.y, outerR, 0, Math.PI * 2)
-      } else {
-        const angle = Math.atan2(dx, -dy)
-        ctx.ellipse(e.x, e.y, outerR * 0.85, outerR * 1.25, angle, 0, Math.PI * 2)
-      }
-      ctx.fill()
+      const size = outerR * 2
+      ctx.globalAlpha = a
+      ctx.drawImage(e.bokeh ? bokehSprite : emberSprite, e.x - outerR, e.y - outerR, size, size)
     }
+    ctx.globalAlpha = 1
 
     frame = requestAnimationFrame(step)
   }
@@ -339,8 +352,25 @@ export function Hero() {
     section.addEventListener('pointermove', onMove, { passive: true })
     section.addEventListener('pointerleave', onLeave)
     window.addEventListener('resize', onResize, { passive: true })
-    frame = requestAnimationFrame(tick)
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          if (!frame) {
+            last = 0
+            frame = requestAnimationFrame(tick)
+          }
+        } else {
+          cancelAnimationFrame(frame)
+          frame = 0
+        }
+      },
+      { threshold: 0.01 },
+    )
+    io.observe(section)
+
     return () => {
+      io.disconnect()
       cancelAnimationFrame(frame)
       section.removeEventListener('pointermove', onMove)
       section.removeEventListener('pointerleave', onLeave)
@@ -549,7 +579,17 @@ export function Hero() {
         <div className="hero__portrait-wrap">
           <div className="hero__portrait-parallax" data-depth="person">
             <div className="hero__portrait-pointer" data-pointer="52">
-              <img className="hero__portrait" src={PORTRAIT} alt="Hazem Mohamed" />
+              <img
+                className="hero__portrait"
+                src={PORTRAIT}
+                srcSet={`${PORTRAIT_540} 540w, ${PORTRAIT} 960w`}
+                sizes="(max-width: 900px) 65vw, 45vw"
+                width={960}
+                height={1280}
+                fetchPriority="high"
+                decoding="async"
+                alt="Hazem Mohamed"
+              />
             </div>
           </div>
         </div>
@@ -592,19 +632,28 @@ export function Hero() {
           <div className="hero__tools" aria-label="Editing tools">
             <img
               className="hero__tool-img"
-              src={`${import.meta.env.BASE_URL}icons/pr.png`}
+              src={`${import.meta.env.BASE_URL}icons/pr.webp`}
+              width={72}
+              height={72}
+              decoding="async"
               alt="Adobe Premiere Pro"
               title="Adobe Premiere Pro"
             />
             <img
               className="hero__tool-img"
-              src={`${import.meta.env.BASE_URL}icons/ae.png`}
+              src={`${import.meta.env.BASE_URL}icons/ae.webp`}
+              width={72}
+              height={72}
+              decoding="async"
               alt="Adobe After Effects"
               title="Adobe After Effects"
             />
             <img
               className="hero__tool-img"
-              src={`${import.meta.env.BASE_URL}icons/capcut.png`}
+              src={`${import.meta.env.BASE_URL}icons/capcut.webp`}
+              width={72}
+              height={72}
+              decoding="async"
               alt="CapCut"
               title="CapCut"
             />

@@ -202,6 +202,10 @@ function sourceName(src: string) {
   return src
 }
 
+function posterFor(src: string) {
+  return src.replace(/\/videos\//, '/posters/').replace(/\.mp4(?:[#?].*)?$/i, '.webp')
+}
+
 function PreviewVideo({
   src,
   className,
@@ -210,7 +214,7 @@ function PreviewVideo({
   controls = false,
   muted = true,
   loop = true,
-  preload = 'metadata',
+  preload = 'none',
   playing = false,
   onEnded,
 }: {
@@ -330,6 +334,7 @@ function PreviewVideo({
       ref={ref}
       className={className}
       src={src}
+      poster={posterFor(src)}
       title={title}
       aria-label={title}
       muted={playing ? false : muted}
@@ -527,7 +532,7 @@ function Showreel() {
                     previewOnHover
                     muted
                     loop
-                    preload="auto"
+                    preload="none"
                     playing={isPlaying}
                     className="reel-slot__video"
                     onEnded={() => setPlayingIndex(null)}
@@ -688,7 +693,7 @@ function FullVideos() {
                   previewOnHover
                   muted
                   loop
-                  preload={absOffset <= 2 ? 'auto' : 'metadata'}
+                  preload="none"
                   playing={isPlaying}
                   className="fv-card__video"
                   onEnded={() => setPlayingIndex(null)}
@@ -763,7 +768,7 @@ function FrameCard({
             previewOnHover
             muted
             loop
-            preload="auto"
+            preload="none"
             playing={isPlaying}
             className="frame-card__video"
             onEnded={onStop}
@@ -828,7 +833,7 @@ function BeforeAfter() {
               <Reveal key={item.id} className="ba-card" delay={index * 100}>
                 <article className="ba-card__inner">
                   <div className="ba-card__media">
-                    <PreviewVideo src={item.src} title={title} controls muted loop={false} preload="auto" className="ba-card__video" />
+                    <PreviewVideo src={item.src} title={title} controls muted loop={false} preload="none" className="ba-card__video" />
                     <span className="ba-card__tag">{t('beforeTag')}</span>
                   </div>
                   <div className="ba-card__body">
@@ -860,7 +865,7 @@ function SoundDesign() {
                 <article className="sfx-card__inner">
                   <div className="sfx-card__wave" aria-hidden="true">{Array.from({ length: 18 }).map((_, bar) => <span key={bar} />)}</div>
                   <div className="sfx-card__media">
-                    <PreviewVideo src={item.src} title={title} controls muted={false} loop={false} preload="auto" className="sfx-card__video" />
+                    <PreviewVideo src={item.src} title={title} controls muted={false} loop={false} preload="none" className="sfx-card__video" />
                     <span className="sfx-card__tag">{t('sfxTag')}</span>
                   </div>
                   <div className="sfx-card__body">

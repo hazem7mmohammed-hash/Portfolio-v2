@@ -5,7 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Certificates.css'
 
 const WORD = 'CERTIFICATE'
-const PORTRAIT = import.meta.env.BASE_URL + 'portrait-cert.png'
+const PORTRAIT = import.meta.env.BASE_URL + 'portrait-cert-960.webp'
+const PORTRAIT_540 = import.meta.env.BASE_URL + 'portrait-cert-540.webp'
 
 type CertItem = {
   id: string
@@ -25,7 +26,7 @@ const CERTIFICATES: CertItem[] = [
     issuer: 'Swiss Education',
     level: 'Level 1',
     date: '21/10/2026',
-    src: import.meta.env.BASE_URL + 'certificates/cert-level-1.jpg',
+    src: import.meta.env.BASE_URL + 'certificates/cert-level-1.webp',
     tilt: -5.5,
     lane: 'left',
   },
@@ -35,7 +36,7 @@ const CERTIFICATES: CertItem[] = [
     issuer: 'Swiss Education',
     level: 'Level 2',
     date: '02/11/2026',
-    src: import.meta.env.BASE_URL + 'certificates/cert-level-2.jpg',
+    src: import.meta.env.BASE_URL + 'certificates/cert-level-2.webp',
     tilt: 4.5,
     lane: 'right',
   },
@@ -45,7 +46,7 @@ const CERTIFICATES: CertItem[] = [
     issuer: 'Swiss Education',
     level: 'Level 3',
     date: '31/10/2026',
-    src: import.meta.env.BASE_URL + 'certificates/cert-level-3.jpg',
+    src: import.meta.env.BASE_URL + 'certificates/cert-level-3.webp',
     tilt: -3.5,
     lane: 'left-low',
   },
@@ -306,7 +307,17 @@ export function Certificates() {
         {/* Centered Hazem cutout portrait (same treatment & parallax as Hero) */}
         <div className="cert-portrait-wrap">
           <div className="cert-portrait-pointer" data-cert-pointer="52">
-            <img className="cert-portrait" src={PORTRAIT} alt="Hazem Mohamed" loading="lazy" />
+            <img
+              className="cert-portrait"
+              src={PORTRAIT}
+              srcSet={`${PORTRAIT_540} 540w, ${PORTRAIT} 960w`}
+              sizes="(max-width: 900px) 65vw, 45vw"
+              width={960}
+              height={1280}
+              loading="lazy"
+              decoding="async"
+              alt="Hazem Mohamed"
+            />
           </div>
         </div>
       </div>
@@ -323,7 +334,7 @@ export function Certificates() {
               aria-label={`${cert.title} (${cert.level})`}
             >
               <div className="cert-card__frame">
-                <img src={cert.src} alt={`${cert.title} - ${cert.level}`} loading="lazy" />
+                <img src={cert.src} width={900} height={634} alt={`${cert.title} - ${cert.level}`} loading="lazy" decoding="async" />
               </div>
               <div className="cert-card__footer">
                 <div className="cert-card__meta">
