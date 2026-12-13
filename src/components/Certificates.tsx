@@ -238,67 +238,70 @@ export function Certificates() {
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.cert-word',
-        { y: 50, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 25%', scrub: 0.6 },
-        },
-      )
-
-      const isMobile = window.matchMedia('(max-width: 900px)').matches
-
-      gsap.fromTo(
-        '.cert-portrait-wrap',
-        isMobile ? { x: 140, scale: 0.96, autoAlpha: 0 } : { y: 70, scale: 0.96, autoAlpha: 0 },
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          autoAlpha: 1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 82%', end: 'top 20%', scrub: 0.6 },
-        },
-      )
-
-      gsap.utils.toArray<HTMLElement>('.cert-caption').forEach((caption) => {
+      const ctx = gsap.context(() => {
         gsap.fromTo(
-          caption,
-          { y: 28, autoAlpha: 0 },
+          '.cert-word',
+          { y: 50, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
             ease: 'power2.out',
-            scrollTrigger: {
-              trigger: caption.closest('.cert-slot') || caption,
-              start: 'top 66%',
-              end: 'top 42%',
-              scrub: 0.45,
-            },
+            scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 25%', scrub: 0.6 },
           },
         )
-      })
 
-      gsap.to('.cert-bg--crimson', {
-        autoAlpha: 1,
-        scrollTrigger: { trigger: section, start: 'top 50%', end: '45% center', scrub: true },
-      })
-      gsap.to('.cert-bg--scarlet', {
-        autoAlpha: 1,
-        scrollTrigger: { trigger: section, start: '35% center', end: '70% center', scrub: true },
-      })
-      gsap.to('.cert-bg--burgundy', {
-        autoAlpha: 1,
-        scrollTrigger: { trigger: section, start: '65% center', end: 'bottom 80%', scrub: true },
-      })
-    }, section)
+        const isMobile = window.matchMedia('(max-width: 900px)').matches
 
-    return () => ctx.revert()
-  }, [])
+        gsap.fromTo(
+          '.cert-portrait-wrap',
+          isMobile ? { x: 140, scale: 0.96, autoAlpha: 0 } : { y: 70, scale: 0.96, autoAlpha: 0 },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            autoAlpha: 1,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: section, start: 'top 82%', end: 'top 20%', scrub: 0.6 },
+          },
+        )
+
+        gsap.to('.cert-bg--crimson', {
+          autoAlpha: 1,
+          scrollTrigger: { trigger: section, start: 'top 50%', end: '45% center', scrub: true },
+        })
+        gsap.to('.cert-bg--scarlet', {
+          autoAlpha: 1,
+          scrollTrigger: { trigger: section, start: '35% center', end: '70% center', scrub: true },
+        })
+        gsap.to('.cert-bg--burgundy', {
+          autoAlpha: 1,
+          scrollTrigger: { trigger: section, start: '65% center', end: 'bottom 80%', scrub: true },
+        })
+      }, section)
+
+      return () => ctx.revert()
+    }, [])
+
+    // Word-by-word caption reveal when each certificate reaches the middle of the screen
+    useEffect(() => {
+      const section = sectionRef.current
+      if (!section) return
+      const slots = Array.from(section.querySelectorAll<HTMLElement>('.cert-slot'))
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-active')
+            } else {
+              entry.target.classList.remove('is-active')
+            }
+          }
+        },
+        { threshold: 0.2, rootMargin: '-10% 0px -15% 0px' },
+      )
+      slots.forEach((slot) => io.observe(slot))
+      return () => io.disconnect()
+    }, [])
 
   // Close lightbox on Escape
   useEffect(() => {
@@ -391,7 +394,17 @@ export function Certificates() {
 
             <div className="cert-caption">
               <span className="cert-caption__num">0{idx + 1}</span>
-              <p className="cert-caption__text">{cert.caption}</p>
+              <p className="cert-caption__text">
+                {cert.caption.split(' ').map((word, wIdx) => (
+                  <span
+                    key={wIdx}
+                    className="cert-caption__word"
+                    style={{ '--wi': wIdx } as CSSProperties}
+                  >
+                    {word}{' '}
+                  </span>
+                ))}
+              </p>
             </div>
           </div>
         ))}
