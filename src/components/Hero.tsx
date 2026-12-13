@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const PORTRAIT = import.meta.env.BASE_URL + 'portrait-960.webp'
 const PORTRAIT_540 = import.meta.env.BASE_URL + 'portrait-540.webp'
@@ -166,74 +164,106 @@ export function Hero() {
     const section = sectionRef.current
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    gsap.registerPlugin(ScrollTrigger)
-    const ring = section.querySelector<HTMLElement>('.hero__note-ring')
-    const star = section.querySelector<HTMLElement>('.hero__note-star')
+    let cancelled = false
+    let revert: (() => void) | undefined
 
-    const getPortalMetrics = () => {
-      if (!ring) return { dx: 0, dy: 0, targetScale: 40 }
-      const ringRect = ring.getBoundingClientRect()
-      const secRect = section.getBoundingClientRect()
-      const ringInSecX = ringRect.left - secRect.left + ringRect.width / 2
-      const ringInSecY = ringRect.top - secRect.top + ringRect.height / 2
-      const pinnedSecTop =
-        section.offsetHeight > window.innerHeight ? window.innerHeight - section.offsetHeight : 0
-      const dx = window.innerWidth / 2 - ringInSecX
-      const dy = window.innerHeight / 2 - (pinnedSecTop + ringInSecY)
-      const diag = Math.hypot(window.innerWidth, window.innerHeight)
-      const targetScale = (diag / (ringRect.width || 52)) * 1.4
-      return { dx, dy, targetScale }
-    }
+    const initScroll = async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ])
+      if (cancelled) return
+
+      gsap.registerPlugin(ScrollTrigger)
+      const ring = section.querySelector<HTMLElement>('.hero__note-ring')
+      const star = section.querySelector<HTMLElement>('.hero__note-star')
+
+      const getPortalMetrics = () => {
+        if (!ring) return { dx: 0, dy: 0, targetScale: 40 }
+        const ringRect = ring.getBoundingClientRect()
+        const secRect = section.getBoundingClientRect()
+        const ringInSecX = ringRect.left - secRect.left + ringRect.width / 2
+        const ringInSecY = ringRect.top - secRect.top + ringRect.height / 2
+        const pinnedSecTop =
+          section.offsetHeight > window.innerHeight ? window.innerHeight - section.offsetHeight : 0
+        const dx = window.innerWidth / 2 - ringInSecX
+        const dy = window.innerHeight / 2 - (pinnedSecTop + ringInSecY)
+        const diag = Math.hypot(window.innerWidth, window.innerHeight)
+        const targetScale = (diag / (ringRect.width || 52)) * 1.4
+        return { dx, dy, targetScale }
+      }
 
       const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: section,
-          start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
-          end: '+=165%',
-          pin: true,
-          scrub: 0.7,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      })
-
-      tl.to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
-        .to('.topbar', { yPercent: -45, autoAlpha: 0, duration: 0.52 }, 0)
-        .to('[data-depth="copy"]', { yPercent: -18, x: -28, autoAlpha: 0, duration: 0.62 }, 0)
-        .to('.hero__stats', { yPercent: 18, x: 28, autoAlpha: 0, duration: 0.62 }, 0)
-        .to('.hero__word', { yPercent: -14, scale: 1.1, autoAlpha: 0, duration: 0.78 }, 0)
-        .to('[data-depth="person"]', { yPercent: 8, scale: 1.14, duration: 0.82 }, 0)
-        .to('[data-depth="person"]', { autoAlpha: 0, duration: 0.45 }, 0.38)
-        .to(['.hero__embers', '.hero__atmosphere'], { scale: 1.08, autoAlpha: 0, duration: 0.78 }, 0.08)
-
-      if (ring) {
-        tl.to(
-          ring,
-          {
-            x: () => getPortalMetrics().dx,
-            y: () => getPortalMetrics().dy,
-            scale: () => getPortalMetrics().targetScale,
-            ease: 'power2.in',
-            duration: 0.88,
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: section,
+            start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
+            end: '+=165%',
+            pin: true,
+            scrub: 0.7,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
           },
-          0,
-        )
-      }
+        })
 
-      if (star) {
-        tl.to(star, { rotation: 135, ease: 'power1.inOut', duration: 0.76 }, 0).to(
-          star,
-          { autoAlpha: 0, scale: 1.7, duration: 0.24 },
-          0.64,
-        )
-      }
+        tl.to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
+          .to('.topbar', { yPercent: -45, autoAlpha: 0, duration: 0.52 }, 0)
+          .to('[data-depth="copy"]', { yPercent: -18, x: -28, autoAlpha: 0, duration: 0.62 }, 0)
+          .to('.hero__stats', { yPercent: 18, x: 28, autoAlpha: 0, duration: 0.62 }, 0)
+          .to('.hero__word', { yPercent: -14, scale: 1.1, autoAlpha: 0, duration: 0.78 }, 0)
+          .to('[data-depth="person"]', { yPercent: 8, scale: 1.14, duration: 0.82 }, 0)
+          .to('[data-depth="person"]', { autoAlpha: 0, duration: 0.45 }, 0.38)
+          .to(['.hero__embers', '.hero__atmosphere'], { scale: 1.08, autoAlpha: 0, duration: 0.78 }, 0.08)
 
-      tl.to(section, { autoAlpha: 0, duration: 0.18 }, 0.82)
-    }, section)
+        if (ring) {
+          tl.to(
+            ring,
+            {
+              x: () => getPortalMetrics().dx,
+              y: () => getPortalMetrics().dy,
+              scale: () => getPortalMetrics().targetScale,
+              ease: 'power2.in',
+              duration: 0.88,
+            },
+            0,
+          )
+        }
 
-    return () => ctx.revert()
+        if (star) {
+          tl.to(star, { rotation: 135, ease: 'power1.inOut', duration: 0.76 }, 0).to(
+            star,
+            { autoAlpha: 0, scale: 1.7, duration: 0.24 },
+            0.64,
+          )
+        }
+
+        tl.to(section, { autoAlpha: 0, duration: 0.18 }, 0.82)
+      }, section)
+
+      revert = () => ctx.revert()
+    }
+
+    const trigger = () => {
+      window.removeEventListener('scroll', trigger)
+      window.removeEventListener('wheel', trigger)
+      window.removeEventListener('touchmove', trigger)
+      void initScroll()
+    }
+
+    const timer = window.setTimeout(trigger, 2800)
+    window.addEventListener('scroll', trigger, { passive: true, once: true })
+    window.addEventListener('wheel', trigger, { passive: true, once: true })
+    window.addEventListener('touchmove', trigger, { passive: true, once: true })
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', trigger)
+      window.removeEventListener('wheel', trigger)
+      window.removeEventListener('touchmove', trigger)
+      revert?.()
+    }
   }, [])
 
   useEffect(() => {
