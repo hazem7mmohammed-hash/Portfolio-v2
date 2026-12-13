@@ -396,19 +396,19 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               className="cert-card"
               style={{ '--cert-tilt': `${cert.tilt}deg` } as CSSProperties}
               onClick={() => setActiveCert(cert)}
-              aria-label={`${cert.title[lang]} (${cert.level[lang]})`}
+              aria-label={`${cert.title.en} (${cert.level.en})`}
             >
               <div className="cert-card__frame">
-                <img src={cert.src} width={900} height={634} alt={`${cert.title[lang]} - ${cert.level[lang]}`} loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                <img src={cert.src} width={900} height={634} alt={`${cert.title.en} - ${cert.level.en}`} loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
               </div>
               <div className="cert-card__footer">
                 <div className="cert-card__meta">
-                  <strong className="cert-card__title">{cert.title[lang]}</strong>
+                  <strong className="cert-card__title">{cert.title.en}</strong>
                   <span className="cert-card__sub">
-                    {cert.issuer[lang]} · {cert.level[lang]} · {cert.date}
+                    {cert.issuer.en} · {cert.level.en} · {cert.date}
                   </span>
                 </div>
-                <span className="cert-card__action">{lang === 'ar' ? 'معاينة' : 'Inspect'}</span>
+                <span className="cert-card__action">Inspect</span>
               </div>
               <span className="cert-card__corner" aria-hidden="true" />
             </button>
@@ -436,7 +436,7 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
           className="rest-modal"
           role="dialog"
           aria-modal="true"
-          aria-label={activeCert.title[lang]}
+          aria-label={activeCert.title.en}
           onClick={() => setActiveCert(null)}
         >
           <div className="rest-modal__panel cert-modal__panel" onClick={(e) => e.stopPropagation()}>
@@ -444,12 +444,12 @@ export function Certificates({ lang = 'en' }: { lang?: Lang }) {
               {lang === 'ar' ? 'إغلاق' : 'Close'}
             </button>
             <div className="cert-modal__media">
-              <img src={activeCert.src} alt={`${activeCert.title[lang]} - ${activeCert.level[lang]}`} draggable={false} onContextMenu={(e) => e.preventDefault()} />
+              <img src={activeCert.src} alt={`${activeCert.title.en} - ${activeCert.level.en}`} draggable={false} onContextMenu={(e) => e.preventDefault()} />
             </div>
             <div className="rest-modal__body">
-              <h3>{activeCert.title[lang]}</h3>
+              <h3>{activeCert.title.en}</h3>
               <p>
-                {activeCert.issuer[lang]} · {activeCert.level[lang]} · {activeCert.date}
+                {activeCert.issuer.en} · {activeCert.level.en} · {activeCert.date}
               </p>
             </div>
           </div>
