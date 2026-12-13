@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import type { Lang } from '../siteContent'
 import './Certificates.css'
 
 const WORD = 'CERTIFICATE'
@@ -10,53 +11,71 @@ const PORTRAIT_540 = import.meta.env.BASE_URL + 'portrait-cert-540.webp'
 
 type CertItem = {
   id: string
-  title: string
-  issuer: string
-  level: string
+  title: { en: string; ar: string }
+  issuer: { en: string; ar: string }
+  level: { en: string; ar: string }
   date: string
   src: string
   tilt: number
   lane: 'left' | 'right' | 'left-low'
-  caption: string
+  caption: { en: string; ar: string }
 }
 
 const CERTIFICATES: CertItem[] = [
   {
     id: 'level-1',
-    title: 'Marketing Strategy & Fundamentals',
-    issuer: 'Swiss Education',
-    level: 'Level 1',
+    title: {
+      en: 'Marketing Strategy & Fundamentals',
+      ar: 'استراتيجية التسويق والأساسيات',
+    },
+    issuer: { en: 'Swiss Education', ar: 'سويس إديوكيشن' },
+    level: { en: 'Level 1', ar: 'المستوى ١' },
     date: '21/10/2026',
     src: import.meta.env.BASE_URL + 'certificates/cert-level-1.webp',
     tilt: -5.5,
     lane: 'left',
-    caption: "Yeah, I'm not just an editor",
+    caption: {
+      en: "Yeah, I'm not just an editor",
+      ar: 'نعم، أنا لست مجرد مونتير',
+    },
   },
   {
     id: 'level-2',
-    title: 'Digital Marketing & Growth Strategy',
-    issuer: 'Swiss Education',
-    level: 'Level 2',
+    title: {
+      en: 'Digital Marketing & Growth Strategy',
+      ar: 'التسويق الرقمي واستراتيجيات النمو',
+    },
+    issuer: { en: 'Swiss Education', ar: 'سويس إديوكيشن' },
+    level: { en: 'Level 2', ar: 'المستوى ٢' },
     date: '02/11/2026',
     src: import.meta.env.BASE_URL + 'certificates/cert-level-2.webp',
     tilt: 4.5,
     lane: 'right',
-    caption: 'Digital marketing diploma with verified certificate',
+    caption: {
+      en: 'Digital marketing diploma with verified certificate',
+      ar: 'دبلومة تسويق رقمي بشهادة موثقة',
+    },
   },
   {
     id: 'level-3',
-    title: 'Performance Marketing & Media Buying',
-    issuer: 'Swiss Education',
-    level: 'Level 3',
+    title: {
+      en: 'Performance Marketing & Media Buying',
+      ar: 'تسويق الأداء وشراء الإعلانات',
+    },
+    issuer: { en: 'Swiss Education', ar: 'سويس إديوكيشن' },
+    level: { en: 'Level 3', ar: 'المستوى ٣' },
     date: '31/10/2026',
     src: import.meta.env.BASE_URL + 'certificates/cert-level-3.webp',
     tilt: -3.5,
     lane: 'left-low',
-    caption: "I can also work as an organic marketer, but I'm still learning because I love this niche",
+    caption: {
+      en: "I can also work as an organic marketer, but I'm still learning because I love this niche",
+      ar: 'أستطيع أيضاً العمل كمسوّق أورجانيك، وما زلت أتعلم لأني أحب هذا المجال',
+    },
   },
 ]
 
-export function Certificates() {
+export function Certificates({ lang = 'en' }: { lang?: Lang }) {
   const sectionRef = useRef<HTMLElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const [activeCert, setActiveCert] = useState<CertItem | null>(null)
@@ -334,11 +353,11 @@ export function Certificates() {
         </div>
 
         <div className="cert-header">
-          <p className="rest-eyebrow">Verified Credentials</p>
+          <p className="rest-eyebrow">{lang === 'ar' ? 'شهادات موثقة' : 'Verified Credentials'}</p>
         </div>
 
         {/* Giant kinetic word behind Hazem (same design & animation as Hero PORTFOLIO) */}
-        <span className="cert-word" ref={wordRef} data-cert-pointer="-14" aria-hidden="true">
+        <span className="cert-word" ref={wordRef} data-cert-pointer="-14" dir="ltr" aria-hidden="true">
           {WORD.split('').map((ch, i) => (
             <span className="cert-word__char" key={i}>
               <span className="cert-word__char-in" style={{ '--i': i } as CSSProperties}>
@@ -367,7 +386,7 @@ export function Certificates() {
       </div>
 
       {/* Certificate cards + tracking sentences scrolling normally beside Hazem */}
-      <div className="cert-flow" data-cert-pointer="24">
+      <div className="cert-flow" data-cert-pointer="24" dir="ltr">
         {CERTIFICATES.map((cert, idx) => (
           <div key={cert.id} className={`cert-slot cert-slot--${cert.lane}`}>
             <button
@@ -375,27 +394,28 @@ export function Certificates() {
               className="cert-card"
               style={{ '--cert-tilt': `${cert.tilt}deg` } as CSSProperties}
               onClick={() => setActiveCert(cert)}
-              aria-label={`${cert.title} (${cert.level})`}
+              aria-label={`${cert.title[lang]} (${cert.level[lang]})`}
+              dir={lang === 'ar' ? 'rtl' : 'ltr'}
             >
               <div className="cert-card__frame">
-                <img src={cert.src} width={900} height={634} alt={`${cert.title} - ${cert.level}`} loading="lazy" decoding="async" />
+                <img src={cert.src} width={900} height={634} alt={`${cert.title[lang]} - ${cert.level[lang]}`} loading="lazy" decoding="async" />
               </div>
               <div className="cert-card__footer">
                 <div className="cert-card__meta">
-                  <strong className="cert-card__title">{cert.title}</strong>
+                  <strong className="cert-card__title">{cert.title[lang]}</strong>
                   <span className="cert-card__sub">
-                    {cert.issuer} · {cert.level} · {cert.date}
+                    {cert.issuer[lang]} · {cert.level[lang]} · {cert.date}
                   </span>
                 </div>
-                <span className="cert-card__action">Inspect</span>
+                <span className="cert-card__action">{lang === 'ar' ? 'معاينة' : 'Inspect'}</span>
               </div>
               <span className="cert-card__corner" aria-hidden="true" />
             </button>
 
-            <div className="cert-caption">
+            <div className="cert-caption" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
               <span className="cert-caption__num">0{idx + 1}</span>
               <p className="cert-caption__text">
-                {cert.caption.split(' ').map((word, wIdx) => (
+                {cert.caption[lang].split(' ').map((word, wIdx) => (
                   <span
                     key={wIdx}
                     className="cert-caption__word"
@@ -415,20 +435,20 @@ export function Certificates() {
           className="rest-modal"
           role="dialog"
           aria-modal="true"
-          aria-label={activeCert.title}
+          aria-label={activeCert.title[lang]}
           onClick={() => setActiveCert(null)}
         >
           <div className="rest-modal__panel cert-modal__panel" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="rest-modal__close" onClick={() => setActiveCert(null)}>
-              Close
+              {lang === 'ar' ? 'إغلاق' : 'Close'}
             </button>
             <div className="cert-modal__media">
-              <img src={activeCert.src} alt={`${activeCert.title} - ${activeCert.level}`} />
+              <img src={activeCert.src} alt={`${activeCert.title[lang]} - ${activeCert.level[lang]}`} />
             </div>
             <div className="rest-modal__body">
-              <h3>{activeCert.title}</h3>
+              <h3>{activeCert.title[lang]}</h3>
               <p>
-                {activeCert.issuer} · {activeCert.level} · {activeCert.date}
+                {activeCert.issuer[lang]} · {activeCert.level[lang]} · {activeCert.date}
               </p>
             </div>
           </div>

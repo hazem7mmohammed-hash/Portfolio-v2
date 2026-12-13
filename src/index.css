@@ -230,16 +230,68 @@ img {
   color: #c9b9b4;
 }
 
-.topbar__status {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text);
-}
+  .topbar__status {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .topbar__lang {
+    min-height: 30px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 70, 45, 0.48);
+    border-radius: 999px;
+    background: rgba(10, 3, 4, 0.84);
+    color: #f4eee9;
+    font-family: var(--cairo);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+  }
+
+  .topbar__lang:hover,
+  .topbar__lang:focus-visible {
+    border-color: var(--red-hot);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(225, 6, 0, 0.42);
+    outline: none;
+  }
+
+  .hero[data-lang='ar'] .hero__greeting,
+  .hero[data-lang='ar'] .hero__name,
+  .hero[data-lang='ar'] .hero__role,
+  .hero[data-lang='ar'] .hero__copy,
+  .hero[data-lang='ar'] .hero__available,
+  .hero[data-lang='ar'] .hero__note-copy,
+  .hero[data-lang='ar'] .hero__stat-label,
+  .hero[data-lang='ar'] .topbar__brand,
+  .hero[data-lang='ar'] .topbar__status {
+    font-family: var(--cairo);
+    letter-spacing: 0;
+  }
+
+  .hero[data-lang='ar'] .hero__name span {
+    scale: none;
+  }
+
+  .hero[data-lang='ar'] .hero__greeting {
+    transform: none;
+    margin-bottom: 6px;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
 
 .topbar__star {
   width: 14px;
@@ -727,6 +779,17 @@ img {
   .topbar__status {
     font-size: 8px;
     gap: 9px;
+  }
+
+  .topbar__right {
+    gap: 10px;
+    margin-inline-start: auto;
+  }
+
+  .topbar__lang {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 10px;
   }
 
   .hero__stage {

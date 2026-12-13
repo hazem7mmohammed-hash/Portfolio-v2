@@ -2,16 +2,52 @@ import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import type { Lang } from '../siteContent'
 
 const PORTRAIT = import.meta.env.BASE_URL + 'portrait-960.webp'
 const PORTRAIT_540 = import.meta.env.BASE_URL + 'portrait-540.webp'
 const WORD = 'PORTFOLIO'
 
-const STATS = [
-  { value: '3+', label: ['Years', 'of editing'] },
-  { value: '1', label: ['After Effects', 'plugin built'] },
-  { value: 'AI', label: ['Driven creative', 'workflow'] },
-]
+const HERO_COPY = {
+  en: {
+    brand: 'Hazem Mohamed',
+    subtitle: 'Video Editor & Motion Designer',
+    status: 'Cairo, Egypt · Available',
+    toggle: 'العربية',
+    toggleLabel: 'Switch language to Arabic',
+    greeting: "Hey, I'm",
+    firstName: 'Hazem',
+    lastName: 'Mohamed',
+    role: 'Video Editor & Motion Designer',
+    bio: 'Freelance video editor with 3+ years of hands-on experience in short-form and long-form content — strong motion graphics in After Effects and an AI-driven, multidisciplinary approach to every project.',
+    available: 'Available for freelance projects',
+    note: 'Rhythmic cuts, punchy color & custom motion systems.',
+    stats: [
+      { value: '3+', label: ['Years', 'of editing'] },
+      { value: '1', label: ['After Effects', 'plugin built'] },
+      { value: 'AI', label: ['Driven creative', 'workflow'] },
+    ],
+  },
+  ar: {
+    brand: 'حازم محمد',
+    subtitle: 'مونتير فيديو ومصمم موشن جرافيك',
+    status: 'القاهرة، مصر · متاح للعمل',
+    toggle: 'EN',
+    toggleLabel: 'التبديل إلى الإنجليزية',
+    greeting: 'أهلاً، أنا',
+    firstName: 'حازم',
+    lastName: 'محمد',
+    role: 'مونتير فيديو ومصمم موشن جرافيك',
+    bio: 'مونتير فيديو مستقل بخبرة تزيد عن ٣ سنوات في المحتوى القصير والطويل — مهارة قوية في الموشن جرافيك على After Effects وأسلوب عمل يعتمد على الذكاء الاصطناعي وتعدد التخصصات في كل مشروع.',
+    available: 'متاح لمشاريع العمل الحر',
+    note: 'قصات إيقاعية، ألوان قوية وأنظمة حركة مخصصة.',
+    stats: [
+      { value: '3+', label: ['سنوات', 'من المونتاج'] },
+      { value: '1', label: ['إضافة After Effects', 'مطوّرة'] },
+      { value: 'AI', label: ['أسلوب عمل إبداعي', 'بالذكاء الاصطناعي'] },
+    ],
+  },
+} as const
 
 function Star({ className }: { className?: string }) {
   return (
@@ -162,7 +198,9 @@ function createEmbers(canvas: HTMLCanvasElement, host: HTMLElement) {
   }
 }
 
-export function Hero() {
+export function Hero({ lang, onToggleLang }: { lang: Lang; onToggleLang: () => void }) {
+  const copy = HERO_COPY[lang]
+  const isRtl = lang === 'ar'
   const sectionRef = useRef<HTMLElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const embersRef = useRef<HTMLCanvasElement>(null)
@@ -573,15 +611,25 @@ export function Hero() {
   }, [])
 
   return (
-    <section className="hero" ref={sectionRef}>
-      <header className="topbar">
+    <section className="hero" ref={sectionRef} data-lang={lang}>
+      <header className="topbar" dir={isRtl ? 'rtl' : 'ltr'}>
         <div className="topbar__brand">
-          <span className="topbar__title">Hazem Mohamed</span>
-          <span className="topbar__subtitle">Video Editor &amp; Motion Designer</span>
+          <span className="topbar__title">{copy.brand}</span>
+          <span className="topbar__subtitle">{copy.subtitle}</span>
         </div>
-        <div className="topbar__status">
-          <Star className="topbar__star" />
-          <span>Cairo, Egypt · Available</span>
+        <div className="topbar__right">
+          <div className="topbar__status">
+            <Star className="topbar__star" />
+            <span>{copy.status}</span>
+          </div>
+          <button
+            type="button"
+            className="topbar__lang"
+            onClick={onToggleLang}
+            aria-label={copy.toggleLabel}
+          >
+            {copy.toggle}
+          </button>
         </div>
       </header>
 
@@ -620,17 +668,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="hero__content" data-depth="copy">
-          <p className="hero__greeting">Hey, I&apos;m</p>
+        <div className="hero__content" data-depth="copy" dir={isRtl ? 'rtl' : 'ltr'}>
+          <p className="hero__greeting">{copy.greeting}</p>
           <h1 className="hero__name">
-            <span>Hazem</span>
-            <span>Mohamed</span>
+            <span>{copy.firstName}</span>
+            <span>{copy.lastName}</span>
           </h1>
-          <p className="hero__role">Video Editor &amp; Motion Designer</p>
-          <p className="hero__copy">
-            Freelance video editor with 3+ years of hands-on experience in short-form and long-form content &mdash;
-            strong motion graphics in After Effects and an AI-driven, multidisciplinary approach to every project.
-          </p>
+          <p className="hero__role">{copy.role}</p>
+          <p className="hero__copy">{copy.bio}</p>
           <div className="hero__available">
             <span className="hero__available-icon" aria-hidden="true">
               <svg viewBox="0 0 12 12" fill="none">
@@ -643,18 +688,18 @@ export function Hero() {
                 />
               </svg>
             </span>
-            <span>Available for freelance projects</span>
+            <span>{copy.available}</span>
           </div>
         </div>
 
-        <div className="hero__note">
+        <div className="hero__note" dir={isRtl ? 'rtl' : 'ltr'}>
           <div className="hero__note-ring" aria-hidden="true">
             <Star className="hero__note-star" />
           </div>
-          <p className="hero__note-copy">Rhythmic cuts, punchy color &amp; custom motion systems.</p>
+          <p className="hero__note-copy">{copy.note}</p>
         </div>
 
-        <div className="hero__stats">
+        <div className="hero__stats" dir={isRtl ? 'rtl' : 'ltr'}>
           <div className="hero__tools" aria-label="Editing tools">
             <img
               className="hero__tool-img"
@@ -684,7 +729,7 @@ export function Hero() {
               title="CapCut"
             />
           </div>
-          {STATS.map((stat) => (
+          {copy.stats.map((stat) => (
             <div className="hero__stat" key={stat.value}>
               <span className="hero__stat-value">{stat.value}</span>
               <span className="hero__stat-label">

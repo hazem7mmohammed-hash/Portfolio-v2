@@ -1,16 +1,41 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Hero } from './components/Hero'
 import { SiteBackdrop } from './components/SiteBackdrop'
+import type { Lang } from './siteContent'
 
 const SiteSections = lazy(() =>
   import('./components/SiteSections').then((m) => ({ default: m.SiteSections })),
 )
 
 export function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      return localStorage.getItem('portfolio-lang') === 'ar' ? 'ar' : 'en'
+    } catch {
+      return 'en'
+    }
+  })
+
+  const toggleLang = () => {
+    setLang((curr) => {
+      const next: Lang = curr === 'en' ? 'ar' : 'en'
+      try {
+        localStorage.setItem('portfolio-lang', next)
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }
+
   const [mountRest, setMountRest] = useState(() => {
     if (typeof window === 'undefined') return false
     return window.scrollY > 10 || Boolean(window.location.hash)
   })
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
 
   useEffect(() => {
     if (mountRest) return
@@ -51,10 +76,10 @@ export function App() {
     <>
       <SiteBackdrop />
       <main className="site-main">
-        <Hero />
+        <Hero lang={lang} onToggleLang={toggleLang} />
         {mountRest && (
           <Suspense fallback={null}>
-            <SiteSections />
+            <SiteSections lang={lang} />
           </Suspense>
         )}
       </main>

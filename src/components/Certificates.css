@@ -227,6 +227,12 @@
   text-shadow: 0 10px 28px rgba(0, 0, 0, 0.92);
 }
 
+.site-rest[dir='rtl'] .cert-caption__text {
+  font-family: var(--cairo, 'Cairo', 'Segoe UI', sans-serif);
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
 .cert-caption__word {
   display: inline-block;
   margin-inline-end: 0.24em;

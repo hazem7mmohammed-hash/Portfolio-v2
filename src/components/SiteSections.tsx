@@ -998,9 +998,8 @@ function ContactAndFooter() {
   )
 }
 
-export function SiteSections() {
+export function SiteSections({ lang }: { lang: Lang }) {
   const rootRef = useRef<HTMLDivElement | null>(null)
-  const [lang] = useState<Lang>('en')
 
   useEffect(() => {
     const root = rootRef.current
@@ -1122,7 +1121,7 @@ export function SiteSections() {
         <RecentFrames />
         <BeforeAfter />
         <SoundDesign />
-        <Certificates />
+        <Certificates lang={lang} />
         <WorkProcess />
         <CreativePhilosophy />
         <ContactAndFooter />
