@@ -328,8 +328,12 @@ img {
   will-change: transform;
 }
 
+.hero__portrait-pointer {
+  padding-bottom: 4vh;
+}
+
 .hero__portrait {
-  height: 92%;
+  height: 95%;
   width: auto;
   max-width: none;
   margin-left: -3%;

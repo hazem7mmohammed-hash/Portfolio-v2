@@ -953,9 +953,6 @@ function ContactAndFooter() {
             ) : (
               <span className="contact-link contact-link--unverified" aria-disabled="true"><IconMail /><span className="contact-link__name">{t('viewCv')}</span><span className="contact-link__value">{t('needsVerification')}</span></span>
             )}
-            <div className="contact-unverified" aria-label={t('otherLinks')}>
-              <span>{t('otherLinks')}</span><span className="contact-unverified__item">YouTube <em>{t('needsVerification')}</em></span><span className="contact-unverified__item">X <em>{t('needsVerification')}</em></span>
-            </div>
           </div>
         </Reveal>
       </div>
