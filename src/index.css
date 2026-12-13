@@ -430,7 +430,7 @@ img {
   position: absolute;
   top: 50.5%;
   left: 72.5%;
-  z-index: 7;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -446,6 +446,8 @@ img {
   border-radius: 50%;
   border: 1px solid rgba(255, 70, 45, 0.55);
   background-color: #0a0304;
+  transform-origin: center center;
+  will-change: transform;
   animation: noteGlow 4s ease-in-out infinite;
 }
 

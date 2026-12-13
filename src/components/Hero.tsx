@@ -154,14 +154,73 @@ export function Hero() {
     if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
+    const ring = section.querySelector<HTMLElement>('.hero__note-ring')
+    const star = section.querySelector<HTMLElement>('.hero__note-star')
+
+    const getPortalMetrics = () => {
+      if (!ring) return { dx: 0, dy: 0, targetScale: 40 }
+      const ringRect = ring.getBoundingClientRect()
+      const secRect = section.getBoundingClientRect()
+      const ringInSecX = ringRect.left - secRect.left + ringRect.width / 2
+      const ringInSecY = ringRect.top - secRect.top + ringRect.height / 2
+      const pinnedSecTop =
+        section.offsetHeight > window.innerHeight ? window.innerHeight - section.offsetHeight : 0
+      const dx = window.innerWidth / 2 - ringInSecX
+      const dy = window.innerHeight / 2 - (pinnedSecTop + ringInSecY)
+      const diag = Math.hypot(window.innerWidth, window.innerHeight)
+      const targetScale = (diag / (ringRect.width || 52)) * 1.4
+      return { dx, dy, targetScale }
+    }
+
     const ctx = gsap.context(() => {
-      gsap
-        .timeline({
-          defaults: { ease: 'none', duration: 1 },
-          scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
-        })
-        .to('[data-depth="person"]', { yPercent: 6, scale: 1.07 }, 0)
-        .to('[data-depth="copy"]', { yPercent: -14, autoAlpha: 0, duration: 0.55 }, 0)
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
+          end: '+=145%',
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      })
+
+      tl.to('.hero__note-copy', { autoAlpha: 0, x: 24, duration: 0.22 }, 0)
+        .to(
+          ['[data-depth="copy"]', '.hero__stats', '.topbar'],
+          { yPercent: -10, autoAlpha: 0, duration: 0.36 },
+          0,
+        )
+        .to(
+          ['.hero__word', '[data-depth="person"]', '.hero__embers', '.hero__atmosphere'],
+          { scale: 0.94, autoAlpha: 0, duration: 0.48 },
+          0,
+        )
+
+      if (ring) {
+        tl.to(
+          ring,
+          {
+            x: () => getPortalMetrics().dx,
+            y: () => getPortalMetrics().dy,
+            scale: () => getPortalMetrics().targetScale,
+            ease: 'power2.in',
+            duration: 0.85,
+          },
+          0,
+        )
+      }
+
+      if (star) {
+        tl.to(star, { rotation: 90, ease: 'power1.inOut', duration: 0.72 }, 0).to(
+          star,
+          { autoAlpha: 0, scale: 1.6, duration: 0.24 },
+          0.62,
+        )
+      }
+
+      tl.to(section, { autoAlpha: 0, duration: 0.18 }, 0.82)
     }, section)
 
     return () => ctx.revert()
