@@ -266,7 +266,7 @@ export function Hero() {
       // character widths) to know the rendered width at 100px.
       const textWidth = chars.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)
       // Size to the section width so the word spans the full screen/hero width.
-      const fs = (sectionRect.width / (textWidth || 330)) * 92
+      const fs = (sectionRect.width / (textWidth || 330)) * 100
       section.style.setProperty('--hero-fs', `${fs.toFixed(2)}px`)
       chars.forEach((c, i) => {
         const r = c.getBoundingClientRect()
