@@ -1,0 +1,111 @@
+/* With the timeline scrollbar running, the browser's own bar steps aside. */
+html[data-scrollbar] {
+  scrollbar-width: none;
+}
+
+html[data-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: calc(var(--z-toggle) - 1);
+  width: 18px;
+  padding-block: 14px;
+}
+
+.scrollbar[hidden],
+.scrollbar[data-empty] {
+  display: none;
+}
+
+/* A hairline track, like the edge of a timeline. */
+.scrollbar__track {
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+}
+
+.scrollbar__track::before {
+  position: absolute;
+  inset-block: 0;
+  right: 8px;
+  width: 1px;
+  background: var(--c-line);
+  content: '';
+  transition: background-color var(--dur-med) ease;
+}
+
+.scrollbar:hover .scrollbar__track::before,
+.scrollbar[data-active] .scrollbar__track::before {
+  background: var(--c-line-strong);
+}
+
+/* The playhead: a red bar that thickens under the mouse. */
+.scrollbar__thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 9px;
+  cursor: grab;
+  will-change: transform;
+}
+
+.scrollbar__thumb::before {
+  position: absolute;
+  inset-block: 0;
+  right: 3px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--c-accent);
+  box-shadow: 0 0 12px rgb(225 6 0 / 0.55);
+  content: '';
+  transition:
+    width var(--dur-fast) ease,
+    right var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.scrollbar:hover .scrollbar__thumb::before,
+.scrollbar[data-dragging] .scrollbar__thumb::before {
+  right: 1px;
+  width: 7px;
+  background: var(--c-accent-hot);
+}
+
+.scrollbar[data-dragging] .scrollbar__thumb {
+  cursor: grabbing;
+}
+
+/* Timecode beside the playhead, shown while the page moves or is hovered. */
+.scrollbar__code {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: rgb(10 4 5 / 0.88);
+  color: var(--c-accent-hot);
+  font-family: var(--f-sans);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 4px 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-med) ease,
+    translate var(--dur-med) var(--ease-out);
+}
+
+.scrollbar:hover .scrollbar__code,
+.scrollbar[data-active] .scrollbar__code,
+.scrollbar[data-dragging] .scrollbar__code {
+  opacity: 1;
+  translate: 0 0;
+}

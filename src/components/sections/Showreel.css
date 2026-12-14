@@ -1,0 +1,125 @@
+.showreel {
+  --card-h: min(60svh, 560px);
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+
+.showreel__track {
+  display: flex;
+  align-items: center;
+  gap: clamp(56px, 8vw, 150px);
+  width: max-content;
+  height: 100%;
+  padding-inline: var(--gutter) 12vw;
+}
+
+.showreel__intro {
+  flex: none;
+  align-self: flex-start;
+  width: clamp(260px, 27vw, 400px);
+  padding-top: clamp(72px, 12svh, 128px);
+}
+
+.showreel__title {
+  font-family: var(--f-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-size-adjust: var(--display-adjust);
+  font-size: clamp(2rem, 3.2vw, 3.3rem);
+  letter-spacing: 0.01em;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+
+.showreel__subtitle {
+  margin-top: 12px;
+  color: var(--c-muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+:lang(ar) .showreel__title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Cards vary in size and alternate high / low, like stills pinned to a wall. */
+.showreel__slot {
+  --scale: 1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: calc(var(--card-h) * var(--scale) * 9 / 16);
+}
+
+.showreel__slot:nth-of-type(odd) {
+  align-self: flex-end;
+  margin-bottom: 7svh;
+}
+
+.showreel__slot:nth-of-type(even) {
+  align-self: flex-start;
+  margin-top: 11svh;
+}
+
+.showreel__slot:nth-of-type(1) { --scale: 1.1; }
+.showreel__slot:nth-of-type(2) { --scale: 0.86; }
+.showreel__slot:nth-of-type(3) { --scale: 1; }
+.showreel__slot:nth-of-type(4) { --scale: 0.9; }
+.showreel__slot:nth-of-type(5) { --scale: 1.04; }
+.showreel__slot:nth-of-type(6) { --scale: 0.88; }
+
+.showreel__meta {
+  color: var(--c-muted);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.showreel__tile {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 4px;
+  transition:
+    translate var(--dur-med) var(--ease-out),
+    scale var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-med) ease;
+}
+
+/* Stills sit muted until you reach for one. */
+.showreel__tile .video-tile__poster {
+  filter: grayscale(0.75) brightness(0.78);
+}
+
+.showreel__slot:hover .showreel__tile,
+.showreel__tile.is-active {
+  border-color: var(--c-accent);
+  translate: 0 -8px;
+  scale: 1.05;
+  box-shadow: 0 28px 70px rgb(0 0 0 / 0.8);
+}
+
+.showreel__slot:hover .video-tile__poster {
+  filter: none;
+}
+
+@media (max-width: 700px) {
+  .showreel {
+    --card-h: min(50svh, 420px);
+  }
+
+  .showreel__intro {
+    width: min(78vw, 320px);
+    padding-top: 64px;
+  }
+}
+
+/* Without scroll-driven motion the track simply scrolls sideways. */
+@media (prefers-reduced-motion: reduce) {
+  .showreel {
+    overflow-x: auto;
+  }
+}

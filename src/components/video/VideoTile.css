@@ -1,0 +1,104 @@
+.video-tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--c-surface);
+  isolation: isolate;
+}
+
+.video-tile__poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    opacity var(--dur-med) ease,
+    filter var(--dur-med) ease;
+}
+
+/* Loads hidden behind the poster; width, height and scale are set by the tile
+   so Drive always gets room to lay out its player (see FRAME_MIN_WIDTH). */
+.video-tile__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity var(--dur-med) ease;
+}
+
+/* Shown while open, or under the mouse once ready (one click reaches Drive's play button).
+   The poster stays underneath until Drive's page covers it. */
+.video-tile.is-active .video-tile__frame,
+.video-tile[data-hover][data-loaded] .video-tile__frame {
+  z-index: 4;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Overlay controls ---------- */
+
+.video-tile__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+
+.video-tile__play {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  background: var(--c-scrim);
+  color: #fff;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--dur-fast) ease,
+    scale var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.video-tile__hit:hover .video-tile__play,
+.video-tile__hit:focus-visible .video-tile__play {
+  opacity: 1;
+  scale: 1;
+  background: var(--c-accent);
+  border-color: var(--c-accent-hot);
+}
+
+@media (hover: none) {
+  .video-tile__play {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.video-tile__duration {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 10px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: var(--c-scrim);
+  color: var(--c-ink);
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}

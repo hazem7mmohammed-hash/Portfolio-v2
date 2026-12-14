@@ -1,0 +1,163 @@
+/* The statement is sized to the column (cqi), so each line fills the width on one line. */
+.philosophy__shell {
+  container-type: inline-size;
+}
+
+.philosophy__title {
+  margin-top: clamp(18px, 2.4vw, 30px);
+  font-family: var(--f-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-size-adjust: var(--display-adjust);
+  font-size: 9.4cqi;
+  letter-spacing: -0.005em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:lang(ar) .philosophy__title {
+  font-size: 8.6cqi;
+  line-height: 1.3;
+}
+
+/* ---------- The sliced line ---------- */
+
+.philosophy__cut {
+  position: relative;
+  display: block;
+  width: fit-content;
+  color: var(--c-ink);
+}
+
+.philosophy__half {
+  display: block;
+}
+
+/* Two copies, each clipped to its half; the top one slides off the cut. */
+.philosophy__half--top {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 50% 0);
+  transition: translate 1.1s var(--ease-out) 0.55s;
+}
+
+.philosophy__half--bottom {
+  clip-path: inset(50% 0 0 0);
+}
+
+/* The razor: a red hairline through the middle of the line, running past it to the column's edge. */
+.philosophy__razor {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100cqi;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--c-accent-hot);
+  box-shadow: 0 0 14px rgb(255 42 20 / 0.65);
+  transform-origin: left center;
+  scale: 0 1;
+  transition: scale 0.7s var(--ease-out) 0.15s;
+}
+
+/* "CUT" tag riding the end of the razor, like a marker on a timeline. */
+.philosophy__razor span {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: var(--c-accent);
+  color: #fff;
+  font-family: var(--f-body);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  font-stretch: normal;
+  font-size-adjust: none;
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.7s;
+}
+
+.philosophy__statement[data-revealed] .philosophy__razor {
+  scale: 1 1;
+}
+
+.philosophy__statement[data-revealed] .philosophy__razor span {
+  opacity: 1;
+}
+
+.philosophy__statement[data-revealed] .philosophy__half--top {
+  translate: -0.09em -0.015em;
+}
+
+.philosophy__punch {
+  display: block;
+  color: var(--c-accent-hot);
+}
+
+/* ---------- Note ---------- */
+
+.philosophy__note {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(44px, 6vw, 92px);
+  padding-top: clamp(22px, 2.4vw, 32px);
+  border-top: 1px solid var(--c-line);
+}
+
+.philosophy__signature {
+  color: var(--c-ink);
+  font-family: var(--f-script);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  transform-origin: left bottom;
+  rotate: -3deg;
+}
+
+:lang(ar) .philosophy__signature {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  rotate: none;
+}
+
+.philosophy__body {
+  max-width: 640px;
+  color: var(--c-ink-soft);
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  line-height: 1.75;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 700px) {
+  .philosophy__title {
+    font-size: 10cqi;
+  }
+
+  .philosophy__razor span {
+    bottom: 5px;
+    padding: 3px 5px;
+  }
+
+  .philosophy__note {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .philosophy__body {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .philosophy__half--top,
+  .philosophy__razor,
+  .philosophy__razor span {
+    transition: none;
+  }
+}

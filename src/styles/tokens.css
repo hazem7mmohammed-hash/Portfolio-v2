@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+
+  /* Colour */
+  --c-bg: #050505;
+  --c-surface: #0c0a0a;
+  --c-surface-raised: #141111;
+  --c-ink: #f4eee9;
+  --c-ink-soft: #ddd3ce;
+  --c-muted: #a99d98;
+  --c-faint: #766b67;
+  --c-line: rgb(255 255 255 / 0.1);
+  --c-line-strong: rgb(255 255 255 / 0.2);
+  --c-accent: #e10600;
+  --c-accent-hot: #ff2a14;
+  --c-accent-line: rgb(225 6 0 / 0.4);
+  --c-scrim: rgb(6 6 6 / 0.78);
+  --c-paper: #f6f4f2;
+  --c-paper-ink: #141212;
+
+  /* Type */
+  /* One variable family (Archivo) for the whole site: regular width for text,
+     squeezed and heavy for headings, the same cut as the hero word. */
+  --f-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body: var(--f-sans);
+  --f-display: var(--f-sans);
+  --f-word: 'Archivo', 'Arial Narrow', sans-serif;
+  --f-script: 'Caveat', 'Segoe Script', cursive;
+  /* Latin characters inside Arabic text fall through to Archivo. */
+  --f-arabic: 'Thmanyah Serif Text', 'Archivo', Tahoma, serif;
+
+  --display-weight: 860;
+  --display-stretch: 70%;
+  /* Size headings by cap height so the squeezed caps stay as tall as before. */
+  --display-adjust: cap-height 0.8;
+
+  --t-micro: 0.5625rem; /* 9px: uppercase labels */
+  --t-small: 0.6875rem; /* 11px */
+  --t-body: 0.875rem; /* 14px */
+  --t-lead: clamp(0.95rem, 1.2vw, 1.15rem);
+  --t-title: clamp(2.8rem, 5.8vw, 6.4rem);
+
+  --tracking-label: 0.2em;
+
+  /* Layout */
+  --gutter: clamp(20px, 4vw, 56px);
+  --shell: 1440px;
+  --section-pad: clamp(72px, 9vw, 128px);
+  --radius: 14px;
+  --radius-sm: 6px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+
+  /* Stacking */
+  --z-fog: 0;
+  --z-content: 1;
+  --z-toggle: 50;
+}
+
+/* Arabic swaps every text family for Thmanyah Serif Text; the giant Archivo words stay Latin. */
+:root:lang(ar) {
+  --f-body: var(--f-arabic);
+  --f-display: var(--f-arabic);
+  --f-script: var(--f-arabic);
+  --display-weight: 700;
+  --display-stretch: normal;
+  --display-adjust: none;
+  --tracking-label: 0;
+}

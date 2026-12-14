@@ -1,0 +1,134 @@
+.full-videos {
+  --card-w: clamp(195px, 16.5vw, 260px);
+  --card-gap: clamp(190px, 16vw, 255px);
+  overflow: clip;
+}
+
+.full-videos__stage {
+  padding-top: clamp(8px, 2vw, 24px);
+  perspective: 1300px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.full-videos__arc {
+  position: relative;
+  height: clamp(390px, 56vh, 540px);
+  transform-style: preserve-3d;
+  mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%);
+}
+
+.full-videos__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-w);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--c-surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.65);
+  opacity: calc(1 - var(--distance) * 0.14);
+  transform:
+    translate3d(calc(-50% + var(--offset) * var(--card-gap)), -50%, calc(var(--distance) * -68px))
+    rotateY(calc(var(--offset) * -10deg))
+    scale(calc(1 - var(--distance) * 0.06));
+  z-index: calc(20 - var(--distance));
+  transition:
+    transform 480ms var(--ease-out),
+    opacity 380ms ease,
+    border-color var(--dur-fast) ease;
+}
+
+.full-videos__card[data-position='center'] {
+  border-color: var(--c-accent-line);
+}
+
+.full-videos__card[data-position='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.full-videos__card[data-position='side'] .video-tile__poster {
+  filter: brightness(0.75);
+}
+
+/* Side cards: a click brings the card forward instead of playing it. */
+.full-videos__focus {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+
+.full-videos__caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 32px 12px 10px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.85), transparent);
+  color: var(--c-ink);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.full-videos__caption span {
+  display: block;
+  max-width: calc(100% - 52px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.full-videos__card .video-tile.is-active ~ .full-videos__caption {
+  opacity: 0;
+}
+
+.full-videos__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.full-videos__nav-btn {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: rgb(10 4 5 / 0.72);
+  transition:
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.full-videos__nav-btn:hover {
+  border-color: var(--c-accent-hot);
+  color: var(--c-accent-hot);
+}
+
+.full-videos__count {
+  min-width: 72px;
+  color: var(--c-muted);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .full-videos {
+    --card-w: clamp(165px, 46vw, 200px);
+    --card-gap: clamp(148px, 42vw, 185px);
+  }
+
+  .full-videos__arc {
+    height: clamp(340px, 52vh, 420px);
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+}
