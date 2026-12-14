@@ -4,6 +4,9 @@
 }
 
 .philosophy__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: clamp(18px, 2.4vw, 30px);
   font-family: var(--f-display);
   font-weight: var(--display-weight);
@@ -12,6 +15,7 @@
   font-size: 9.4cqi;
   letter-spacing: -0.005em;
   line-height: 0.94;
+  text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -27,6 +31,7 @@
   position: relative;
   display: block;
   width: fit-content;
+  margin-inline: auto;
   color: var(--c-ink);
 }
 
@@ -50,12 +55,13 @@
 .philosophy__razor {
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 50%;
   width: 100cqi;
   height: 2px;
   margin-top: -1px;
   background: var(--c-accent-hot);
   box-shadow: 0 0 14px rgb(255 42 20 / 0.65);
+  translate: -50% 0;
   transform-origin: left center;
   scale: 0 1;
   transition: scale 0.7s var(--ease-out) 0.15s;
@@ -136,7 +142,7 @@
 
 @media (max-width: 700px) {
   .philosophy__title {
-    font-size: 10cqi;
+    font-size: 9.2cqi;
   }
 
   .philosophy__razor span {
