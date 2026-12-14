@@ -213,7 +213,7 @@ export function Hero() {
           </a>
         </div>
 
-        <a className="hero__note" href="#showreel" onClick={enterWork}>
+        <a className="hero__note" href="#showreel" onClick={enterWork} aria-label={hero.enter}>
           <span className="hero__ring">
             <span className="hero__ring-glow" aria-hidden="true" />
             <svg
@@ -240,7 +240,10 @@ export function Hero() {
               </g>
             </svg>
           </span>
-          <span className="hero__note-copy">{hero.enter}</span>
+          <span className="hero__note-copy" aria-hidden="true">
+            <span className="hero__note-long">{hero.enter}</span>
+            <span className="hero__note-short">{hero.enterShort}</span>
+          </span>
         </a>
 
         <div className="hero__stats">
