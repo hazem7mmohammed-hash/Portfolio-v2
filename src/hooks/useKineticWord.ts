@@ -17,7 +17,8 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
 
 /**
  * A giant variable-font word that:
- *  1. is sized so its glyphs span the full width of `containerRef` (written to `sizeVar`), and
+ *  1. is sized so its glyphs span the word's own width (written to `sizeVar` on
+ *     `containerRef`), so CSS can give it side margins on small screens, and
  *  2. on a mouse, widens the letters near the cursor and narrows the others.
  *
  * `restStretch` is the letters' width at rest (font-stretch, %). A shorter word
@@ -63,7 +64,7 @@ export function useKineticWord(
     }
 
     const fit = (force = false) => {
-      const width = container.clientWidth
+      const width = word.clientWidth
       if (!width || (!force && width === fittedWidth)) return
       fittedWidth = width
       cancelAnimationFrame(frame)
@@ -147,6 +148,7 @@ export function useKineticWord(
     let disposed = false
     const resizeObserver = new ResizeObserver(() => fit())
     resizeObserver.observe(container)
+    resizeObserver.observe(word)
     void document.fonts.ready.then(() => {
       if (!disposed) fit(true)
     })
