@@ -70,20 +70,22 @@ const en = {
 
   contact: {
     eyebrow: '07 · Contact',
-    title: "Let's work together",
-    subtitle:
-      'Available for freelance. Tell me about your project: short-form, long-form, motion graphics, sound design, or content creative direction.',
-    availability: 'Available for freelance',
-    email: 'Email',
+    // The headline breaks after the first part; the portrait sits in front of it.
+    titleLead: "Let's work",
+    titleEnd: 'together',
+    cta: 'Get in touch',
+    ctaLabel: 'Email Hazem about your project',
     whatsapp: 'WhatsApp',
-    instagram: 'Instagram',
-    linkedin: 'LinkedIn',
-    cv: 'View CV',
     copy: 'Copy',
     copied: 'Copied',
-    sendEmail: 'Send an email',
-    message: 'Send a message',
-    localTime: 'Local time in Cairo',
+    statusLabel: 'Status',
+    availability: 'Available for freelance',
+    localTime: 'Local time',
+    city: 'Cairo',
+    socials: 'Socials',
+    instagram: 'Instagram',
+    linkedin: 'LinkedIn',
+    cv: 'CV',
   },
 
   meta: {
@@ -166,20 +168,21 @@ const ar: Copy = {
 
   contact: {
     eyebrow: '07 · تواصل',
-    title: 'لنعمل معًا',
-    subtitle:
-      'متاح للعمل الحر. أخبرني عن مشروعك: محتوى قصير أو طويل، موشن جرافيك، تصميم صوت، أو إخراج إبداعي.',
-    availability: 'متاح للعمل الحر',
-    email: 'البريد',
+    titleLead: 'لنعمل',
+    titleEnd: 'معًا',
+    cta: 'تواصل معي',
+    ctaLabel: 'راسل حازم عن مشروعك',
     whatsapp: 'واتساب',
-    instagram: 'إنستغرام',
-    linkedin: 'لينكدإن',
-    cv: 'عرض السيرة الذاتية',
     copy: 'نسخ',
     copied: 'تم النسخ',
-    sendEmail: 'أرسل بريدًا',
-    message: 'أرسل رسالة',
-    localTime: 'الوقت الآن في القاهرة',
+    statusLabel: 'الحالة',
+    availability: 'متاح للعمل الحر',
+    localTime: 'التوقيت المحلي',
+    city: 'القاهرة',
+    socials: 'تابعني',
+    instagram: 'إنستغرام',
+    linkedin: 'لينكدإن',
+    cv: 'السيرة الذاتية',
   },
 
   meta: {
