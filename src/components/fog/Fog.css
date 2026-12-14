@@ -24,7 +24,6 @@
 .fog[data-fallback] {
   background:
     radial-gradient(ellipse 70% 45% at 50% 100%, rgb(160 10 8 / 0.2), transparent 70%),
-    radial-gradient(ellipse 60% 55% at 50% 12%, rgb(220 60 30 / 0.1), transparent 72%),
     var(--c-bg);
 }
 
