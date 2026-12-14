@@ -1,27 +1,22 @@
 .hero {
   --hero-pad: clamp(26px, 3.4vw, 54px);
-  --smoke-overhang: 45svh;
   position: relative;
-  /* Above the next section, so the smoke overhang can cover the seam. */
-  z-index: 2;
   min-height: 100svh;
-  /* Clip sideways only: the smoke canvas hangs below the hero on purpose. */
-  overflow-x: clip;
+  overflow: clip;
 }
 
 .hero__stage {
   position: absolute;
   inset: 0;
-  overflow: clip;
 }
 
 /* In front of the portrait, behind the text: depth without hiding the copy. */
 .hero__smoke {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
   z-index: 5;
   width: 100%;
-  height: calc(100% + var(--smoke-overhang));
+  height: 100%;
   pointer-events: none;
 }
 
@@ -303,24 +298,22 @@
   pointer-events: none;
 }
 
+/* Draws far outside its 52px box while the portal grows. No will-change: the
+   portal must be re-drawn as a vector each frame, never cached as a bitmap. */
 .hero__ring-mark {
   position: relative;
   overflow: visible;
 }
 
-.hero__ring-halo {
-  fill: none;
-  stroke: rgb(255 40 20 / 0.28);
-  stroke-width: 7;
-}
-
-.hero__ring-disc {
+.hero__portal-disc {
   fill: #0a0304;
-  stroke: rgb(255 70 45 / 0.7);
+  stroke: rgb(255 70 45 / 0.75);
   stroke-width: 1;
+  /* The rim stays a hairline however large the portal grows. */
+  vector-effect: non-scaling-stroke;
 }
 
-.hero__ring-star {
+.hero__portal-star {
   fill: #fff;
 }
 

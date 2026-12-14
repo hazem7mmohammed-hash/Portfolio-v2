@@ -130,18 +130,12 @@ void main() {
 
 /**
  * Foreground smoke for the hero, drawn in front of the portrait and behind the
- * text. Two bands of rising smoke:
- *  - A hugs the portrait's foot, so the photo can stay solid with no visible crop;
- *  - B rides the seam between the hero and the next section and swells into a
- *    wall as the hero scrolls away (uSwell 0 to 1), carrying the page through
- *    the transition.
- * Band positions are in viewport heights above the canvas bottom.
+ * text. It rises around the portrait's foot (uBandA, in viewport heights above
+ * the canvas bottom), so the photo can stay solid with no visible crop edge.
  */
 export const heroSmokeFragment = (octaves: number) => /* glsl */ `
 ${common(octaves)}
 uniform float uBandA;
-uniform float uBandB;
-uniform float uSwell;
 uniform float uHeight;
 
 void main() {
@@ -158,33 +152,19 @@ void main() {
   );
   float n = fbm(p * 2.1 + 1.8 * warp + rise * 1.4);
 
-  // Ragged band edges that billow with the noise.
-  float wobble = (n - 0.5) * (0.3 + 0.3 * uSwell);
-
-  // Climbs well up the torso, so the figure stands in the smoke rather than on it.
-  float dA = y - (uBandA + 0.08) + wobble;
-  float bandA = exp(-dA * dA / (dA > 0.0 ? 0.05 : 0.08));
-  // Band A belongs to the hero: it never spills past the seam (band B covers that).
-  bandA *= smoothstep(uBandB - 0.04, uBandB + 0.1, y + wobble * 0.5);
-
-  float widthB = 0.14 + 0.32 * uSwell;
-  // Centred a little above the seam: it swallows the hero, and only its tail
-  // reaches over the next section's heading.
-  float dB = y - (uBandB + 0.12) + wobble;
-  float bandB = exp(-dB * dB / (widthB * widthB)) * (0.55 + 0.45 * uSwell);
-
-  float mask = max(bandA, bandB);
-  // Fade out well before the overhang ends, and at the hero's top edge.
-  mask *= smoothstep(0.04, 0.3, y) * smoothstep(0.0, 0.12, uHeight - y);
+  // A ragged band that billows with the noise and climbs well up the torso,
+  // so the figure stands in the smoke rather than on it.
+  float dA = y - (uBandA + 0.08) + (n - 0.5) * 0.3;
+  float mask = exp(-dA * dA / (dA > 0.0 ? 0.05 : 0.08));
+  mask *= smoothstep(0.0, 0.06, y) * smoothstep(0.0, 0.12, uHeight - y);
 
   float density = smoothstep(0.3, 0.8, n) * mask;
-  density = max(density, mask * smoothstep(0.12, 0.6, n) * uSwell);
   density *= 1.0 - 0.55 * influence;
 
   float light = smoothstep(0.42, 0.9, n);
   vec3 colour = mix(vec3(0.4, 0.02, 0.02), vec3(1.0, 0.24, 0.11), light * 0.8);
 
-  float alpha = clamp(density * (0.72 + 0.22 * uSwell), 0.0, 0.8 + 0.12 * uSwell);
+  float alpha = clamp(density * 0.72, 0.0, 0.8);
   alpha = max(alpha + dither(), 0.0);
   gl_FragColor = vec4(colour * alpha, alpha);
 }

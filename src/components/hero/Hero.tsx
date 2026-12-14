@@ -2,19 +2,21 @@ import { useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { PORTRAITS, TOOLS } from '../../content/profile'
 import { useLang } from '../../i18n'
-import { prefersReducedMotion } from '../../lib/env'
+import { hasFinePointer, prefersReducedMotion } from '../../lib/env'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { useKineticWord } from '../../hooks/useKineticWord'
 import { usePointerParallax } from '../../hooks/usePointerParallax'
 import { IconCheck, IconStar, STAR_PATH } from '../ui/icons'
 import { useEmbers } from './useEmbers'
 import { useHeroSmoke } from './useHeroSmoke'
-import type { SmokeState } from './useHeroSmoke'
 import './Hero.css'
 
 const WORD = 'PORTFOLIO'
 const RING = 52
 const HALF = RING / 2
+const DISC = HALF - 0.5
+/** Every portal transform pivots on the ring's centre, in SVG units (1 unit = 1 CSS px). */
+const ORIGIN = `${HALF} ${HALF}`
 
 const blockContextMenu = (event: { preventDefault: () => void }) => event.preventDefault()
 
@@ -25,46 +27,85 @@ export function Hero() {
   const wordRef = useRef<HTMLSpanElement>(null)
   const embersRef = useRef<HTMLCanvasElement>(null)
   const smokeRef = useRef<HTMLCanvasElement>(null)
-  // Plain object tweened by GSAP and read by the smoke's render loop: no re-renders.
-  const smoke = useRef<SmokeState>({ swell: 0 }).current
+  const ringRef = useRef<SVGSVGElement>(null)
 
   useKineticWord(sectionRef, wordRef, '--word-size')
   usePointerParallax(sectionRef)
   useEmbers(embersRef, sectionRef)
-  useHeroSmoke(smokeRef, sectionRef, smoke)
+  useHeroSmoke(smokeRef, sectionRef)
 
   /*
-   * Hand-off to the rest of the page. No pin: the hero scrolls away normally
-   * while the smoke in front of the portrait swells around the seam, the
-   * portrait sinks into it, the word drifts up and the copy fades. Every
-   * frame of the scroll shows something, and nothing is left hidden at the end.
+   * The portal hand-off (restored from the original design). The hero pins;
+   * the copy, word and portrait fall away while the ring flies to the centre
+   * of the screen and grows until its dark disc swallows the page, its star
+   * spinning a quarter-turn and bursting; then the hero fades into the site.
+   *
+   * The original scaled a CSS box with will-change: transform about 40 times,
+   * so the browser stretched a 52px bitmap and the ring pixelated. Here the
+   * ring is SVG and GSAP writes its scale to the SVG transform attribute, so
+   * the circles and star are re-drawn as vectors every frame and stay sharp at
+   * any size; the rim keeps a 1px stroke (non-scaling-stroke).
    */
   useGSAP(
     () => {
       const section = sectionRef.current
-      if (!section || prefersReducedMotion()) return
+      const ring = ringRef.current
+      if (!section || !ring || prefersReducedMotion()) return
+
+      // On phones the hero is taller than the screen: pin it once its bottom arrives.
+      const tall = section.offsetHeight > window.innerHeight
+
+      /** From the ring's resting centre to the centre of the pinned viewport, and the scale that covers every corner. */
+      const portal = () => {
+        const ringBox = ring.getBoundingClientRect()
+        const sectionBox = section.getBoundingClientRect()
+        const pinnedTop = tall ? window.innerHeight - section.offsetHeight : 0
+        const centerX = ringBox.left - sectionBox.left + ringBox.width / 2
+        const centerY = pinnedTop + ringBox.top - sectionBox.top + ringBox.height / 2
+        return {
+          dx: window.innerWidth / 2 - centerX,
+          dy: window.innerHeight / 2 - centerY,
+          scale: (Math.hypot(window.innerWidth, window.innerHeight) / 2 / DISC) * 1.12,
+        }
+      }
 
       gsap
         .timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: section,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.5,
+            start: tall ? 'bottom bottom' : 'top top',
+            end: hasFinePointer() ? '+=155%' : '+=105%',
+            pin: true,
+            scrub: 0.7,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         })
-        // Thickest while the seam crosses mid-screen, thinner as it leaves the top.
-        .to(smoke, { swell: 1, duration: 0.6, ease: 'power1.out' }, 0)
-        .to(smoke, { swell: 0.35, duration: 0.4, ease: 'power1.in' }, 0.6)
-        .to('.hero__topbar', { yPercent: -40, autoAlpha: 0, duration: 0.3 }, 0)
-        .to('.hero__word', { yPercent: -32, autoAlpha: 0.2, duration: 1 }, 0)
-        .to('.hero__portrait', { yPercent: 16, scale: 1.05, duration: 1 }, 0)
-        .to('.hero__intro', { y: -70, autoAlpha: 0, duration: 0.55 }, 0.05)
-        .to('.hero__stats', { y: -50, autoAlpha: 0, duration: 0.55 }, 0.05)
-        .to(['.hero__note-copy', '.hero__ring'], { autoAlpha: 0, duration: 0.4 }, 0)
-        .to('.hero__embers', { autoAlpha: 0.35, duration: 1 }, 0)
+        .to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
+        .to('.hero__ring-glow', { autoAlpha: 0, duration: 0.2 }, 0)
+        .to('.hero__topbar', { yPercent: -45, autoAlpha: 0, duration: 0.52 }, 0)
+        .to('.hero__intro', { yPercent: -18, x: -28, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__stats', { yPercent: 18, x: 28, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__word', { yPercent: -14, scale: 1.1, autoAlpha: 0, duration: 0.78 }, 0)
+        .to('.hero__portrait', { yPercent: 8, scale: 1.14, duration: 0.82 }, 0)
+        .to(['.hero__portrait', '.hero__smoke'], { autoAlpha: 0, duration: 0.45 }, 0.38)
+        .to('.hero__embers', { scale: 1.08, autoAlpha: 0, duration: 0.78 }, 0.08)
+        .to(
+          '.hero__portal',
+          {
+            x: () => portal().dx,
+            y: () => portal().dy,
+            scale: () => portal().scale,
+            svgOrigin: ORIGIN,
+            ease: 'power2.in',
+            duration: 0.88,
+          },
+          0,
+        )
+        .to('.hero__portal-star', { rotation: 135, svgOrigin: ORIGIN, ease: 'power1.inOut', duration: 0.76 }, 0)
+        .to('.hero__portal-star', { autoAlpha: 0, scale: 1.7, svgOrigin: ORIGIN, duration: 0.24 }, 0.64)
+        .to(section, { autoAlpha: 0, duration: 0.18 }, 0.82)
     },
     { scope: sectionRef },
   )
@@ -134,10 +175,28 @@ export function Hero() {
         <div className="hero__note">
           <span className="hero__ring">
             <span className="hero__ring-glow" aria-hidden="true" />
-            <svg className="hero__ring-mark" width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} aria-hidden="true">
-              <circle className="hero__ring-halo" cx={HALF} cy={HALF} r={HALF} />
-              <circle className="hero__ring-disc" cx={HALF} cy={HALF} r={HALF - 0.5} />
-              <path className="hero__ring-star" d={STAR_PATH} transform="translate(15.5 15.5) scale(0.875)" />
+            <svg
+              ref={ringRef}
+              className="hero__ring-mark"
+              width={RING}
+              height={RING}
+              viewBox={`0 0 ${RING} ${RING}`}
+              aria-hidden="true"
+            >
+              <defs>
+                <radialGradient id="hero-portal-glow">
+                  <stop offset="0.72" stopColor="#ff2814" stopOpacity="0" />
+                  <stop offset="0.77" stopColor="#ff2814" stopOpacity="0.42" />
+                  <stop offset="1" stopColor="#ff2814" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <g className="hero__portal">
+                <circle className="hero__portal-glow" cx={HALF} cy={HALF} r={HALF + 7} fill="url(#hero-portal-glow)" />
+                <circle className="hero__portal-disc" cx={HALF} cy={HALF} r={DISC} />
+                <g className="hero__portal-star">
+                  <path d={STAR_PATH} transform="translate(15.5 15.5) scale(0.875)" />
+                </g>
+              </g>
             </svg>
           </span>
           <p className="hero__note-copy" dir="auto">
