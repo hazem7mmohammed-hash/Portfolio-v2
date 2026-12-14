@@ -74,9 +74,8 @@
   animation: hero-rec 2.4s ease-out infinite;
 }
 
-/* Arabic has no small caps to lean on: the small labels need real size. */
-.hero:lang(ar) .hero__status,
-.hero:lang(ar) .hero__tools-label {
+/* Arabic has no small caps to lean on: the small label needs real size. */
+.hero:lang(ar) .hero__status {
   font-size: 0.82rem;
   letter-spacing: 0;
 }
@@ -392,42 +391,23 @@
   width: min(330px, 29vw);
 }
 
-/* Quiet, single-colour marks; colour returns on hover. */
 .hero__tools {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   animation: hero-rise 0.9s 0.42s var(--ease-out) both;
 }
 
-.hero__tools-label {
-  color: var(--c-muted);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
-.hero__tools ul {
-  display: flex;
-  gap: 10px;
-}
-
 .hero__tools img {
-  width: 30px;
+  width: clamp(54px, 4.8vw, 72px);
   height: auto;
-  opacity: 0.72;
-  filter: grayscale(1);
-  transition:
-    opacity var(--dur-fast) ease,
-    filter var(--dur-fast) ease;
+  transition: translate var(--dur-fast) ease, scale var(--dur-fast) ease;
 }
 
 .hero__tools img:hover {
-  opacity: 1;
-  filter: none;
+  translate: 0 -2px;
+  scale: 1.07;
 }
 
 .hero__stat {

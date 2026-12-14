@@ -235,26 +235,21 @@ export function Hero() {
         </a>
 
         <div className="hero__stats">
-          <div className="hero__tools">
-            <span className="hero__tools-label" aria-hidden="true">
-              {hero.toolsLabel}
-            </span>
-            <ul aria-label={hero.toolsLabel}>
-              {TOOLS.map((tool) => (
-                <li key={tool.name}>
-                  <img
-                    src={tool.icon}
-                    width={32}
-                    height={32}
-                    decoding="async"
-                    draggable={false}
-                    alt={tool.name}
-                    title={tool.name}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="hero__tools" aria-label={hero.toolsLabel}>
+            {TOOLS.map((tool) => (
+              <li key={tool.name}>
+                <img
+                  src={tool.icon}
+                  width={72}
+                  height={72}
+                  decoding="async"
+                  draggable={false}
+                  alt={tool.name}
+                  title={tool.name}
+                />
+              </li>
+            ))}
+          </ul>
           <ul>
             {hero.stats.map((stat) => (
               <li className="hero__stat" key={stat.value}>

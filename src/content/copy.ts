@@ -14,7 +14,7 @@ const en = {
     bio: 'Freelance video editor with 3+ years of hands-on experience in short-form and long-form content. Strong motion graphics in After Effects and an AI-driven, multidisciplinary approach to every project.',
     cta: 'Start a project',
     enter: 'Watch the showreel',
-    toolsLabel: 'Tools',
+    toolsLabel: 'Editing tools',
     stats: [
       { value: '3+', label: ['Years', 'of editing'] },
       { value: '1', label: ['After Effects', 'plugin built'] },
@@ -105,7 +105,7 @@ const ar: Copy = {
     bio: 'مونتير فيديو مستقل بخبرة تزيد عن ٣ سنوات في المحتوى القصير والطويل. مهارة قوية في الموشن جرافيك على After Effects وأسلوب عمل يعتمد على الذكاء الاصطناعي وتعدد التخصصات في كل مشروع.',
     cta: 'ابدأ مشروعك',
     enter: 'شاهد الشوريل',
-    toolsLabel: 'الأدوات',
+    toolsLabel: 'أدوات المونتاج',
     stats: [
       { value: '3+', label: ['سنوات', 'من المونتاج'] },
       { value: '1', label: ['إضافة After Effects', 'مطوّرة'] },
