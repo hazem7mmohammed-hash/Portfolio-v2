@@ -85,3 +85,28 @@
 .meta-list dd {
   color: var(--c-ink);
 }
+
+/* Phones: the row runs to the screen's edges and snaps each frame to the page margin. */
+@media (max-width: 700px) {
+  .recent__list {
+    justify-content: flex-start;
+    gap: 14px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 4px var(--gutter) 8px;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .recent__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .recent__item {
+    flex-basis: min(280px, 74vw);
+  }
+
+  .recent__title {
+    font-size: 1.2rem;
+  }
+}
