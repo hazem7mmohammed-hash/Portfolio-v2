@@ -88,22 +88,23 @@ export function FullVideos() {
     }
   }, [isPlayingHere, total])
 
-  // Sideways trackpad swipes flip cards; vertical wheel keeps scrolling the page.
+  // Wheel and trackpad swipes over the stage flip cards.
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
     let accumulated = 0
     let lockedUntil = 0
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+      const primary = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+      if (!primary) return
       event.preventDefault()
       const now = performance.now()
       if (now < lockedUntil) return
-      accumulated += event.deltaX
+      accumulated += primary
       if (Math.abs(accumulated) >= 40) {
         step(accumulated > 0 ? 1 : -1)
         accumulated = 0
-        lockedUntil = now + 260
+        lockedUntil = now + 220
       }
     }
     stage.addEventListener('wheel', onWheel, { passive: false })

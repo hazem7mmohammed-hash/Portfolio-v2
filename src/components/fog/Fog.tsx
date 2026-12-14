@@ -6,9 +6,9 @@ import './Fog.css'
 
 /**
  * Site-wide red smoke behind the content (replaces the old animated, blurred
- * red backdrop), lit by a slowly swinging projector beam with dust glinting in
- * it. It drifts on its own, rises with the page at a quarter of the scroll
- * speed and is stirred by the pointer. Without WebGL a static CSS haze stands in.
+ * red backdrop). It drifts on its own, rises with the page at a quarter of the
+ * scroll speed and is stirred by the pointer. Without WebGL a static CSS haze
+ * stands in.
  */
 export function Fog() {
   const rootRef = useRef<HTMLDivElement>(null)

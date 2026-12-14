@@ -74,7 +74,7 @@ const en = {
     titleLead: "Let's work",
     titleEnd: 'together',
     cta: 'Get in touch',
-    ctaLabel: 'Email Hazem about your project',
+    ctaLabel: 'Message Hazem on WhatsApp about your project',
     whatsapp: 'WhatsApp',
     copy: 'Copy',
     copied: 'Copied',

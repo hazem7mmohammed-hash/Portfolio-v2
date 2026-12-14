@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { PORTRAITS, TOOLS } from '../../content/profile'
 import { useLang } from '../../i18n'
@@ -24,6 +24,7 @@ const blockContextMenu = (event: { preventDefault: () => void }) => event.preven
 export function Hero() {
   const { copy } = useLang()
   const hero = copy.hero
+  const spacerRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const embersRef = useRef<HTMLCanvasElement>(null)
@@ -31,6 +32,14 @@ export function Hero() {
   const ringRef = useRef<SVGSVGElement>(null)
   const portalTrigger = useRef<ScrollTrigger | null>(null)
 
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    const timer = window.setTimeout(() => {
+      section.dataset.introDone = ''
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [])
   useKineticWord(sectionRef, wordRef, '--word-size')
   usePointerParallax(sectionRef)
   useEmbers(embersRef, sectionRef)
@@ -79,6 +88,7 @@ export function Hero() {
             start: tall ? 'bottom bottom' : 'top top',
             end: hasFinePointer() ? '+=155%' : '+=105%',
             pin: true,
+            pinSpacer: spacerRef.current ?? undefined,
             scrub: 0.7,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -147,7 +157,8 @@ export function Hero() {
   }
 
   return (
-    <section className="hero" ref={sectionRef} aria-label={hero.brand}>
+    <div ref={spacerRef}>
+      <section className="hero" ref={sectionRef} aria-label={hero.brand}>
       <header className="hero__topbar">
         <p className="hero__status">
           <span className="rec-dot" aria-hidden="true" />
@@ -263,5 +274,6 @@ export function Hero() {
         </div>
       </div>
     </section>
+    </div>
   )
 }
