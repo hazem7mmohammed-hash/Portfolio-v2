@@ -106,14 +106,42 @@
   filter: none;
 }
 
+/* Phones: one even row of cards, all the same size and centred, with the
+   intro beside the first so the next card already peeks in from the right. */
 @media (max-width: 700px) {
   .showreel {
-    --card-h: min(50svh, 420px);
+    --card-h: min(58svh, 500px);
+  }
+
+  .showreel__track {
+    gap: 20px;
+    padding-inline: var(--gutter);
   }
 
   .showreel__intro {
-    width: min(78vw, 320px);
-    padding-top: 64px;
+    align-self: center;
+    width: min(66vw, 300px);
+    padding-top: 0;
+  }
+
+  .showreel__title {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+  }
+
+  .showreel__subtitle {
+    font-size: 0.85rem;
+  }
+
+  .showreel__slot:nth-of-type(n) {
+    --scale: 1;
+    align-self: center;
+    margin: 0;
+  }
+
+  .showreel__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
