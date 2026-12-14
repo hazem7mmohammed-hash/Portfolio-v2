@@ -17,9 +17,9 @@ const pools = new Map<string, Pool>()
 export function observe(
   element: Element,
   callback: Callback,
-  { rootMargin = '0px', threshold = 0 }: { rootMargin?: string; threshold?: number } = {},
+  { rootMargin = '0px', threshold = 0 }: { rootMargin?: string; threshold?: number | number[] } = {},
 ) {
-  const key = `${rootMargin}|${threshold}`
+  const key = `${rootMargin}|${String(threshold)}`
   let pool = pools.get(key)
   if (!pool) {
     const callbacks = new Map<Element, Callback>()

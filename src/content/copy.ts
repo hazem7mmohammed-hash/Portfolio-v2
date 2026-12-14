@@ -25,8 +25,6 @@ const en = {
 
   video: {
     play: 'Play',
-    close: 'Close video',
-    fullscreen: 'Fullscreen',
   },
 
   showreel: {
@@ -47,7 +45,7 @@ const en = {
   recent: {
     eyebrow: '03 · Recent Frames',
     title: 'Fresh cuts, straight off the timeline',
-    subtitle: 'Latest frames from recent edits. Hover to preview, click to watch with sound.',
+    subtitle: 'Latest frames from recent edits. Click any frame to watch it with sound.',
     frame: 'Frame',
   },
 
@@ -119,8 +117,6 @@ const ar: Copy = {
 
   video: {
     play: 'تشغيل',
-    close: 'إغلاق الفيديو',
-    fullscreen: 'ملء الشاشة',
   },
 
   showreel: {
@@ -141,7 +137,7 @@ const ar: Copy = {
   recent: {
     eyebrow: '03 · لقطات حديثة',
     title: 'لقطات جديدة من شريط الزمن',
-    subtitle: 'أحدث اللقطات من مونتاجات حديثة. مرّر للمعاينة واضغط للمشاهدة بالصوت.',
+    subtitle: 'أحدث اللقطات من مونتاجات حديثة. اضغط على أي لقطة لمشاهدتها بالصوت.',
     frame: 'إطار',
   },
 

@@ -14,6 +14,8 @@ import './FullVideos.css'
 const AUTO_ADVANCE_MS = 4000
 const SWIPE_PX = 48
 const VISIBLE_RADIUS = 2
+/** How long a card must hold its place near the front before its player preloads. */
+const PRELOAD_AFTER_MS = 1500
 
 function shuffle<T>(items: readonly T[]): T[] {
   const copy = [...items]
@@ -169,7 +171,13 @@ export function FullVideos() {
                 aria-hidden={hidden || undefined}
                 inert={hidden}
               >
-                <VideoTile video={item} title={title} />
+                <VideoTile
+                  video={item}
+                  title={title}
+                  // The front card and its neighbours preload once they have held their place
+                  // for a moment; cards further round drop theirs, so the ring never holds more than three.
+                  preloadAfter={distance <= 1 ? PRELOAD_AFTER_MS : false}
+                />
                 {offset !== 0 && (
                   <button
                     type="button"

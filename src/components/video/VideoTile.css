@@ -8,30 +8,42 @@
   isolation: isolate;
 }
 
-.video-tile__poster,
-.video-tile__frame {
+.video-tile__poster {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
-}
-
-.video-tile__poster {
-  z-index: 1;
   object-fit: cover;
   transition:
     opacity var(--dur-med) ease,
     filter var(--dur-med) ease;
 }
 
-.video-tile.is-active .video-tile__poster {
-  opacity: 0;
-}
-
+/* Loads hidden behind the poster; width, height and scale are set by the tile
+   so Drive always gets room to lay out its player (see FRAME_MIN_WIDTH). */
 .video-tile__frame {
-  z-index: 3;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   border: 0;
   background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity var(--dur-med) ease;
+}
+
+/* Shown while open, or under the mouse once ready (one click reaches Drive's play button).
+   The poster stays underneath until Drive's page covers it. */
+.video-tile.is-active .video-tile__frame,
+.video-tile[data-hover][data-loaded] .video-tile__frame {
+  z-index: 4;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* ---------- Overlay controls ---------- */
@@ -89,68 +101,4 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
   line-height: 1;
-}
-
-.video-tile__icon-btn {
-  position: absolute;
-  inset-block-start: 8px;
-  z-index: 4;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  border-radius: 50%;
-  background: var(--c-scrim);
-  color: #fff;
-  transition:
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
-}
-
-.video-tile__icon-btn:hover {
-  border-color: var(--c-accent-hot);
-  color: var(--c-accent-hot);
-}
-
-.video-tile__close {
-  inset-inline-end: 8px;
-}
-
-.video-tile__fullscreen {
-  inset-inline-end: 8px;
-}
-
-.video-tile.is-active .video-tile__fullscreen {
-  inset-inline-end: 46px;
-}
-
-/* ---------- Loading ---------- */
-
-.video-tile__spinner {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border: 2px solid rgb(255 255 255 / 0.18);
-  border-top-color: var(--c-accent-hot);
-  border-radius: 50%;
-  pointer-events: none;
-  animation: video-tile-spin 0.8s linear infinite;
-}
-
-@keyframes video-tile-spin {
-  to {
-    rotate: 1turn;
-  }
-}
-
-/* ---------- Fullscreen ---------- */
-
-.video-tile:fullscreen {
-  aspect-ratio: auto;
-  border-radius: 0;
-  background: #000;
 }
