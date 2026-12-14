@@ -98,6 +98,9 @@
   position: absolute;
   inset: var(--hero-bar) 0 auto;
   z-index: 1;
+  /* Its own layer: the letters reshape every frame near the cursor, and that
+     repaint must not drag the portrait and its mask along with it. */
+  will-change: transform;
 }
 
 .hero__word .kinetic-word__glyph {
@@ -122,6 +125,8 @@
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 4vh;
+  /* Mouse parallax moves it every frame: slide the layer, never repaint the masked photo. */
+  will-change: translate;
 }
 
 .hero__portrait img {
