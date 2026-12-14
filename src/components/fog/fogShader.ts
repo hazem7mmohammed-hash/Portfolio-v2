@@ -85,6 +85,9 @@ float dither() {
  * (depth parallax), and pool toward the bottom of the screen.
  * Output is premultiplied alpha over the page's black background.
  */
+/** How far the back smoke rises per viewport scrolled, in viewport heights. Shared with the marks in Fog.tsx. */
+export const SMOKE_SCROLL_RISE = 0.24
+
 export const backFogFragment = (octaves: number) => /* glsl */ `
 ${common(octaves)}
 uniform float uScroll;
@@ -95,7 +98,7 @@ void main() {
   vec2 p = stir(toSpace(gl_FragCoord.xy), influence);
   float t = uTime;
 
-  vec2 drift = vec2(t * 0.035, -uScroll * 0.24 - t * 0.012);
+  vec2 drift = vec2(t * 0.035, -uScroll * ${SMOKE_SCROLL_RISE.toFixed(3)} - t * 0.012);
   vec2 warp = vec2(
     fbm(p * 1.25 + drift + vec2(0.0, t * 0.03)),
     fbm(p * 1.25 + drift * 1.3 + vec2(5.2, 1.3) - vec2(t * 0.025, 0.0))
