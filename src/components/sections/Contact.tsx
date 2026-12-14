@@ -57,7 +57,7 @@ export function Contact() {
         </Reveal>
 
         <div className="contact__rule">
-          <MagneticLink className="contact__cta" href={`mailto:${PROFILE.email}`} label={c.ctaLabel}>
+          <MagneticLink className="contact__cta" href={PROFILE.socials.whatsapp} label={c.ctaLabel}>
             {c.cta}
           </MagneticLink>
         </div>
@@ -163,7 +163,16 @@ function MagneticLink({
   }
 
   return (
-    <a ref={ref} className={className} href={href} aria-label={label} onPointerMove={move} onPointerLeave={leave}>
+    <a
+      ref={ref}
+      className={className}
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      onPointerMove={move}
+      onPointerLeave={leave}
+    >
       <span className="contact__cta-text">{children}</span>
     </a>
   )
