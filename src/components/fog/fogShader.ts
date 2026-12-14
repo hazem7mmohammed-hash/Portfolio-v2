@@ -101,10 +101,10 @@ float dust(vec2 q, float t) {
       vec2 o = vec2(float(i), float(j));
       vec2 id = cell + o;
       float h = hash(id);
-      if (h < 0.38) continue;
+      if (h < 0.45) continue;
       vec2 pos = o + vec2(hash(id + 3.1), hash(id + 7.7));
       pos += 0.3 * vec2(sin(t * (0.11 + 0.2 * h) + h * 6.3), cos(t * (0.09 + 0.17 * h) + h * 11.0));
-      float size = mix(0.05, 0.11, hash(id + 1.7));
+      float size = mix(0.025, 0.06, hash(id + 1.7));
       float glint = 0.45 + 0.75 * pow(0.5 + 0.5 * sin(t * (0.5 + h) + h * 40.0), 3.0);
       lit += (1.0 - smoothstep(0.0, size, length(f - pos))) * glint;
     }
@@ -160,8 +160,8 @@ void main() {
   // Dust in two depths; the nearer layer is larger and rises faster with the page.
   float far = dust((here + vec2(0.0, -uScroll * 0.34)) * 11.0, t);
   float near = dust((here + vec2(0.0, -uScroll * 0.6)) * 6.0 + 17.0, t * 0.8);
-  // Brightest in the beam, still faintly there in the haze around it.
-  float specks = clamp((far * 0.7 + near * 1.15) * (0.18 + light), 0.0, 1.0) * 0.85;
+  // Fine specks, bright in the beam and only a trace in the haze around it.
+  float specks = clamp((far * 0.7 + near) * (0.06 + light), 0.0, 1.0) * 0.8;
 
   vec3 colour = haze * alpha + vec3(1.0, 0.72, 0.58) * specks;
   alpha = clamp(alpha + specks, 0.0, 1.0);

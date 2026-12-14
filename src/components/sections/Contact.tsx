@@ -49,8 +49,8 @@ export function Contact() {
               />
               <span dir="auto">{c.titleLead}</span>
             </span>{' '}
-            <span className="contact__line" dir="auto">
-              {c.titleEnd}
+            <span className="contact__line">
+              <span dir="auto">{c.titleEnd}</span>
             </span>
           </h2>
           <IconArrow className="contact__arrow" size={30} />
