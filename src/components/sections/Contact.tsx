@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
 import { PROFILE } from '../../content/profile'
 import { asset } from '../../content/types'
 import type { Lang } from '../../content/types'
 import { useLang } from '../../i18n'
-import { hasFinePointer, prefersReducedMotion } from '../../lib/env'
+import { prefersReducedMotion } from '../../lib/env'
+import { useKineticWord } from '../../hooks/useKineticWord'
 import { IconArrow, IconMail, IconUp, IconWhatsApp } from '../ui/icons'
 import { Reveal } from '../ui/Reveal'
 import './Contact.css'
+
+/** The signature at the foot of the page, set like the hero's PORTFOLIO. */
+const SIGN = 'HAZEM MOHAMED'
 
 /** wa.me/201123368374 -> +20 112 336 8374 */
 const formatPhone = (link: string) => {
@@ -16,14 +19,20 @@ const formatPhone = (link: string) => {
 }
 
 /**
- * The page ends like a call sheet: a big line with Hazem's face in it, a red
- * "Get in touch" button sitting on a thin rule, the two ways to reach him as
- * pills, and a labelled footer with his local time and socials.
+ * The page ends like the last frames of a reel: a strip of film, the
+ * headline, the two ways to reach Hazem as wide rows (WhatsApp first, as the
+ * main button), the credits (status, local time, socials) and his name in
+ * the tall red letters the page opened with, fading out at the bottom.
  */
 export function Contact() {
   const { copy, lang } = useLang()
   const c = copy.contact
+  const signRef = useRef<HTMLDivElement>(null)
+  const wordRef = useRef<HTMLSpanElement>(null)
 
+  useKineticWord(signRef, wordRef, '--word-size')
+
+  const phone = formatPhone(PROFILE.socials.whatsapp)
   const socials = [
     { id: 'instagram', name: c.instagram, href: PROFILE.socials.instagram },
     { id: 'linkedin', name: c.linkedin, href: PROFILE.socials.linkedin },
@@ -32,12 +41,80 @@ export function Contact() {
 
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title">
+      <div className="contact__strip" aria-hidden="true" />
+
       <div className="shell">
         <p className="eyebrow">{c.eyebrow}</p>
 
-        <Reveal className="contact__head">
+        <Reveal>
           <h2 id="contact-title" className="contact__title">
-            <span className="contact__line">
+            <span dir="auto">{c.titleLead}</span>{' '}
+            <span className="contact__title-end" dir="auto">
+              {c.titleEnd}
+            </span>
+          </h2>
+        </Reveal>
+
+        <Reveal className="contact__channels" delay={100}>
+          <a className="contact__channel contact__channel--main" href={PROFILE.socials.whatsapp} target="_blank" rel="noreferrer">
+            <span className="contact__channel-label">
+              <IconWhatsApp size={16} />
+              {c.whatsapp}
+            </span>
+            <span className="contact__channel-value" dir="ltr">
+              {phone}
+            </span>
+            <span className="contact__go">
+              <span className="contact__go-text">{c.cta}</span>
+              <IconArrow size={18} />
+            </span>
+          </a>
+
+          <div className="contact__channel">
+            <span className="contact__channel-label">
+              <IconMail size={16} />
+              {c.email}
+            </span>
+            <a className="contact__channel-value contact__mail" href={`mailto:${PROFILE.email}`} dir="ltr">
+              {PROFILE.email}
+            </a>
+            <CopyButton value={PROFILE.email} label={c.copy} done={c.copied} />
+          </div>
+        </Reveal>
+
+        <footer className="contact__footer">
+          <dl className="contact__credits">
+            <div>
+              <dt>{c.statusLabel}</dt>
+              <dd className="contact__status">
+                <span className="rec-dot" aria-hidden="true" />
+                {c.availability}
+              </dd>
+            </div>
+            <div>
+              <dt>{c.localTime}</dt>
+              <dd>
+                <LocalTime lang={lang} city={c.city} />
+              </dd>
+            </div>
+            <div className="contact__credits-socials">
+              <dt>{c.socials}</dt>
+              <dd>
+                <ul className="contact__socials">
+                  {socials.map(({ id, name, href }) => (
+                    <li key={id}>
+                      <a href={href} target="_blank" rel="noreferrer">
+                        {name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="contact__end">
+            <p className="contact__copyright">
               <img
                 className="contact__avatar"
                 src={asset('avatar-256.webp')}
@@ -47,134 +124,30 @@ export function Contact() {
                 loading="lazy"
                 decoding="async"
               />
-              <span dir="auto">{c.titleLead}</span>
-            </span>{' '}
-            <span className="contact__line">
-              <span dir="auto">{c.titleEnd}</span>
-            </span>
-          </h2>
-          <IconArrow className="contact__arrow" size={30} />
-        </Reveal>
-
-        <div className="contact__rule">
-          <MagneticLink className="contact__cta" href={PROFILE.socials.whatsapp} label={c.ctaLabel}>
-            {c.cta}
-          </MagneticLink>
-        </div>
-
-        <Reveal className="contact__pills" delay={120}>
-          <span className="contact__pill-group">
-            <a className="contact__pill" href={`mailto:${PROFILE.email}`} dir="ltr">
-              <IconMail size={16} />
-              {PROFILE.email}
-            </a>
-            <CopyButton value={PROFILE.email} label={c.copy} done={c.copied} />
-          </span>
-          <a
-            className="contact__pill"
-            href={PROFILE.socials.whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${c.whatsapp} ${formatPhone(PROFILE.socials.whatsapp)}`}
-          >
-            <IconWhatsApp size={16} />
-            <span dir="ltr">{formatPhone(PROFILE.socials.whatsapp)}</span>
-          </a>
-        </Reveal>
-
-        <footer className="contact__footer">
-          <div className="contact__meta">
-            <div>
-              <p className="contact__label">{c.statusLabel}</p>
-              <p className="contact__value">
-                <span className="rec-dot" aria-hidden="true" />
-                {c.availability}
-              </p>
-            </div>
-            <div>
-              <p className="contact__label">{c.localTime}</p>
-              <LocalTime lang={lang} city={c.city} />
-            </div>
+              © {new Date().getFullYear()} {copy.hero.brand}
+            </p>
+            <button
+              type="button"
+              className="contact__top"
+              onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
+            >
+              {copy.meta.backToTop}
+              <IconUp />
+            </button>
           </div>
 
-          <div className="contact__meta contact__meta--end">
-            <div>
-              <p className="contact__label">{c.socials}</p>
-              <ul className="contact__socials">
-                {socials.map(({ id, name, href }) => (
-                  <li key={id}>
-                    <a href={href} target="_blank" rel="noreferrer">
-                      {name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="contact__label">
-                © {new Date().getFullYear()} {copy.hero.brand}
-              </p>
-              <button
-                type="button"
-                className="contact__top-link"
-                onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
-              >
-                {copy.meta.backToTop} <IconUp />
-              </button>
-            </div>
+          <div className="contact__sign" ref={signRef} aria-hidden="true">
+            <span className="kinetic-word contact__word" ref={wordRef}>
+              {SIGN.split('').map((char, i) => (
+                <span className="kinetic-word__char" key={i}>
+                  <span className="kinetic-word__glyph">{char}</span>
+                </span>
+              ))}
+            </span>
           </div>
         </footer>
       </div>
     </section>
-  )
-}
-
-/**
- * The round button leans toward a mouse that comes near it and settles back
- * when it leaves. Touch screens and reduced motion get a still button.
- */
-function MagneticLink({
-  className,
-  href,
-  label,
-  children,
-}: {
-  className: string
-  href: string
-  label: string
-  children: string
-}) {
-  const ref = useRef<HTMLAnchorElement>(null)
-  const enabled = useMemo(() => hasFinePointer() && !prefersReducedMotion(), [])
-
-  const move = (event: PointerEvent<HTMLAnchorElement>) => {
-    const el = ref.current
-    if (!enabled || !el) return
-    const box = el.getBoundingClientRect()
-    const x = (event.clientX - (box.left + box.width / 2)) / box.width
-    const y = (event.clientY - (box.top + box.height / 2)) / box.height
-    el.style.setProperty('--pull-x', `${(x * 34).toFixed(1)}px`)
-    el.style.setProperty('--pull-y', `${(y * 34).toFixed(1)}px`)
-  }
-
-  const leave = () => {
-    ref.current?.style.removeProperty('--pull-x')
-    ref.current?.style.removeProperty('--pull-y')
-  }
-
-  return (
-    <a
-      ref={ref}
-      className={className}
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      onPointerMove={move}
-      onPointerLeave={leave}
-    >
-      <span className="contact__cta-text">{children}</span>
-    </a>
   )
 }
 
@@ -193,7 +166,7 @@ function CopyButton({ value, label, done }: { value: string; label: string; done
       await navigator.clipboard.writeText(value)
       setCopied(true)
     } catch {
-      // No clipboard access (old browser or insecure page): the pill still opens the mail app.
+      // No clipboard access (old browser or insecure page): the address still opens the mail app.
     }
   }
 
@@ -237,9 +210,9 @@ function LocalTime({ lang, city }: { lang: Lang; city: string }) {
   }, [])
 
   return (
-    <p className="contact__value contact__time">
+    <span className="contact__time">
       <time dir="auto">{format.format(now)}</time>
       <span className="contact__city">{city}</span>
-    </p>
+    </span>
   )
 }

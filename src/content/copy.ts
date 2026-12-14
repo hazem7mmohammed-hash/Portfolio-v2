@@ -71,12 +71,12 @@ const en = {
 
   contact: {
     eyebrow: '07 · Contact',
-    // The headline breaks after the first part; the portrait sits in front of it.
+    // The headline breaks after the first part; the second line is red.
     titleLead: "Let's work",
     titleEnd: 'together',
     cta: 'Get in touch',
-    ctaLabel: 'Message Hazem on WhatsApp about your project',
     whatsapp: 'WhatsApp',
+    email: 'Email',
     copy: 'Copy',
     copied: 'Copied',
     statusLabel: 'Status',
@@ -173,8 +173,8 @@ const ar: Copy = {
     titleLead: 'لنعمل',
     titleEnd: 'معًا',
     cta: 'تواصل معي',
-    ctaLabel: 'راسل حازم عن مشروعك',
     whatsapp: 'واتساب',
+    email: 'البريد الإلكتروني',
     copy: 'نسخ',
     copied: 'تم النسخ',
     statusLabel: 'الحالة',
