@@ -498,6 +498,19 @@
   }
 }
 
+.hero[data-intro-done] .kinetic-word__glyph,
+.hero[data-intro-done] .hero__portrait img,
+.hero[data-intro-done] .hero__greeting,
+.hero[data-intro-done] .hero__name span,
+.hero[data-intro-done] .hero__role,
+.hero[data-intro-done] .hero__bio,
+.hero[data-intro-done] .hero__cta,
+.hero[data-intro-done] .hero__note,
+.hero[data-intro-done] .hero__tools,
+.hero[data-intro-done] .hero__stat {
+  animation: none;
+}
+
 /* ---------- Tablet & phone ---------- */
 
 @media (max-width: 900px) {
