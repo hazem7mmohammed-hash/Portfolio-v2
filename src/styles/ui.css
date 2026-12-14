@@ -104,6 +104,39 @@
   }
 }
 
+/* ---------- Recording light ---------- */
+
+/* "On air, taking work": the availability marker in the hero and contact. */
+.rec-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-accent-hot);
+}
+
+.rec-dot::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--c-accent-hot);
+  border-radius: 50%;
+  content: '';
+  animation: rec-pulse 2.4s ease-out infinite;
+}
+
+@keyframes rec-pulse {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
 /* ---------- Language toggle ---------- */
 
 .lang-toggle {

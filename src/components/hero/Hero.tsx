@@ -12,9 +12,7 @@ import { useEmbers } from './useEmbers'
 import { useHeroSmoke } from './useHeroSmoke'
 import './Hero.css'
 
-/** The giant word says what Hazem does. Six letters rest wider than the old nine so the word keeps its height. */
-const WORD = 'EDITOR'
-const WORD_STRETCH = 112
+const WORD = 'PORTFOLIO'
 const RING = 52
 const HALF = RING / 2
 const DISC = HALF - 0.5
@@ -33,7 +31,7 @@ export function Hero() {
   const ringRef = useRef<SVGSVGElement>(null)
   const portalTrigger = useRef<ScrollTrigger | null>(null)
 
-  useKineticWord(sectionRef, wordRef, '--word-size', { restStretch: WORD_STRETCH })
+  useKineticWord(sectionRef, wordRef, '--word-size')
   usePointerParallax(sectionRef)
   useEmbers(embersRef, sectionRef)
   useHeroSmoke(smokeRef, sectionRef)
@@ -152,7 +150,7 @@ export function Hero() {
     <section className="hero" ref={sectionRef} aria-label={hero.brand}>
       <header className="hero__topbar">
         <p className="hero__status">
-          <span className="hero__status-dot" aria-hidden="true" />
+          <span className="rec-dot" aria-hidden="true" />
           {hero.status}
         </p>
       </header>

@@ -62,9 +62,10 @@ const en = {
 
   philosophy: {
     eyebrow: '06 · Creative Philosophy',
-    title: 'Creative Philosophy',
+    lead: 'The goal isn’t a video.',
+    punch: 'It’s a clearer message.',
     body: 'I don’t just cut footage. I start by understanding what the client needs, analyze what is already there, contribute creative ideas, and bring an AI-assisted, multidisciplinary approach across learning, research, production support, editing, and delivery.',
-    small: 'The goal is not simply a video. It is clearer communication that serves the audience.',
+    cut: 'Cut',
   },
 
   contact: {
@@ -78,13 +79,17 @@ const en = {
     instagram: 'Instagram',
     linkedin: 'LinkedIn',
     cv: 'View CV',
+    copy: 'Copy',
+    copied: 'Copied',
+    sendEmail: 'Send an email',
+    message: 'Send a message',
+    localTime: 'Local time in Cairo',
   },
 
   meta: {
     year: 'Year',
     duration: 'Duration',
     copyright: 'All rights reserved.',
-    builtWith: 'Designed & built with React',
     backToTop: 'Back to top',
   },
 }
@@ -153,9 +158,10 @@ const ar: Copy = {
 
   philosophy: {
     eyebrow: '06 · الفلسفة الإبداعية',
-    title: 'الفلسفة الإبداعية',
+    lead: 'الهدف ليس فيديو.',
+    punch: 'بل رسالة أوضح.',
     body: 'لا أكتفي بقص اللقطات. أبدأ بفهم احتياجات العميل، وتحليل ما هو موجود، وتقديم أفكار إبداعية، واستخدام أسلوب متعدد التخصصات بمساعدة الذكاء الاصطناعي في التعلم والبحث ودعم الإنتاج والمونتاج والتسليم.',
-    small: 'الهدف ليس فيديو فقط، بل تواصل أوضح يخدم الجمهور.',
+    cut: 'قص',
   },
 
   contact: {
@@ -169,13 +175,17 @@ const ar: Copy = {
     instagram: 'إنستغرام',
     linkedin: 'لينكدإن',
     cv: 'عرض السيرة الذاتية',
+    copy: 'نسخ',
+    copied: 'تم النسخ',
+    sendEmail: 'أرسل بريدًا',
+    message: 'أرسل رسالة',
+    localTime: 'الوقت الآن في القاهرة',
   },
 
   meta: {
     year: 'السنة',
     duration: 'المدة',
     copyright: 'جميع الحقوق محفوظة.',
-    builtWith: 'صُمم وبُني بـ React',
     backToTop: 'العودة إلى الأعلى',
   },
 }

@@ -55,25 +55,6 @@
   text-transform: uppercase;
 }
 
-/* A recording light: on air, taking work. */
-.hero__status-dot {
-  position: relative;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c-accent-hot);
-}
-
-.hero__status-dot::after {
-  position: absolute;
-  inset: -4px;
-  border: 1px solid var(--c-accent-hot);
-  border-radius: 50%;
-  content: '';
-  animation: hero-rec 2.4s ease-out infinite;
-}
-
 /* Arabic has no small caps to lean on: the small label needs real size. */
 .hero:lang(ar) .hero__status {
   font-size: 0.82rem;
@@ -117,7 +98,6 @@
   position: absolute;
   inset: var(--hero-bar) 0 auto;
   z-index: 1;
-  font-stretch: 112%;
 }
 
 .hero__word .kinetic-word__glyph {
@@ -503,17 +483,6 @@
   }
   100% {
     translate: 0 0;
-  }
-}
-
-@keyframes hero-rec {
-  from {
-    opacity: 0.9;
-    scale: 0.6;
-  }
-  to {
-    opacity: 0;
-    scale: 1.6;
   }
 }
 

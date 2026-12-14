@@ -79,18 +79,38 @@ float dither() {
 `
 
 /**
- * Site-wide red stage smoke behind the content, lit from above like haze in a
- * projector beam. Two layers of domain-warped noise (fine wisps and slow
- * banks) billow and drift, rise with the page at a quarter of its speed
- * (depth parallax), and pool toward the bottom of the screen.
+ * Site-wide red stage smoke behind the content, lit by a projector beam. Two
+ * layers of domain-warped noise (fine wisps and slow banks) billow and drift,
+ * rise with the page at a quarter of its speed (depth parallax), and pool
+ * toward the bottom of the screen. The beam swings slowly from just above the
+ * top centre; shafts of light fan out through the haze and dust glints where
+ * the light catches it, as in a cinema.
  * Output is premultiplied alpha over the page's black background.
  */
-/** How far the back smoke rises per viewport scrolled, in viewport heights. Shared with the marks in Fog.tsx. */
-export const SMOKE_SCROLL_RISE = 0.24
-
 export const backFogFragment = (octaves: number) => /* glsl */ `
 ${common(octaves)}
 uniform float uScroll;
+
+// One speck per occupied cell of a jittered grid; each wanders slowly and glints as it turns.
+float dust(vec2 q, float t) {
+  vec2 cell = floor(q);
+  vec2 f = fract(q);
+  float lit = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 o = vec2(float(i), float(j));
+      vec2 id = cell + o;
+      float h = hash(id);
+      if (h < 0.5) continue;
+      vec2 pos = o + vec2(hash(id + 3.1), hash(id + 7.7));
+      pos += 0.3 * vec2(sin(t * (0.11 + 0.2 * h) + h * 6.3), cos(t * (0.09 + 0.17 * h) + h * 11.0));
+      float size = mix(0.035, 0.08, hash(id + 1.7));
+      float glint = 0.3 + 0.7 * pow(0.5 + 0.5 * sin(t * (0.5 + h) + h * 40.0), 3.0);
+      lit += (1.0 - smoothstep(0.0, size, length(f - pos))) * glint;
+    }
+  }
+  return lit;
+}
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
@@ -98,7 +118,7 @@ void main() {
   vec2 p = stir(toSpace(gl_FragCoord.xy), influence);
   float t = uTime;
 
-  vec2 drift = vec2(t * 0.035, -uScroll * ${SMOKE_SCROLL_RISE.toFixed(3)} - t * 0.012);
+  vec2 drift = vec2(t * 0.035, -uScroll * 0.24 - t * 0.012);
   vec2 warp = vec2(
     fbm(p * 1.25 + drift + vec2(0.0, t * 0.03)),
     fbm(p * 1.25 + drift * 1.3 + vec2(5.2, 1.3) - vec2(t * 0.025, 0.0))
@@ -118,16 +138,34 @@ void main() {
   // The pointer parts the haze a little where it passes.
   density *= 1.0 - 0.4 * influence;
 
-  // Backlight: a wide cone from the top centre brightens the haze it passes through.
-  float beam = exp(-pow(edge.x / (0.2 + 0.25 * depthFromTop), 2.0)) * (0.35 + 0.65 * uv.y);
+  // The beam: a wide cone from just above the top centre, swinging slowly.
+  float sway = 0.035 * sin(t * 0.07);
+  float beam = exp(-pow((edge.x - sway) / (0.2 + 0.25 * depthFromTop), 2.0)) * (0.35 + 0.65 * uv.y);
 
-  // Deep crimson in the shadows, hot orange-red in the beam, darker red pooling low.
-  vec3 haze = mix(vec3(0.6, 0.04, 0.03), vec3(1.0, 0.27, 0.14), beam * 0.85);
+  // Shafts fanning out from the source, shifting as the haze moves through them.
+  vec2 here = toSpace(gl_FragCoord.xy);
+  vec2 fromSource = here - vec2(sway * uResolution.x / uUnit, 0.62);
+  float angle = atan(fromSource.x, -fromSource.y);
+  float shafts = noise(vec2(angle * 10.0, t * 0.06)) * 0.65 + noise(vec2(angle * 27.0 + 4.0, -t * 0.045)) * 0.35;
+  shafts = smoothstep(0.3, 0.85, shafts);
+  float light = beam * (0.55 + 0.9 * shafts);
+
+  // Deep crimson in the shadows, hot orange-red in the light, darker red pooling low.
+  vec3 haze = mix(vec3(0.6, 0.04, 0.03), vec3(1.0, 0.27, 0.14), clamp(light, 0.0, 1.0) * 0.85);
   haze = mix(haze, vec3(0.72, 0.02, 0.02), smoothstep(0.55, 1.0, depthFromTop) * 0.5);
 
-  float alpha = clamp(density * (0.26 + 0.3 * beam), 0.0, 0.5);
+  // Smoke, plus a faint glow along the shafts where the haze is thin.
+  float alpha = clamp(density * (0.26 + 0.3 * light) + beam * shafts * 0.035, 0.0, 0.55);
+
+  // Dust in two depths; the nearer layer is larger and rises faster with the page.
+  float far = dust((here + vec2(0.0, -uScroll * 0.34)) * 11.0, t);
+  float near = dust((here + vec2(0.0, -uScroll * 0.6)) * 6.0 + 17.0, t * 0.8);
+  float specks = clamp((far * 0.55 + near) * light, 0.0, 1.0) * 0.55;
+
+  vec3 colour = haze * alpha + vec3(1.0, 0.72, 0.58) * specks;
+  alpha = clamp(alpha + specks, 0.0, 1.0);
   alpha = max(alpha + dither(), 0.0);
-  gl_FragColor = vec4(haze * alpha, alpha);
+  gl_FragColor = vec4(colour, alpha);
 }
 `
 

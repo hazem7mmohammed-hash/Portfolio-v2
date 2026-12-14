@@ -2,10 +2,6 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-fog);
-  overflow: hidden;
-  /* Opaque and isolated, so the marks blend with the smoke rather than with nothing. */
-  background: var(--c-bg);
-  isolation: isolate;
   pointer-events: none;
 }
 
@@ -21,34 +17,11 @@
   opacity: 1;
 }
 
-/*
- * Tracking marks lit by the smoke: a grid of small crosshairs (the markers a
- * motion designer tracks a shot with) with a finer dot grid between them.
- * Overlay blending makes them brighten whatever smoke is behind them, so they
- * all but vanish over clear black and glow where the smoke is thick. One tile
- * taller than the screen; Fog.tsx shifts it within one tile as the page scrolls.
- */
-.fog__marks {
-  position: absolute;
-  inset: 0 0 -96px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' stroke='%23fff'%3E%3Cpath d='M48.5 42v13M42 48.5h13'/%3E%3Cpath d='M12.5 12.5h0M12.5 36.5h0M12.5 60.5h0M12.5 84.5h0M36.5 12.5h0M36.5 36.5h0M36.5 60.5h0M36.5 84.5h0M60.5 12.5h0M60.5 36.5h0M60.5 60.5h0M60.5 84.5h0M84.5 12.5h0M84.5 36.5h0M84.5 60.5h0M84.5 84.5h0' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 96px 96px;
-  opacity: 0;
-  mix-blend-mode: overlay;
-  transition: opacity 1.4s var(--ease-out);
-  will-change: translate;
-}
-
-.fog[data-ready] .fog__marks,
-.fog[data-fallback] .fog__marks {
-  opacity: 0.6;
-}
-
 /* No WebGL (or the context was lost): a static haze stands in for the shader. */
 .fog[data-fallback] {
   background:
     radial-gradient(ellipse 70% 45% at 50% 100%, rgb(160 10 8 / 0.2), transparent 70%),
-    radial-gradient(ellipse 60% 55% at 50% 12%, rgb(220 60 30 / 0.1), transparent 72%),
-    var(--c-bg);
+    radial-gradient(ellipse 60% 55% at 50% 12%, rgb(220 60 30 / 0.1), transparent 72%);
 }
 
 .fog[data-fallback] .fog__canvas {
