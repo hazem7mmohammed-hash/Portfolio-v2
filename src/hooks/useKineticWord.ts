@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { RefObject } from 'react'
 import { hasFinePointer, prefersReducedMotion } from '../lib/env'
 
-const REST_STRETCH = 70
+const DEFAULT_REST_STRETCH = 70
 const REST_WEIGHT = 860
 const STRETCH_RANGE = 50
 const WEIGHT_RANGE = 110
@@ -20,6 +20,9 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
  *  1. is sized so its glyphs span the full width of `containerRef` (written to `sizeVar`), and
  *  2. on a mouse, widens the letters near the cursor and narrows the others.
  *
+ * `restStretch` is the letters' width at rest (font-stretch, %). A shorter word
+ * can rest wider so it fills the same width without growing taller.
+ *
  * Fitting only runs when the container width changes. The animation loop only
  * runs while letters are moving and stops itself once they settle.
  */
@@ -27,6 +30,7 @@ export function useKineticWord(
   containerRef: RefObject<HTMLElement | null>,
   wordRef: RefObject<HTMLElement | null>,
   sizeVar: string,
+  { restStretch = DEFAULT_REST_STRETCH }: { restStretch?: number } = {},
 ) {
   useEffect(() => {
     const container = containerRef.current
@@ -37,9 +41,9 @@ export function useKineticWord(
 
     const animate = hasFinePointer() && !prefersReducedMotion()
     const letters = chars.map(() => ({
-      stretch: REST_STRETCH,
+      stretch: restStretch,
       weight: REST_WEIGHT,
-      drawnStretch: REST_STRETCH,
+      drawnStretch: restStretch,
       drawnWeight: REST_WEIGHT,
       center: 0,
     }))
@@ -51,9 +55,9 @@ export function useKineticWord(
 
     const resetLetters = () => {
       letters.forEach((letter, i) => {
-        letter.stretch = letter.drawnStretch = REST_STRETCH
+        letter.stretch = letter.drawnStretch = restStretch
         letter.weight = letter.drawnWeight = REST_WEIGHT
-        chars[i].style.fontStretch = `${REST_STRETCH}%`
+        chars[i].style.fontStretch = `${restStretch}%`
         chars[i].style.fontWeight = `${REST_WEIGHT}`
       })
     }
@@ -100,7 +104,7 @@ export function useKineticWord(
       for (let i = 0; i < letters.length; i++) {
         const letter = letters[i]
         const offset = proximity[i] - mean
-        const targetStretch = clamp(REST_STRETCH + STRETCH_RANGE * offset, 62, 122)
+        const targetStretch = clamp(restStretch + STRETCH_RANGE * offset, 62, 125)
         const targetWeight = clamp(REST_WEIGHT + WEIGHT_RANGE * offset, 700, 900)
         letter.stretch = damp(letter.stretch, targetStretch, 6.5, dt)
         letter.weight = damp(letter.weight, targetWeight, 6.5, dt)
@@ -159,5 +163,5 @@ export function useKineticWord(
       container.removeEventListener('pointermove', onPointerMove)
       container.removeEventListener('pointerleave', onPointerLeave)
     }
-  }, [containerRef, wordRef, sizeVar])
+  }, [containerRef, wordRef, sizeVar, restStretch])
 }

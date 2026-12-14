@@ -1,17 +1,20 @@
 import { useRef } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { PORTRAITS, TOOLS } from '../../content/profile'
 import { useLang } from '../../i18n'
 import { hasFinePointer, prefersReducedMotion } from '../../lib/env'
 import { gsap, useGSAP } from '../../lib/gsap'
+import type { ScrollTrigger } from '../../lib/gsap'
 import { useKineticWord } from '../../hooks/useKineticWord'
 import { usePointerParallax } from '../../hooks/usePointerParallax'
-import { IconCheck, IconStar, STAR_PATH } from '../ui/icons'
+import { IconArrow, STAR_PATH } from '../ui/icons'
 import { useEmbers } from './useEmbers'
 import { useHeroSmoke } from './useHeroSmoke'
 import './Hero.css'
 
-const WORD = 'PORTFOLIO'
+/** The giant word says what Hazem does. Six letters rest wider than the old nine so the word keeps its height. */
+const WORD = 'EDITOR'
+const WORD_STRETCH = 112
 const RING = 52
 const HALF = RING / 2
 const DISC = HALF - 0.5
@@ -28,8 +31,9 @@ export function Hero() {
   const embersRef = useRef<HTMLCanvasElement>(null)
   const smokeRef = useRef<HTMLCanvasElement>(null)
   const ringRef = useRef<SVGSVGElement>(null)
+  const portalTrigger = useRef<ScrollTrigger | null>(null)
 
-  useKineticWord(sectionRef, wordRef, '--word-size')
+  useKineticWord(sectionRef, wordRef, '--word-size', { restStretch: WORD_STRETCH })
   usePointerParallax(sectionRef)
   useEmbers(embersRef, sectionRef)
   useHeroSmoke(smokeRef, sectionRef)
@@ -69,7 +73,7 @@ export function Hero() {
         }
       }
 
-      gsap
+      const timeline = gsap
         .timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
@@ -80,6 +84,12 @@ export function Hero() {
             scrub: 0.7,
             anticipatePin: 1,
             invalidateOnRefresh: true,
+            // The scrub trails the scroll by up to 0.7s. On a fast scroll the pin can
+            // release first and a half-open portal would slide away with a hard edge,
+            // so finish the trailing animation the moment the pin is left.
+            onLeave: (self) => {
+              self.getTween()?.progress(1)
+            },
           },
         })
         .to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
@@ -106,19 +116,43 @@ export function Hero() {
         .to('.hero__portal-star', { rotation: 135, svgOrigin: ORIGIN, ease: 'power1.inOut', duration: 0.76 }, 0)
         .to('.hero__portal-star', { autoAlpha: 0, scale: 1.7, svgOrigin: ORIGIN, duration: 0.24 }, 0.64)
         .to(section, { autoAlpha: 0, duration: 0.18 }, 0.82)
+
+      portalTrigger.current = timeline.scrollTrigger ?? null
+      return () => {
+        portalTrigger.current = null
+      }
     },
     { scope: sectionRef },
   )
 
+  /**
+   * "Watch the showreel": glide to the end of the pin slowly enough for the
+   * whole portal transition to play (the browser's smooth scroll rushes it in
+   * half a second), then on to the showreel. Any scroll by the visitor takes over.
+   */
+  const enterWork = (event: MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById('showreel')
+    if (!target) return
+    event.preventDefault()
+    const trigger = portalTrigger.current
+    if (!trigger) {
+      target.scrollIntoView()
+      return
+    }
+    const glide = gsap.timeline()
+    const stop = () => {
+      glide.kill()
+    }
+    glide
+      .to(window, { scrollTo: { y: trigger.end, autoKill: true, onAutoKill: stop }, duration: 1.7, ease: 'power2.inOut' })
+      .to(window, { scrollTo: { y: target, autoKill: true, onAutoKill: stop }, duration: 0.9, ease: 'power2.inOut' })
+  }
+
   return (
     <section className="hero" ref={sectionRef} aria-label={hero.brand}>
       <header className="hero__topbar">
-        <div className="hero__brand">
-          <span className="hero__brand-name">{hero.brand}</span>
-          <span className="hero__brand-role">{hero.subtitle}</span>
-        </div>
         <p className="hero__status">
-          <IconStar size={14} />
+          <span className="hero__status-dot" aria-hidden="true" />
           {hero.status}
         </p>
       </header>
@@ -164,15 +198,13 @@ export function Hero() {
           <p className="hero__bio" dir="auto">
             {hero.bio}
           </p>
-          <p className="hero__available">
-            <span className="hero__available-icon">
-              <IconCheck />
-            </span>
-            {hero.available}
-          </p>
+          <a className="hero__cta" href="#contact">
+            {hero.cta}
+            <IconArrow size={15} />
+          </a>
         </div>
 
-        <div className="hero__note">
+        <a className="hero__note" href="#showreel" onClick={enterWork}>
           <span className="hero__ring">
             <span className="hero__ring-glow" aria-hidden="true" />
             <svg
@@ -199,27 +231,30 @@ export function Hero() {
               </g>
             </svg>
           </span>
-          <p className="hero__note-copy" dir="auto">
-            {hero.note}
-          </p>
-        </div>
+          <span className="hero__note-copy">{hero.enter}</span>
+        </a>
 
         <div className="hero__stats">
-          <ul className="hero__tools" aria-label={hero.toolsLabel}>
-            {TOOLS.map((tool) => (
-              <li key={tool.name}>
-                <img
-                  src={tool.icon}
-                  width={72}
-                  height={72}
-                  decoding="async"
-                  draggable={false}
-                  alt={tool.name}
-                  title={tool.name}
-                />
-              </li>
-            ))}
-          </ul>
+          <div className="hero__tools">
+            <span className="hero__tools-label" aria-hidden="true">
+              {hero.toolsLabel}
+            </span>
+            <ul aria-label={hero.toolsLabel}>
+              {TOOLS.map((tool) => (
+                <li key={tool.name}>
+                  <img
+                    src={tool.icon}
+                    width={32}
+                    height={32}
+                    decoding="async"
+                    draggable={false}
+                    alt={tool.name}
+                    title={tool.name}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
           <ul>
             {hero.stats.map((stat) => (
               <li className="hero__stat" key={stat.value}>
