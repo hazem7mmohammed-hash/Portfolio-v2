@@ -1,95 +1,45 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Hero } from './components/Hero'
-import { SiteBackdrop } from './components/SiteBackdrop'
-import type { Lang } from './siteContent'
-
-const SiteSections = lazy(() =>
-  import('./components/SiteSections').then((m) => ({ default: m.SiteSections })),
-)
+import { useEffect } from 'react'
+import { useLang } from './i18n'
+import { ScrollTrigger } from './lib/gsap'
+import { Fog } from './components/fog/Fog'
+import { Hero } from './components/hero/Hero'
+import { LangToggle } from './components/ui/LangToggle'
+import { Showreel } from './components/sections/Showreel'
+import { FullVideos } from './components/sections/FullVideos'
+import { RecentFrames } from './components/sections/RecentFrames'
+import { Certificates } from './components/sections/Certificates'
+import { Process } from './components/sections/Process'
+import { Philosophy } from './components/sections/Philosophy'
+import { Contact } from './components/sections/Contact'
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      return localStorage.getItem('portfolio-lang') === 'ar' ? 'ar' : 'en'
-    } catch {
-      return 'en'
-    }
-  })
+  const { lang } = useLang()
 
-  const toggleLang = () => {
-    setLang((curr) => {
-      const next: Lang = curr === 'en' ? 'ar' : 'en'
-      try {
-        localStorage.setItem('portfolio-lang', next)
-      } catch {
-        // ignore storage errors
-      }
-      return next
+  // Text length changes with the language (and once web fonts land), which moves
+  // every section below the hero. Re-measure the pinned scroll triggers then.
+  useEffect(() => {
+    let cancelled = false
+    void document.fonts.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh()
     })
-  }
-
-  const [mountRest, setMountRest] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.scrollY > 10 || Boolean(window.location.hash)
-  })
-
-  useEffect(() => {
-    document.documentElement.lang = lang
+    return () => {
+      cancelled = true
+    }
   }, [lang])
-
-  useEffect(() => {
-    if (mountRest) return
-
-    let done = false
-    const activate = () => {
-      if (done) return
-      done = true
-      setMountRest(true)
-      cleanup()
-    }
-
-    const onScroll = () => {
-      if (window.scrollY > 4) activate()
-    }
-
-    const timer =
-      typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback(activate, { timeout: 1500 })
-        : window.setTimeout(activate, 1200)
-    const cleanup = () => {
-      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(timer)
-      else window.clearTimeout(timer)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('wheel', activate)
-      window.removeEventListener('touchmove', activate)
-      window.removeEventListener('keydown', activate)
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('wheel', activate, { passive: true, once: true })
-    window.addEventListener('touchmove', activate, { passive: true, once: true })
-    window.addEventListener('keydown', activate, { passive: true, once: true })
-    return cleanup
-  }, [mountRest])
 
   return (
     <>
-      <SiteBackdrop />
-      <button
-        type="button"
-        className="floating-lang"
-        onClick={toggleLang}
-        aria-label={lang === 'en' ? 'Switch language to Arabic' : 'التبديل إلى الإنجليزية'}
-      >
-        {lang === 'en' ? 'العربية' : 'EN'}
-      </button>
-      <main className="site-main">
-        <Hero lang={lang} />
-        {mountRest && (
-          <Suspense fallback={null}>
-            <SiteSections lang={lang} />
-          </Suspense>
-        )}
+      <Fog />
+      <LangToggle />
+      <main className="site">
+        <Hero />
+        <Showreel />
+        <FullVideos />
+        <RecentFrames />
+        <Certificates />
+        <Process />
+        <Philosophy />
+        <Contact />
       </main>
     </>
   )

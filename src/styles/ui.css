@@ -1,0 +1,141 @@
+/* ---------- Shared section shell ---------- */
+
+.shell {
+  width: min(100%, var(--shell));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-pad);
+}
+
+.section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 360px);
+  align-items: end;
+  gap: clamp(20px, 4vw, 64px);
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.section-header--center {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+.section-header--center .section-subtitle {
+  max-width: 560px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  color: var(--c-accent-hot);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.23em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.section-title {
+  max-width: 900px;
+  font-family: var(--f-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-size-adjust: var(--display-adjust);
+  font-size: var(--t-title);
+  letter-spacing: 0.005em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.section-subtitle {
+  max-width: 430px;
+  color: var(--c-muted);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+
+:lang(ar) .eyebrow,
+:lang(ar) .section-title {
+  letter-spacing: 0;
+}
+
+:lang(ar) .section-title {
+  line-height: 1.15;
+}
+
+/* The page layout stays LTR in Arabic. Arabic paragraphs keep their own RTL
+   direction (dir="auto", so punctuation lands on the correct side) and are
+   justified with the last line flush left, so they sit under the left-aligned
+   headings. Zero specificity: any component rule overrides it. */
+:where(:lang(ar) [dir='auto']) {
+  text-align: justify;
+  text-align-last: left;
+}
+
+@media (max-width: 1100px) {
+  .section-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Reveal ---------- */
+
+.reveal {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 650ms var(--ease-out) var(--reveal-delay, 0ms),
+    translate 650ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.reveal[data-revealed] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* ---------- Language toggle ---------- */
+
+.lang-toggle {
+  position: fixed;
+  top: 17px;
+  inset-inline-end: clamp(16px, 3.4vw, 54px);
+  z-index: var(--z-toggle);
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--c-accent-line);
+  border-radius: 999px;
+  background: rgb(10 4 5 / 0.9);
+  color: var(--c-ink);
+  font-family: var(--f-arabic);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+  transition:
+    border-color var(--dur-fast) ease,
+    translate var(--dur-fast) ease;
+}
+
+.lang-toggle:hover {
+  border-color: var(--c-accent-hot);
+  translate: 0 -1px;
+}
+
+@media (max-width: 900px) {
+  .lang-toggle {
+    top: 14px;
+    min-height: 30px;
+    padding: 0 12px;
+  }
+}
