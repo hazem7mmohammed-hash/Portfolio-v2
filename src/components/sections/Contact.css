@@ -353,10 +353,17 @@
     min-width: 0;
   }
 
+  .contact__copy {
+    padding-inline: 14px;
+  }
+
+  /* Sized so the address stays on one line beside Copy on a 390px phone. */
   .contact__pill {
     justify-content: center;
+    gap: 10px;
     min-height: 56px;
-    padding-inline: 20px;
+    padding-inline: 16px;
+    font-size: clamp(0.78rem, 3.6vw, 0.95rem);
     overflow-wrap: anywhere;
   }
 

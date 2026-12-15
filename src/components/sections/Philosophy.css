@@ -1,4 +1,4 @@
-/* The statement is sized to the column (cqi), so each line fills the width on one line. */
+/* The statement is sized to the column (cqi) so the longer line just fits on one line at any width. */
 .philosophy__shell {
   container-type: inline-size;
 }
@@ -12,7 +12,7 @@
   font-weight: var(--display-weight);
   font-stretch: var(--display-stretch);
   font-size-adjust: var(--display-adjust);
-  font-size: 9.4cqi;
+  font-size: 7.9cqi;
   letter-spacing: -0.005em;
   line-height: 0.94;
   text-align: center;
@@ -141,13 +141,9 @@
 /* ---------- Phone ---------- */
 
 @media (max-width: 700px) {
-  .philosophy__title {
-    font-size: 9.2cqi;
-  }
-
+  /* The first line fills a phone's column, so the tag would sit on its last letters. */
   .philosophy__razor span {
-    bottom: 5px;
-    padding: 3px 5px;
+    display: none;
   }
 
   .philosophy__note {
