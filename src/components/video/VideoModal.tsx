@@ -9,8 +9,8 @@ import './VideoModal.css'
  * poster loader visible for a moment hides Drive's gray spinner flash.
  */
 const SETTLE_MS = 1600
-/** Drive's player needs ~400px width so its seek bar and controls aren't clipped on phones. */
-const FRAME_MIN_WIDTH = 400
+/** Drive's player switches to a wider, less cramped layout above ~560px; we scale it down to fit phones. */
+const FRAME_MIN_WIDTH = 560
 
 /**
  * Custom-themed player modal shared by all video tiles.
