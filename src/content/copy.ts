@@ -24,6 +24,8 @@ const en = {
 
   video: {
     play: 'Play',
+    close: 'Close',
+    loading: 'Loading cut…',
   },
 
   showreel: {
@@ -137,6 +139,8 @@ const ar: Copy = {
 
   video: {
     play: 'تشغيل',
+    close: 'إغلاق',
+    loading: 'جارٍ تحميل المقطع…',
   },
 
   showreel: {

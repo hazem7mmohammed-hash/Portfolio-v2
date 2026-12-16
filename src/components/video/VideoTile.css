@@ -16,37 +16,32 @@
   height: 100%;
   object-fit: cover;
   transition:
-    opacity var(--dur-med) ease,
+    transform var(--dur-med) var(--ease-out),
     filter var(--dur-med) ease;
 }
 
-/* Loads hidden behind the poster; width, height and scale are set by the tile
-   so Drive always gets room to lay out its player (see FRAME_MIN_WIDTH). */
-.video-tile__frame {
+/* Custom editorial vignette over the still, keeping the portfolio's dark crimson tone. */
+.video-tile::after {
+  content: '';
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: 2;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  opacity: 0;
   pointer-events: none;
-  transform-origin: 0 0;
-  transition: opacity var(--dur-med) ease;
+  background: linear-gradient(
+    to top,
+    rgb(5 5 5 / 0.72) 0%,
+    rgb(5 5 5 / 0.14) 38%,
+    transparent 68%
+  );
+  transition: opacity var(--dur-fast) ease;
 }
 
-/* Shown while open, or under the mouse once ready (one click reaches Drive's play button).
-   The poster stays underneath until Drive's page covers it. */
-.video-tile.is-active .video-tile__frame,
-.video-tile[data-hover][data-loaded] .video-tile__frame {
-  z-index: 4;
-  opacity: 1;
-  pointer-events: auto;
+.video-tile:hover .video-tile__poster,
+.video-tile:focus-within .video-tile__poster {
+  transform: scale(1.03);
 }
 
-/* ---------- Overlay controls ---------- */
+/* ---------- Custom preview overlay ---------- */
 
 .video-tile__hit {
   position: absolute;
@@ -54,6 +49,7 @@
   z-index: 3;
   display: grid;
   place-items: center;
+  touch-action: manipulation;
 }
 
 .video-tile__play {
@@ -61,30 +57,36 @@
   width: 52px;
   height: 52px;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.34);
   border-radius: 50%;
-  background: var(--c-scrim);
-  color: #fff;
-  opacity: 0;
-  scale: 0.9;
+  background: rgb(10 4 5 / 0.78);
+  color: var(--c-ink);
+  opacity: 0.78;
+  scale: 0.94;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
   transition:
     opacity var(--dur-fast) ease,
-    scale var(--dur-fast) ease,
+    scale var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
 
 .video-tile__hit:hover .video-tile__play,
-.video-tile__hit:focus-visible .video-tile__play {
+.video-tile__hit:focus-visible .video-tile__play,
+.video-tile.is-active .video-tile__play {
   opacity: 1;
   scale: 1;
   background: var(--c-accent);
   border-color: var(--c-accent-hot);
+  box-shadow: 0 0 28px rgb(225 6 0 / 0.42);
 }
 
 @media (hover: none) {
   .video-tile__play {
-    opacity: 1;
+    width: 48px;
+    height: 48px;
+    opacity: 0.95;
     scale: 1;
   }
 }
@@ -94,11 +96,24 @@
   inset-block-end: 10px;
   inset-inline-end: 10px;
   padding: 4px 7px;
+  border: 1px solid var(--c-line);
   border-radius: 3px;
-  background: var(--c-scrim);
+  background: rgb(10 4 5 / 0.82);
   color: var(--c-ink);
   font-size: var(--t-micro);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
   line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-tile__poster,
+  .video-tile__play {
+    transition: none;
+  }
+
+  .video-tile:hover .video-tile__poster,
+  .video-tile:focus-within .video-tile__poster {
+    transform: none;
+  }
 }

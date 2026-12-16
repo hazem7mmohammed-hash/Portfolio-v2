@@ -5,6 +5,7 @@ import { Fog } from './components/fog/Fog'
 import { Hero } from './components/hero/Hero'
 import { LangToggle } from './components/ui/LangToggle'
 import { ScrollBar } from './components/ui/ScrollBar'
+import { VideoModal } from './components/video/VideoModal'
 import { Showreel } from './components/sections/Showreel'
 import { FullVideos } from './components/sections/FullVideos'
 import { RecentFrames } from './components/sections/RecentFrames'
@@ -35,6 +36,7 @@ export function App() {
       <Fog />
       <LangToggle />
       <ScrollBar />
+      <VideoModal />
       <main className="site">
         <Hero />
         <Showreel />
