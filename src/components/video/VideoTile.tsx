@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import type { PointerEvent as ReactPointerEvent, ReactNode, SyntheticEvent } from 'react'
+import type { PointerEvent as ReactPointerEvent, SyntheticEvent } from 'react'
 import { drivePreviewUrl } from '../../content/media'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
@@ -18,14 +18,6 @@ interface VideoTileProps {
    * one stays). Defaults to PRELOAD_DWELL_MS.
    */
   preloadAfter?: number | false
-  /**
-   * Mount the player when a mouse enters the tile (default). Off for tiles whose
-   * hover belongs to the section — a before/after seam that the player would
-   * otherwise cover after a couple of seconds.
-   */
-  warmOnHover?: boolean
-  /** Drawn over the poster and under the controls; the player still covers it. */
-  children?: ReactNode
 }
 
 /** Drive's player lays out for at least ~300px; narrower tiles get this width, scaled down to fit. */
@@ -81,8 +73,6 @@ export const VideoTile = memo(function VideoTile({
   title,
   className,
   preloadAfter = PRELOAD_DWELL_MS,
-  warmOnHover = true,
-  children,
 }: VideoTileProps) {
   const { copy } = useLang()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -158,7 +148,7 @@ export const VideoTile = memo(function VideoTile({
   const onPointerEnter = (event: ReactPointerEvent) => {
     if (event.pointerType !== 'mouse') return
     setFlag(rootRef.current, 'hover', true)
-    if (warmOnHover) videoStore.warm(video.id)
+    videoStore.warm(video.id)
   }
 
   const onPointerLeave = (event: ReactPointerEvent) => {
@@ -189,8 +179,6 @@ export const VideoTile = memo(function VideoTile({
         draggable={false}
         onContextMenu={blockContextMenu}
       />
-
-      {children && <div className="video-tile__overlay">{children}</div>}
 
       {mounted && (
         <iframe

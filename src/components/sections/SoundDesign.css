@@ -5,76 +5,6 @@
   align-items: stretch;
 }
 
-.sound__card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface);
-  transition: border-color var(--dur-fast) ease;
-}
-
-.sound__card:hover,
-.sound__card:focus-within {
-  border-color: var(--c-accent-line);
-}
-
-/* Full still, not a crop: these are screen-captures where the timeline at the
-   bottom is part of the work. The sleeve frame and the waveform under it are
-   what separate the card from the tall grids elsewhere on the page. */
-.sound__tile {
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid var(--c-line);
-}
-
-/* The card states the runtime, so the badge inside the still would repeat it. */
-.sound__tile .video-tile__duration {
-  display: none;
-}
-
-.sound__foot {
-  display: grid;
-  gap: 10px;
-  padding: clamp(14px, 1.6vw, 20px);
-}
-
-.sound__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sound__index {
-  color: var(--c-accent-hot);
-  font-size: var(--t-micro);
-  letter-spacing: 0.18em;
-  line-height: 1;
-}
-
-.sound__runtime {
-  color: var(--c-faint);
-  font-size: var(--t-micro);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.sound__title {
-  font-family: var(--f-display);
-  font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
-  font-size-adjust: var(--display-adjust);
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
-  letter-spacing: 0.02em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
 /* The clip's own peaks, drawn as flex items so they scale with the card. */
 .sound__wave {
   display: flex;
@@ -97,8 +27,8 @@
     opacity var(--dur-med) ease;
 }
 
-.sound__card:hover .sound__bar,
-.sound__card:focus-within .sound__bar {
+.media-card:hover .sound__bar,
+.media-card:focus-within .sound__bar {
   background: var(--c-accent-hot);
   opacity: 1;
 }
@@ -115,8 +45,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sound__bar,
-  .sound__card {
+  .sound__bar {
     transition: none;
   }
 }

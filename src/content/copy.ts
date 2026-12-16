@@ -52,8 +52,7 @@ const en = {
     eyebrow: '04 · Before & After',
     title: 'The same footage, twice',
     subtitle:
-      'Three comparison cuts. Sweep across a still to cross the seam: flat, ungraded footage on one side, the finished pass on the other.',
-    hint: 'Sweep to compare · open to watch',
+      'Three cuts that show both versions inside the frame: the flat footage and the finished pass, side by side.',
   },
 
   sound: {
@@ -165,8 +164,7 @@ const ar: Copy = {
   beforeAfter: {
     eyebrow: '04 · قبل وبعد',
     title: 'نفس اللقطات، مرتين',
-    subtitle: 'ثلاثة مقاطع مقارنة. مرّر على اللقطة لتعبر الخط الفاصل: مادة خام بلا معالجة على جانب، والنسخة النهائية على الجانب الآخر.',
-    hint: 'مرّر للمقارنة · واضغط للمشاهدة',
+    subtitle: 'ثلاثة مقاطع تعرض النسختين داخل الإطار: المادة الخام والنسخة النهائية جنبًا إلى جنب.',
   },
 
   sound: {
