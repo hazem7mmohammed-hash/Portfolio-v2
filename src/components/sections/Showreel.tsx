@@ -6,6 +6,9 @@ import { gsap, useGSAP } from '../../lib/gsap'
 import { VideoTile } from '../video/VideoTile'
 import './Showreel.css'
 
+/** Where the last card comes to rest, as a fraction of the viewport width. */
+const END_ANCHOR = 0.5
+
 /** Pinned section whose track slides sideways as the page scrolls. */
 export function Showreel() {
   const { copy, lang } = useLang()
@@ -18,7 +21,18 @@ export function Showreel() {
       const track = trackRef.current
       if (!section || !track || prefersReducedMotion()) return
 
-      const distance = () => Math.max(0, track.offsetWidth - section.clientWidth)
+      // Travel until the last card comes to rest just past the middle of the viewport,
+      // so the section stays pinned past the final video instead of leaving while it is
+      // still off to the side. Falls back to the track's overflow when there is no card
+      // to measure.
+      const distance = () => {
+        const last = track.lastElementChild as HTMLElement | null
+        if (!last) return Math.max(0, track.offsetWidth - section.clientWidth)
+        const centre = last.offsetLeft + last.offsetWidth / 2
+        // Never park it so far over that its right edge would run off the screen.
+        const rest = Math.min(section.clientWidth * END_ANCHOR, section.clientWidth - last.offsetWidth / 2)
+        return Math.max(0, centre - rest)
+      }
       gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
