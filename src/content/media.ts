@@ -56,6 +56,18 @@ export const FULL_VIDEOS = build('full', [
   ['chess-restaurants', 'Chess & Restaurants', 'مطاعم شطرنج', '0:37', '1VAVLX9ELgwCqKwisObhfwkRzxBbpsoQ-'],
 ])
 
+export const BEFORE_AFTER = build('before-after', [
+  ['ba-1', 'Before & After 01', 'قبل وبعد 01', '1:01', '1fIS4EfJKww8rZdupAKM3DYRW6P2ZPUwn'],
+  ['ba-2', 'Before & After 02', 'قبل وبعد 02', '0:17', '174bdeLcaA0xSBAAeWtA539iaMEzTr_8d'],
+  ['ba-3', 'Before & After 03', 'قبل وبعد 03', '0:34', '1xdoN1w8oIfJuVYCJeodG0sAGgQDpDs8W'],
+])
+
+export const SFX_EDITS = build('sfx', [
+  ['asfx', 'SFX Study 01', 'دراسة مؤثرات 01', '0:06', '1LFL9UaGxaYbTQk-I1ovF34daXdKnJ5fL'],
+  ['sfx', 'SFX Study 02', 'دراسة مؤثرات 02', '0:17', '1RqN6cGY2x1W78xZVxBJ-MU_wNkeQVJt-'],
+  ['timeline', 'Timeline Build', 'بناء التايم لاين', '0:09', '1daZAhIGOtb15CRykcdYHg79-6xR_mcwq'],
+])
+
 export const RECENT_FRAMES = build('recent-frames', [
   ['frame-1', 'Frame 01', 'إطار 01', '0:26', '1q3lLIHngk09YTAnmaYMtrw6qGiqIQZzS'],
   ['frame-2', 'Frame 02', 'إطار 02', '0:26', '1nr-Moybd8Azz5PaWfCOXOnbnWN-WeIni'],

@@ -48,20 +48,36 @@ const en = {
     frame: 'Frame',
   },
 
+  beforeAfter: {
+    eyebrow: '04 · Before & After',
+    title: 'The same footage, twice',
+    subtitle:
+      'Three comparison cuts. Sweep across a still to cross the seam: flat, ungraded footage on one side, the finished pass on the other.',
+    hint: 'Sweep to compare · open to watch',
+  },
+
+  sound: {
+    eyebrow: '05 · Sound Design',
+    title: 'The edit you hear',
+    subtitle:
+      'Short cuts carried by impact: whooshes, hits, and the silence between them. Every waveform is that clip’s own audio.',
+    runtime: 'Runtime',
+  },
+
   certificates: {
-    eyebrow: '04 · Verified Credentials',
+    eyebrow: '06 · Verified Credentials',
     inspect: 'Inspect',
     close: 'Close',
   },
 
   process: {
-    eyebrow: '05 · Work Process',
+    eyebrow: '07 · Work Process',
     title: 'Work Process',
     subtitle: 'A clear path from first conversation to final delivery.',
   },
 
   philosophy: {
-    eyebrow: '06 · Creative Philosophy',
+    eyebrow: '08 · Creative Philosophy',
     lead: 'The goal isn’t a video.',
     punch: 'It’s a clearer message.',
     body: 'I don’t just cut footage. I start by understanding what the client needs, analyze what is already there, contribute creative ideas, and bring an AI-assisted, multidisciplinary approach across learning, research, production support, editing, and delivery.',
@@ -69,7 +85,7 @@ const en = {
   },
 
   contact: {
-    eyebrow: '07 · Contact',
+    eyebrow: '09 · Contact',
     // The headline breaks after the first part; the portrait sits in front of it.
     titleLead: "Let's work",
     titleEnd: 'together',
@@ -146,20 +162,34 @@ const ar: Copy = {
     frame: 'إطار',
   },
 
+  beforeAfter: {
+    eyebrow: '04 · قبل وبعد',
+    title: 'نفس اللقطات، مرتين',
+    subtitle: 'ثلاثة مقاطع مقارنة. مرّر على اللقطة لتعبر الخط الفاصل: مادة خام بلا معالجة على جانب، والنسخة النهائية على الجانب الآخر.',
+    hint: 'مرّر للمقارنة · واضغط للمشاهدة',
+  },
+
+  sound: {
+    eyebrow: '05 · تصميم الصوت',
+    title: 'المونتاج الذي تسمعه',
+    subtitle: 'مقاطع قصيرة تحملها الصدمة: انزلاقات وضربات، والصمت بينها. كل موجة هنا هي صوت المقطع نفسه.',
+    runtime: 'المدة',
+  },
+
   certificates: {
-    eyebrow: '04 · شهادات موثقة',
+    eyebrow: '06 · شهادات موثقة',
     inspect: 'Inspect',
     close: 'إغلاق',
   },
 
   process: {
-    eyebrow: '05 · مسار العمل',
+    eyebrow: '07 · مسار العمل',
     title: 'مسار العمل',
     subtitle: 'مسار واضح من أول محادثة حتى التسليم.',
   },
 
   philosophy: {
-    eyebrow: '06 · الفلسفة الإبداعية',
+    eyebrow: '08 · الفلسفة الإبداعية',
     lead: 'الهدف ليس فيديو.',
     punch: 'بل رسالة أوضح.',
     body: 'لا أكتفي بقص اللقطات. أبدأ بفهم احتياجات العميل، وتحليل ما هو موجود، وتقديم أفكار إبداعية، واستخدام أسلوب متعدد التخصصات بمساعدة الذكاء الاصطناعي في التعلم والبحث ودعم الإنتاج والمونتاج والتسليم.',
@@ -167,7 +197,7 @@ const ar: Copy = {
   },
 
   contact: {
-    eyebrow: '07 · تواصل',
+    eyebrow: '09 · تواصل',
     titleLead: 'لنعمل',
     titleEnd: 'معًا',
     cta: 'تواصل معي',

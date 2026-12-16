@@ -8,6 +8,8 @@ import { ScrollBar } from './components/ui/ScrollBar'
 import { Showreel } from './components/sections/Showreel'
 import { FullVideos } from './components/sections/FullVideos'
 import { RecentFrames } from './components/sections/RecentFrames'
+import { BeforeAfter } from './components/sections/BeforeAfter'
+import { SoundDesign } from './components/sections/SoundDesign'
 import { Certificates } from './components/sections/Certificates'
 import { Process } from './components/sections/Process'
 import { Philosophy } from './components/sections/Philosophy'
@@ -38,6 +40,8 @@ export function App() {
         <Showreel />
         <FullVideos />
         <RecentFrames />
+        <BeforeAfter />
+        <SoundDesign />
         <Certificates />
         <Process />
         <Philosophy />

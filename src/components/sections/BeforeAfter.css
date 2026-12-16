@@ -1,0 +1,141 @@
+.ba__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 2.2vw, 34px);
+}
+
+/* The middle still hangs lower, like prints pinned to a wall by hand. */
+.ba__cell:nth-child(2) {
+  margin-top: clamp(24px, 4vw, 72px);
+}
+
+.ba__stage {
+  --seam: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  transition: border-color var(--dur-fast) ease;
+}
+
+.ba__stage:hover,
+.ba__stage:focus-within {
+  border-color: var(--c-accent-line);
+}
+
+/* The tile already sits in a frame; drop its own radius. The caption below
+   states the runtime, so the badge inside the still would only repeat it. */
+.ba__tile {
+  border: 0;
+  border-radius: 0;
+}
+
+.ba__tile .video-tile__duration {
+  display: none;
+}
+
+/* A centred badge would sit exactly where the seam crosses, so the play control
+   stays small and keeps to the corner, out of the comparison's way. */
+.ba__tile .video-tile__hit {
+  place-items: end;
+  padding: 12px;
+}
+
+.ba__tile .video-tile__play {
+  width: 36px;
+  height: 36px;
+}
+
+/* Raw footage: the same still, drained to flat grade and clipped to the seam.
+   Sits in the tile's overlay slot, so the play badge paints over it. */
+.ba__before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.92) contrast(0.92);
+  clip-path: inset(0 calc(100% - var(--seam)) 0 0);
+  transition:
+    clip-path 80ms linear,
+    opacity var(--dur-med) ease;
+  pointer-events: none;
+}
+
+/* The seam itself: a playhead-like hairline, no handle to sit on the still. */
+.ba__seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--seam);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--c-accent-hot);
+  box-shadow: 0 0 14px rgb(255 42 20 / 0.5);
+  transition: left 80ms linear;
+  pointer-events: none;
+}
+
+/* Once the player opens it covers the still, so the comparison steps aside. */
+.ba__stage:has(.is-active) .ba__before,
+.ba__stage:has(.is-active) .ba__seam {
+  opacity: 0;
+}
+
+.ba__caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 15px;
+}
+
+.ba__index {
+  color: var(--c-accent-hot);
+  font-size: var(--t-micro);
+  letter-spacing: 0.18em;
+}
+
+.ba__title {
+  margin-top: 6px;
+  font-family: var(--f-display);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-size-adjust: var(--display-adjust);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ba__hint {
+  margin-top: clamp(22px, 2.6vw, 34px);
+  padding-top: clamp(14px, 1.6vw, 20px);
+  border-top: 1px solid var(--c-line);
+  color: var(--c-faint);
+  font-size: var(--t-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .ba__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .ba__cell:nth-child(2) {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ba__before,
+  .ba__seam {
+    transition: none;
+  }
+}

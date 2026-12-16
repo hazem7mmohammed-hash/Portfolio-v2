@@ -20,6 +20,14 @@
     filter var(--dur-med) ease;
 }
 
+/* Slot for a section's own visual: over the poster, under the controls and the player. */
+.video-tile__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
 /* Loads hidden behind the poster; width, height and scale are set by the tile
    so Drive always gets room to lay out its player (see FRAME_MIN_WIDTH). */
 .video-tile__frame {
