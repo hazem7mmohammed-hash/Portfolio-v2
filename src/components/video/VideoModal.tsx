@@ -9,6 +9,8 @@ import './VideoModal.css'
  * poster loader visible for a moment hides Drive's gray spinner flash.
  */
 const SETTLE_MS = 1600
+/** Drive's player needs ~400px width so its seek bar and controls aren't clipped on phones. */
+const FRAME_MIN_WIDTH = 400
 
 /**
  * Custom-themed player modal shared by all video tiles.
@@ -20,6 +22,8 @@ export function VideoModal() {
   const { copy } = useLang()
   const active = useActiveVideo()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
   const settleTimer = useRef(0)
 
@@ -37,6 +41,28 @@ export function VideoModal() {
     }
 
     return () => window.clearTimeout(settleTimer.current)
+  }, [active])
+
+  // Keep Drive's player unclipped on narrow phones by laying it out at FRAME_MIN_WIDTH and scaling to fit.
+  useEffect(() => {
+    const stage = stageRef.current
+    const frame = frameRef.current
+    if (!active || !stage || !frame) return
+
+    const fit = () => {
+      const w = stage.clientWidth
+      const h = stage.clientHeight
+      if (!w || !h) return
+      const scale = Math.min(1, w / FRAME_MIN_WIDTH)
+      frame.style.width = `${w / scale}px`
+      frame.style.height = `${h / scale}px`
+      frame.style.transform = scale < 1 ? `scale(${scale})` : ''
+    }
+
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(stage)
+    return () => observer.disconnect()
   }, [active])
 
   const close = () => videoStore.release()
@@ -72,7 +98,7 @@ export function VideoModal() {
             </button>
           </header>
 
-          <div className="video-dialog__stage">
+          <div className="video-dialog__stage" ref={stageRef}>
             <div className={`video-dialog__cover${ready ? ' is-ready' : ''}`} aria-hidden={ready}>
               <img
                 className="video-dialog__poster"
@@ -88,6 +114,7 @@ export function VideoModal() {
 
             <iframe
               key={active.video.id}
+              ref={frameRef}
               className={`video-dialog__frame${ready ? ' is-ready' : ''}`}
               src={drivePreviewUrl(active.video.driveId)}
               title={active.title}
