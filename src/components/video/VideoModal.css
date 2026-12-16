@@ -5,6 +5,7 @@
   margin: auto;
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: contain;
   border: 1px solid var(--c-line-strong);
   border-radius: var(--radius-sm);
   background: #070304;
@@ -88,9 +89,8 @@
 
 .video-dialog__stage {
   position: relative;
-  width: 100%;
+  width: min(100%, calc((92svh - 62px) * 9 / 16));
   aspect-ratio: 9 / 16;
-  max-height: calc(92svh - 62px);
   margin-inline: auto;
   overflow: hidden;
   background: #050505;
