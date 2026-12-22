@@ -82,6 +82,8 @@ let heading = 1
 let touching = false
 let glide: gsap.core.Tween | null = null
 let relayout = 0
+/** The measurements the page is laid out for. */
+let laidOut = ''
 let current: Frame = { from: 0, to: 0, passage: 0, eased: 0, hold: 0 }
 
 /** Runs alongside the camera. Called once right away. */
@@ -107,23 +109,38 @@ export function openAt(section: HTMLElement) {
 function layout() {
   relayout = 0
   if (!rooms.length) return
+  const height = rooms[0].stage.clientHeight
+  const sizes = rooms.map((room) => {
+    // Taller than the screen (small phones): the room pans while it holds.
+    const overflow = Math.max(0, room.body.offsetHeight - room.stage.clientHeight)
+    const wanted = room.hold()
+    const length = typeof wanted === 'string' ? parseFloat(wanted) : wanted * height
+    return { overflow, length: Math.round(Math.max(length, overflow * 1.2)) }
+  })
+  const measured = JSON.stringify([height, sizes])
+  // A phone's address bar came or went: nothing moved, so a swipe is not interrupted.
+  if (measured === laidOut) {
+    rooms.forEach((room) => {
+      room.shown = ''
+    })
+    render()
+    return
+  }
+  laidOut = measured
   const place = rememberPlace()
-  screen = rooms[0].stage.clientHeight
+  screen = height
   passage = Math.round(screen * (hasFinePointer() ? 1.15 : 0.9))
   let open = 0
   rooms.forEach((room, index) => {
     const isLast = index === rooms.length - 1
-    // Taller than the screen (small phones): the room pans while it holds.
-    room.overflow = Math.max(0, room.body.offsetHeight - screen)
-    const wanted = room.hold()
-    const length = typeof wanted === 'string' ? parseFloat(wanted) : wanted * screen
-    room.length = Math.round(Math.max(length, room.overflow * 1.2))
+    Object.assign(room, sizes[index])
     room.openAt = open
     // A screen of slack on both sides: a fast scroll never catches a stage while it is loose.
     // Except at the end, where the page has to stop with the last room.
     const before = index ? screen + passage : 0
     const after = isLast ? 0 : index === rooms.length - 2 ? passage : passage + screen
-    room.track.style.height = `${screen + before + room.length + after}px`
+    // The last one ends with the largest the screen gets: its place is in reach with or without an address bar.
+    room.track.style.height = isLast ? `calc(${before + room.length}px + 100lvh)` : `${screen + before + room.length + after}px`
     room.track.style.marginTop = index ? `${-(passage + (isLast ? 2 : 3) * screen)}px` : ''
     room.track.style.scrollMarginTop = `${-before}px`
     room.shown = ''
@@ -402,10 +419,12 @@ export function addRoom(room: Room) {
   const placed: Placed = { ...room, openAt: 0, length: 0, overflow: 0, shown: '' }
   rooms.push(placed)
   rooms.sort((a, b) => (a.track.compareDocumentPosition(b.track) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  laidOut = ''
   resized.observe(room.body)
   resized.observe(room.stage)
   requestLayout()
   return () => {
+    laidOut = ''
     rooms.splice(rooms.indexOf(placed), 1)
     resized.unobserve(room.body)
     resized.unobserve(room.stage)

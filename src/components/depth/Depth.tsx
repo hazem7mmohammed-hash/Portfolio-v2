@@ -49,8 +49,8 @@ export function Depth({ id, className, labelledBy, label, hold = 0.6, first = fa
   }, [first, flood])
 
   return (
-    <section id={id} ref={trackRef} className="depth" aria-labelledby={labelledBy} aria-label={label} {...data}>
-      <div className={flood ? 'depth__stage depth__stage--flood' : 'depth__stage'} ref={stageRef}>
+    <section id={id} ref={trackRef} className={flood ? 'depth depth--flood' : 'depth'} aria-labelledby={labelledBy} aria-label={label} {...data}>
+      <div className="depth__stage" ref={stageRef}>
         {!first && (
           <svg className="depth__portal" ref={portalRef} aria-hidden="true">
             <path className="depth__band" />

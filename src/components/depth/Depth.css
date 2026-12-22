@@ -55,15 +55,27 @@ html[data-depth] .depth[data-here] .depth__body {
   fill: #070203;
 }
 
-html[data-depth] .depth__stage--flood {
+.depth__flood {
+  position: absolute;
+  inset: 0;
+  background: var(--c-accent);
+}
+
+/*
+ * The last room is as tall as the screen is right now, with or without a phone's
+ * address bar. Its red reaches under the bar, but never makes the page longer.
+ */
+html[data-depth] .depth--flood {
+  overflow: clip;
+}
+
+html[data-depth] .depth--flood .depth__stage {
+  height: 100dvh;
   overflow-y: visible;
 }
 
-/* Taller than the stage: a phone's address bar can slide away under it. */
-.depth__flood {
-  position: absolute;
-  inset: 0 0 calc(100svh - 100lvh);
-  background: var(--c-accent);
+html[data-depth] .depth--flood .depth__flood {
+  bottom: calc(100dvh - 100lvh);
 }
 
 html[data-depth] .depth:not([data-inside]) .depth__flood {

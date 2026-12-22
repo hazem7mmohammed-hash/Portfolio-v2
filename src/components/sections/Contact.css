@@ -3,11 +3,17 @@
   color: #fff;
 }
 
+/* The end is the end: no bounce past it. */
+html[data-on-red] {
+  overscroll-behavior-y: none;
+}
+
 .finale__field {
   position: relative;
   display: flex;
-  height: 100svh;
-  min-height: 620px;
+  /* Never taller than the screen: the page ends here. */
+  height: 100dvh;
+  min-height: 300px;
   flex-direction: column;
   padding: clamp(28px, 5svh, 56px) var(--gutter) clamp(20px, 3svh, 32px);
 }
@@ -204,7 +210,9 @@
     inset-inline-end: 64px;
     display: block;
   }
+}
 
+@media (max-width: 900px) and (max-aspect-ratio: 5/4) {
   .finale__title {
     /* "TOGETHER" runs from margin to margin. */
     font-size: min(17.9vw, 15svh);
@@ -229,21 +237,22 @@
   }
 
   .finale__whatsapp {
-    height: 68px;
+    /* Lower on small phones, so his face stays in sight. */
+    height: clamp(56px, 10.2svh, 68px);
     gap: 12px;
-    padding-inline: 20px;
-    font-size: min(1.25rem, 4.7vw);
+    padding-inline: clamp(14px, 4.6vw, 20px);
+    font-size: min(1.25rem, 4.4vw);
     white-space: nowrap;
   }
 
   .finale__mail {
-    height: 58px;
+    height: clamp(48px, 8.7svh, 58px);
   }
 
   .finale__mail a {
     gap: 10px;
     padding-inline: 20px 0;
-    font-size: min(1.0625rem, 3.95vw);
+    font-size: min(1.0625rem, 3.6vw);
   }
 
   .finale__mail button {
@@ -255,7 +264,7 @@
   }
 
   .finale__links a {
-    height: 54px;
+    height: clamp(46px, 8.1svh, 54px);
     gap: 8px;
     padding-inline: 6px;
     border: 0;
@@ -272,5 +281,128 @@
   .finale__credits {
     justify-content: space-between;
     margin-top: 14px;
+  }
+}
+
+/* ---------- A low window: the same page, with smaller buttons ---------- */
+
+@media (min-aspect-ratio: 5/4) and (max-height: 640px) {
+  .finale__reach {
+    gap: 10px;
+  }
+
+  .finale__whatsapp {
+    height: 56px;
+    font-size: 1.25rem;
+  }
+
+  .finale__perch {
+    top: 28px;
+  }
+
+  .finale__mail {
+    height: 46px;
+  }
+
+  .finale__links a {
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  .finale__credits {
+    margin-top: 10px;
+  }
+}
+
+/* ---------- A phone on its side: words, him, buttons, next to each other ---------- */
+
+@media (min-aspect-ratio: 5/4) and (max-height: 500px) {
+  .finale__field {
+    padding-block: 20px 14px;
+  }
+
+  .finale__title {
+    font-size: 15svh;
+  }
+
+  :lang(ar) .finale__title {
+    font-size: 19svh;
+  }
+
+  .finale__perch {
+    display: none;
+  }
+
+  .finale__perch--phone {
+    top: 30svh;
+    inset-inline-end: 72px;
+    display: block;
+  }
+
+  .finale__portrait {
+    inset-inline-end: calc(var(--gutter) + min(320px, 50vw) - 100px);
+    height: 84svh;
+  }
+
+  .finale__reach {
+    position: absolute;
+    inset-inline-end: var(--gutter);
+    bottom: 14px;
+    width: min(320px, 50vw);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .finale__whatsapp {
+    height: 54px;
+    gap: 10px;
+    padding-inline: 16px;
+    font-size: min(1rem, 2.4vw);
+    white-space: nowrap;
+  }
+
+  .finale__logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .finale__mail {
+    height: 46px;
+  }
+
+  .finale__mail a {
+    gap: 8px;
+    padding-inline: 16px 0;
+    font-size: min(0.875rem, 2vw);
+  }
+
+  .finale__mail button {
+    width: 44px;
+    padding-inline-end: 6px;
+  }
+
+  .finale__links {
+    gap: 6px;
+  }
+
+  .finale__links a {
+    height: 44px;
+    gap: 5px;
+    padding-inline: 4px;
+    border: 0;
+    background: rgb(5 5 5 / 0.86);
+    font-size: min(0.8125rem, 1.8vw);
+    white-space: nowrap;
+  }
+
+  .finale__links svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .finale__credits {
+    flex-direction: column;
+    gap: 0;
+    margin-top: auto;
   }
 }
