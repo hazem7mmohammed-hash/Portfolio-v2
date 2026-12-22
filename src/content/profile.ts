@@ -26,11 +26,11 @@ export const PORTRAITS = {
   },
 } as const
 
-/** The film studio he stands in, rendered in two layers that share one camera (see Hero.css). */
+/** The empty film studio, in focus for the opening frame and out of focus behind the rest. What stands in it: studio/pieces.ts. */
 export const STUDIO = {
-  room: asset('hero/studio.webp'),
-  roomSet: `${asset('hero/studio-1200.webp')} 1200w, ${asset('hero/studio.webp')} 2000w`,
-  gear: asset('hero/gear.webp'),
+  room: asset('studio/room.webp'),
+  roomSet: `${asset('studio/room-1200.webp')} 1200w, ${asset('studio/room.webp')} 2000w`,
+  soft: asset('studio/room-soft.webp'),
 } as const
 
 export const TOOLS = [

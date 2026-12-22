@@ -1,5 +1,6 @@
 import { RECENT_FRAMES } from '../../content/media'
 import { useLang } from '../../i18n'
+import { Depth } from '../depth/Depth'
 import { SectionHeader } from '../ui/SectionHeader'
 import { ClipRow } from '../video/ClipRow'
 
@@ -7,11 +8,11 @@ import { ClipRow } from '../video/ClipRow'
 export function RecentFrames() {
   const { copy } = useLang()
   return (
-    <section id="recent" className="section" aria-labelledby="recent-title">
+    <Depth id="recent" labelledBy="recent-title">
       <div className="shell clip-stage">
         <SectionHeader id="recent-title" title={copy.recent.title} />
         <ClipRow videos={RECENT_FRAMES} />
       </div>
-    </section>
+    </Depth>
   )
 }

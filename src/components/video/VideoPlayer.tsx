@@ -79,13 +79,6 @@ export function VideoPlayer() {
           {/* The room takes on the colour of what is playing. */}
           <img className="player__light" key={`light-${video.id}`} src={video.poster} alt="" aria-hidden="true" />
 
-          <header className="player__info">
-            <h2 className="player__title">{video.title[lang]}</h2>
-            <p className="player__time" dir="ltr">
-              {video.duration}
-            </p>
-          </header>
-
           <Screen key={video.id} video={video} title={video.title[lang]} loading={copy.video.loading} />
 
           {set.length > 1 && (

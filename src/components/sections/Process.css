@@ -4,18 +4,26 @@
   gap: clamp(32px, 6vw, 96px);
 }
 
-/* The title stays beside the steps while they go by. */
+/* The title stands beside the steps. */
 .process__shell .section-header {
-  position: sticky;
-  top: 16svh;
   align-self: start;
   margin: 0;
 }
 
 .process {
   --drawn: 1;
-  --icon: clamp(64px, 5.4vw, 92px);
+  --icon: clamp(56px, min(5.4vw, 9.4svh), 92px);
+  --step: clamp(1.5rem, min(2.6vw, 4.4svh), 2.5rem);
   position: relative;
+}
+
+/* Where the line has got to: the star rides on it. */
+.process__head {
+  position: absolute;
+  top: calc(var(--drawn) * (100% - 24px));
+  inset-inline-start: -34px;
+  width: 0;
+  height: 0;
 }
 
 /* The line coming down, through the middle of the icons. */
@@ -35,7 +43,7 @@
   display: grid;
   grid-template-columns: var(--icon) minmax(0, 1fr);
   gap: clamp(20px, 2.6vw, 44px);
-  padding-bottom: clamp(40px, 8svh, 80px);
+  padding-bottom: clamp(20px, 4.6svh, 56px);
 }
 
 .process__icon {
@@ -59,7 +67,7 @@
 }
 
 .process__step > div {
-  padding-top: calc(var(--icon) / 2 - 0.62 * clamp(1.75rem, 3vw, 2.75rem));
+  padding-top: calc(var(--icon) / 2 - 0.62 * var(--step));
   opacity: 0.3;
   transition: opacity 420ms ease;
 }
@@ -70,7 +78,7 @@
   scale: 1;
 }
 
-.process__step:last-child {
+.process__step:nth-last-child(2) {
   padding-bottom: 0;
 }
 
@@ -79,7 +87,7 @@
 }
 
 .process__title {
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-size: var(--step);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -90,10 +98,10 @@
 
 .process__body {
   max-width: 34em;
-  margin-top: 10px;
+  margin-top: 6px;
   color: var(--c-ink-soft);
-  font-size: clamp(1.0625rem, 1.4vw, 1.3rem);
-  line-height: 1.6;
+  font-size: clamp(1rem, min(1.3vw, 2.3svh), 1.25rem);
+  line-height: 1.5;
 }
 
 :lang(ar) .process__body {
@@ -101,12 +109,14 @@
 }
 
 @media (max-width: 900px) {
-  .process__shell {
-    grid-template-columns: minmax(0, 1fr);
+  /* No room beside the line: the star stays by the title. */
+  .process__head {
+    display: none;
   }
 
-  .process__shell .section-header {
-    position: static;
+  .process__shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px;
   }
 
   .process__step {

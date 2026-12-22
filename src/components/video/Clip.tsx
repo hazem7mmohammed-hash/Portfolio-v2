@@ -12,17 +12,13 @@ interface ClipProps {
   children?: ReactNode
 }
 
-/** A clip, the same everywhere on the page: the frame, then its title and runtime under it. */
+/** A clip, the same everywhere on the page. Its name is only spoken, by screen readers. */
 export function Clip({ video, title, live = true, children }: ClipProps) {
   return (
     <article className="clip" data-live={live || undefined}>
       <VideoTile video={video} title={title}>
         {children}
       </VideoTile>
-      <div className="clip__foot">
-        <h3 className="clip__title">{title}</h3>
-        <p className="clip__time">{video.duration}</p>
-      </div>
     </article>
   )
 }

@@ -1,8 +1,8 @@
 import { useRef } from 'react'
 import { PROCESS } from '../../content/copy'
 import { useLang } from '../../i18n'
-import { prefersReducedMotion } from '../../lib/env'
-import { gsap, useGSAP } from '../../lib/gsap'
+import type { Travel } from '../../lib/depth'
+import { Depth } from '../depth/Depth'
 import { IconDeliver, IconDiscover, IconEdit, IconPlan, IconRefine } from '../ui/icons'
 import { SectionHeader } from '../ui/SectionHeader'
 import './Process.css'
@@ -14,36 +14,18 @@ export function Process() {
   const { copy, lang } = useLang()
   const listRef = useRef<HTMLOListElement>(null)
 
-  useGSAP(
-    () => {
-      const list = listRef.current
-      if (!list || prefersReducedMotion()) return
-      const steps = Array.from(list.children) as HTMLElement[]
-      steps.forEach((step) => delete step.dataset.lit)
-      gsap.fromTo(
-        list,
-        { '--drawn': 0 },
-        {
-          '--drawn': 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: list,
-            start: 'top 70%',
-            end: 'bottom 62%',
-            scrub: 0.4,
-          },
-          onUpdate() {
-            const drawn = this.progress() * list.offsetHeight
-            steps.forEach((step) => step.toggleAttribute('data-lit', drawn > step.offsetTop))
-          },
-        },
-      )
-    },
-    { scope: listRef },
-  )
+  // The line comes down as the room arrives and goes on while it holds.
+  const onTravel = ({ enter, hold }: Travel) => {
+    const list = listRef.current
+    if (!list) return
+    const drawn = Math.max(0, (enter - 0.7) / 0.3) * 0.12 + Math.min(1, hold / 0.86) * 0.88
+    list.style.setProperty('--drawn', drawn.toFixed(4))
+    const reached = drawn * list.offsetHeight
+    for (const step of Array.from(list.children) as HTMLElement[]) step.toggleAttribute('data-lit', reached > step.offsetTop)
+  }
 
   return (
-    <section id="process" className="section" aria-labelledby="process-title">
+    <Depth id="process" labelledBy="process-title" hold={1.4} onTravel={onTravel}>
       <div className="shell process__shell">
         <SectionHeader id="process-title" title={copy.process.title} />
         <ol className="process" ref={listRef}>
@@ -61,8 +43,9 @@ export function Process() {
               </li>
             )
           })}
+          <li className="process__head" data-perch="lead" aria-hidden="true" />
         </ol>
       </div>
-    </section>
+    </Depth>
   )
 }

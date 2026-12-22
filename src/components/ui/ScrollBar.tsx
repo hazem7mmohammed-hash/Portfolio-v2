@@ -2,11 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useLang } from '../../i18n'
 import { hasFinePointer } from '../../lib/env'
-import { STAR_PATH } from './icons'
+import { openAt, travelTo } from '../../lib/depth'
 import './ScrollBar.css'
-
-/** Degrees the star turns per pixel scrolled. */
-const SPIN = 0.18
 
 interface Mark {
   id: string
@@ -15,9 +12,6 @@ interface Mark {
   at: number
 }
 
-/** Pinned sections sit inside a taller box that GSAP adds: that box is where they really start. */
-const topOf = (section: HTMLElement) => (section.closest('.pin-spacer') ?? section).getBoundingClientRect().top + window.scrollY
-
 const nameOf = (section: HTMLElement) =>
   section.getAttribute('aria-label') ??
   document.getElementById(section.getAttribute('aria-labelledby') ?? '')?.getAttribute('aria-label') ??
@@ -25,9 +19,9 @@ const nameOf = (section: HTMLElement) =>
   ''
 
 /**
- * The page's red line, running down the edge of the screen: Hazem's star draws
- * it as you scroll, turning as it goes. Drag the star, or click anywhere on the
- * line; pointing at it names the sections along the way. Only with a mouse:
+ * The page's red line, running down the edge of the screen. The star that used
+ * to ride on it now walks through the page (see Mascot). Drag the knob, or click
+ * anywhere on the line; pointing at it names the sections along the way. Only with a mouse:
  * touch screens keep their own. The native bar is hidden only once this one is
  * running, so without JavaScript the page still scrolls normally.
  */
@@ -37,7 +31,6 @@ export function ScrollBar() {
   const trackRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
   const thumbRef = useRef<HTMLDivElement>(null)
-  const starRef = useRef<SVGSVGElement>(null)
   // Set by the effect; read by the pointer handlers.
   const geometry = useRef({ max: 0, length: 0 })
   const [marks, setMarks] = useState<Mark[]>([])
@@ -47,8 +40,7 @@ export function ScrollBar() {
     const track = trackRef.current
     const line = lineRef.current
     const thumb = thumbRef.current
-    const star = starRef.current
-    if (!root || !track || !line || !thumb || !star || !hasFinePointer()) return
+    if (!root || !track || !line || !thumb || !hasFinePointer()) return
 
     const html = document.documentElement
     html.dataset.scrollbar = ''
@@ -63,7 +55,6 @@ export function ScrollBar() {
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       thumb.style.transform = `translate3d(0, ${(length * progress).toFixed(1)}px, 0)`
       line.style.transform = `scaleY(${progress.toFixed(4)})`
-      star.style.rotate = `${(window.scrollY * SPIN).toFixed(1)}deg`
     }
 
     const schedule = () => {
@@ -81,7 +72,7 @@ export function ScrollBar() {
         const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id]'))
         setMarks(
           sections
-            .map((section) => ({ id: section.id, name: nameOf(section), at: max ? Math.min(1, Math.max(0, topOf(section) / max)) : 0 }))
+            .map((section) => ({ id: section.id, name: nameOf(section), at: max ? Math.min(1, Math.max(0, openAt(section) / max)) : 0 }))
             // A sentence is not a name: the philosophy speaks for itself.
             .filter((mark) => mark.name && mark.name.length < 32),
         )
@@ -105,7 +96,7 @@ export function ScrollBar() {
     }
   }, [lang])
 
-  /** Drag the star: the page follows the pointer one to one along the line. */
+  /** Drag the knob: the page follows the pointer one to one along the line. */
   const grab = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
     event.preventDefault()
@@ -132,7 +123,7 @@ export function ScrollBar() {
     thumb.addEventListener('pointercancel', release)
   }
 
-  const glide = (at: number) => window.scrollTo({ top: Math.round(at * geometry.current.max), behavior: 'smooth' })
+  const glide = (at: number) => travelTo(at * geometry.current.max)
 
   /** Click the line: glide there. */
   const jump = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -159,11 +150,7 @@ export function ScrollBar() {
             {mark.name}
           </button>
         ))}
-        <div ref={thumbRef} className="scrollbar__thumb" onPointerDown={grab}>
-          <svg ref={starRef} viewBox="0 0 24 24" width="30" height="30">
-            <path d={STAR_PATH} />
-          </svg>
-        </div>
+        <div ref={thumbRef} className="scrollbar__thumb" onPointerDown={grab} />
       </div>
     </div>
   )

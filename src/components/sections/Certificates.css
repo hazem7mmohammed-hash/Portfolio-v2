@@ -1,14 +1,12 @@
 .certs {
   --card: min(40vw, 86svh, 760px);
   position: relative;
-  overflow: clip;
 }
 
-/* ---------- The stage stays put: the word, and him in front of it ---------- */
+/* ---------- The word, and him in front of it ---------- */
 
 .certs__stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100svh;
   overflow: hidden;
 }
@@ -49,26 +47,48 @@
   mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
 }
 
-/* ---------- The certificates, one screen each ---------- */
+/* ---------- The certificates: all in the same place, one after the other ---------- */
 
 .certs__list {
-  position: relative;
-  padding: 0 var(--gutter);
-  margin-top: -46svh;
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
 .certs__item {
+  --inward: calc(1 * var(--dir));
+  position: absolute;
+  inset: 0;
   display: flex;
-  min-height: 120svh;
   align-items: center;
+  padding: 0 calc(var(--gutter) + 1vw);
 }
 
 .certs__item:nth-child(even) {
+  --inward: calc(-1 * var(--dir));
   justify-content: flex-end;
 }
 
+/* The star waits by his shoulder, then on the corner of whatever is up. */
+.certs__perch,
+.certs__corner {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.certs__perch {
+  bottom: 37svh;
+  left: 61.5vw;
+}
+
+.certs__corner {
+  top: 0;
+  inset-inline-end: 0;
+}
+
 .certs__entry {
+  position: relative;
   width: var(--card);
 }
 
@@ -189,39 +209,39 @@
   background: var(--c-accent);
 }
 
-/* ---------- Phones: him and the word on top, the certificates below, as wide as the screen ---------- */
+/* ---------- Phones: him and the word on top, the certificate below, as wide as the screen ---------- */
 
 @media (max-width: 900px) {
   .certs {
-    --card: 100%;
-  }
-
-  .certs__stage {
-    position: relative;
-    height: 74svh;
+    --card: min(100%, 62svh);
   }
 
   .certs__word {
-    inset-block-start: 2svh;
+    inset-block-start: 6svh;
   }
 
   .certs[data-side] .certs__him {
     translate: none;
   }
 
+  .certs__portrait {
+    bottom: 30svh;
+  }
+
   .certs__him img {
-    height: 94%;
+    height: 88%;
   }
 
-  .certs__list {
-    display: grid;
-    gap: 56px;
-    padding-bottom: 72px;
-    margin-top: -15svh;
+  .certs__item,
+  .certs__item:nth-child(even) {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 var(--gutter) 4svh;
   }
 
-  .certs__item {
-    min-height: 0;
+  .certs__perch {
+    bottom: 56svh;
+    left: 82vw;
   }
 
   .cert-card {
@@ -244,7 +264,22 @@
   }
 
   .certs__caption {
-    margin-top: 22px;
-    font-size: 1.1875rem;
+    margin-top: 16px;
+    font-size: 1.125rem;
+  }
+}
+
+/* Without motion they stand under one another. */
+@media (prefers-reduced-motion: reduce) {
+  .certs__list {
+    position: relative;
+    display: grid;
+    gap: 72px;
+    padding-block: 72px;
+  }
+
+  .certs__item {
+    position: relative;
+    inset: auto;
   }
 }

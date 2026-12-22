@@ -9,6 +9,8 @@
 }
 
 .fog__canvas {
+  position: absolute;
+  inset: 0 0 auto;
   display: block;
   width: 100%;
   /* Three depths stand under one another; the page shows the first. */
@@ -23,9 +25,7 @@
 
 /* No WebGL (or the context was lost): a static haze stands in for the shader. */
 .fog[data-fallback] {
-  background:
-    radial-gradient(ellipse 70% 45% at 50% 100%, rgb(160 10 8 / 0.2), transparent 70%),
-    var(--c-bg);
+  background: var(--c-bg);
 }
 
 .fog[data-fallback] .fog__canvas {

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { useLang } from './i18n'
-import { ScrollTrigger } from './lib/gsap'
+import { measureDepth } from './lib/depth'
 import { Fog } from './components/fog/Fog'
 import { Hero } from './components/hero/Hero'
+import { Mascot } from './components/mascot/Mascot'
 import { LangToggle } from './components/ui/LangToggle'
 import { ScrollBar } from './components/ui/ScrollBar'
 import { VideoPlayer } from './components/video/VideoPlayer'
@@ -20,11 +21,11 @@ export function App() {
   const { lang } = useLang()
 
   // Text length changes with the language (and once web fonts land), which moves
-  // every section below the hero. Re-measure the pinned scroll triggers then.
+  // everything that measured itself. Lay the rooms out again then.
   useEffect(() => {
     let cancelled = false
     void document.fonts.ready.then(() => {
-      if (!cancelled) ScrollTrigger.refresh()
+      if (!cancelled) measureDepth()
     })
     return () => {
       cancelled = true
@@ -36,6 +37,7 @@ export function App() {
       <Fog />
       <LangToggle />
       <ScrollBar />
+      <Mascot />
       <VideoPlayer />
       {/* A new language is a new layout, mirrored: everything that measured itself starts over. */}
       <main key={lang} className="site">

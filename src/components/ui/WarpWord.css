@@ -1,0 +1,8 @@
+.warp-word {
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  /* Sinks into the dark towards its foot, like the English word. */
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 108%);
+}

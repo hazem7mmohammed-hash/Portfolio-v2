@@ -20,10 +20,6 @@ import {
   ZoomInAreaIcon,
 } from '@hugeicons/core-free-icons'
 
-/** The four-pointed star: Hazem's mark, in the hero's ring, the scrollbar and the browser tab. */
-export const STAR_PATH =
-  'M12 0c.72 6.37 5.63 11.28 12 12-6.37.72-11.28 5.63-12 12-.72-6.37-5.63-11.28-12-12C6.37 11.28 11.28 6.37 12 0Z'
-
 type IconProps = Omit<HugeiconsIconProps, 'icon'>
 
 /** Every icon on the site comes from Hugeicons' free set, drawn with the same line. */

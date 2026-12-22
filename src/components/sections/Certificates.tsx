@@ -1,27 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { CERTIFICATES } from '../../content/certificates'
 import { PORTRAITS } from '../../content/profile'
 import { useKineticWord } from '../../hooks/useKineticWord'
 import { usePointerParallax } from '../../hooks/usePointerParallax'
 import { useLang } from '../../i18n'
-import { prefersReducedMotion } from '../../lib/env'
-import { gsap, useGSAP } from '../../lib/gsap'
+import type { Travel } from '../../lib/depth'
 import { splitWord } from '../../lib/letters'
-import { observe } from '../../lib/observe'
+import { Depth } from '../depth/Depth'
 import { IconArrow, IconClose, IconZoom } from '../ui/icons'
+import { WarpWord } from '../ui/WarpWord'
 import './Certificates.css'
 
 const blockContextMenu = (event: MouseEvent) => event.preventDefault()
 
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+/** Room the giant word leaves for him and the certificates, in px. */
+const CLEAR = 430
+
 /**
- * Hazem stands in front of the word while his certificates come up past him,
- * one side and then the other. He steps aside for each: it gets half the
- * screen, large enough to read, and never covers him or another certificate.
+ * Hazem stands in front of the word while his certificates fly up to you, one
+ * side and then the other, and on past you. He steps aside for each: it gets
+ * half the screen, large enough to read, and never covers him or another one.
  */
 export function Certificates() {
   const { copy, lang, dir } = useLang()
-  const sectionRef = useRef<HTMLElement>(null)
+  const sectionRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const wordRef = useRef<HTMLSpanElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
@@ -32,43 +39,32 @@ export function Certificates() {
   const cert = CERTIFICATES[open]
   const word = copy.certificates.title
 
-  useKineticWord(stageRef, wordRef, '--word-size', { tallest: dir === 1 ? 2.1 : 1.2, clear: 430 })
+  useKineticWord(stageRef, wordRef, '--word-size', { tallest: 2.1, clear: CLEAR })
   usePointerParallax(sectionRef)
 
-  useEffect(() => {
-    const items = Array.from(listRef.current?.children ?? [])
-    const stops = items.map((item, index) =>
-      observe(
-        item,
-        (entry) => {
-          if (entry.isIntersecting) setCurrent(index)
-          // Back above the first one: he returns to the centre.
-          else if (index === 0 && entry.boundingClientRect.top > 0) setCurrent(-1)
-        },
-        { rootMargin: '-52% 0px -47% 0px' },
-      ),
-    )
-    return () => stops.forEach((stop) => stop())
-  }, [])
-
-  useGSAP(
-    () => {
-      const stage = stageRef.current
-      if (!stage || prefersReducedMotion()) return
-      const arrive = { trigger: stage, start: 'top 85%', end: 'top 15%', scrub: 0.6 }
-      gsap.fromTo('.certs__word', { yPercent: 30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: arrive })
-      gsap.fromTo('.certs__portrait', { y: 120, autoAlpha: 0 }, { y: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: arrive })
-      gsap.utils.toArray<HTMLElement>('.certs__item').forEach((item, index) => {
-        const side = index % 2 === 0 ? -dir : dir
-        gsap.fromTo(
-          item.firstElementChild,
-          { xPercent: 26 * side, rotation: 9 * side },
-          { xPercent: 0, rotation: 0, ease: 'power2.out', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top 42%', scrub: 0.5 } },
-        )
-      })
-    },
-    { scope: sectionRef },
-  )
+  // While the room holds, the certificates come from far away, stay to be read, and pass the camera.
+  const onTravel = ({ hold }: Travel) => {
+    const items = Array.from(listRef.current?.children ?? []) as HTMLElement[]
+    const along = hold * (items.length + 0.12) - 0.36
+    items.forEach((item, index) => {
+      const t = along - index
+      const coming = smooth(-0.36, 0.06, t)
+      // The last one stays until you leave the room.
+      const going = index < items.length - 1 ? smooth(0.68, 1, t) : 0
+      const shown = smooth(0.15, 0.8, coming) * (1 - smooth(0.1, 0.75, going))
+      const away = (1 - coming) * 46
+      const card = item.firstElementChild as HTMLElement
+      item.style.visibility = shown > 0.01 ? 'visible' : 'hidden'
+      item.toggleAttribute('data-perch-now', shown > 0.6)
+      card.style.opacity = shown < 1 ? Math.max(0.001, shown).toFixed(3) : ''
+      card.style.transform =
+        coming < 1 || going
+          ? `translateX(calc(var(--inward) * ${away.toFixed(2)}%)) scale(${((1 / (1 + 2.6 * (1 - coming))) * (1 + going * 0.9)).toFixed(4)})`
+          : ''
+    })
+    const next = Math.floor(along + 0.22)
+    setCurrent(along < -0.22 ? -1 : Math.min(items.length - 1, Math.max(0, next)))
+  }
 
   const show = (index: number) => {
     setOpen(index)
@@ -85,24 +81,26 @@ export function Certificates() {
   const close = () => dialogRef.current?.close()
 
   return (
-    <section
-      id="certificates"
-      className="certs"
-      ref={sectionRef}
-      data-side={current < 0 ? undefined : current % 2 === 0 ? 'start' : 'end'}
-      aria-labelledby="certificates-title"
-    >
+    <Depth id="certificates" labelledBy="certificates-title" hold={CERTIFICATES.length * 0.95} onTravel={onTravel}>
+      <div className="certs" ref={sectionRef} data-side={current < 0 ? undefined : current % 2 === 0 ? 'start' : 'end'}>
       <div className="certs__stage" ref={stageRef}>
         <h2 id="certificates-title" className="visually-hidden">
           {word}
         </h2>
-        <span className="kinetic-word certs__word" ref={wordRef} aria-hidden="true">
-          {splitWord(word).map((piece, i) => (
-            <span className="kinetic-word__char" key={i}>
-              <span className="kinetic-word__glyph">{piece}</span>
-            </span>
-          ))}
-        </span>
+        {dir === 1 ? (
+          <span className="kinetic-word certs__word" ref={wordRef} aria-hidden="true">
+            {splitWord(word).map((piece, i) => (
+              <span className="kinetic-word__char" key={i}>
+                <span className="kinetic-word__glyph">{piece}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <div className="certs__word">
+            <WarpWord word="certificates" tallest={1.25} clear={CLEAR} />
+          </div>
+        )}
+        <span className="certs__perch" data-perch />
 
         <div className="certs__portrait">
           <div className="certs__him">
@@ -158,6 +156,7 @@ export function Certificates() {
                 </span>
               </button>
               <p className="certs__caption">{item.caption[lang]}</p>
+              <span className="certs__corner" data-perch />
             </div>
           </li>
         ))}
@@ -186,6 +185,7 @@ export function Certificates() {
           </button>
         </div>
       </dialog>
-    </section>
+      </div>
+    </Depth>
   )
 }

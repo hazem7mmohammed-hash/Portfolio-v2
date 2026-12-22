@@ -1,7 +1,6 @@
 /* Title and clips share one screen: the title says which part you are looking at. */
 .compare {
   --row-max: 66svh;
-  padding-top: clamp(56px, 8svh, 96px);
 }
 
 .compare__title {
@@ -40,6 +39,15 @@
   content: '';
   scale: 0 1;
   transition: scale 420ms var(--ease-out);
+}
+
+/* The star hops to the side being shown. */
+.compare__perch {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  inset-inline-end: 14px;
+  width: 0;
+  height: 0;
 }
 
 .compare__title button[aria-pressed='true'] {
@@ -88,11 +96,11 @@
     color 420ms ease;
 }
 
-.compare[data-side='after'] .compare__marker {
+.compare [data-side='after'] .compare__marker {
   border-color: var(--c-accent);
 }
 
-.compare[data-side='after'] .compare__marker span {
+.compare [data-side='after'] .compare__marker span {
   background: var(--c-accent);
   color: #fff;
 }
@@ -104,6 +112,18 @@
     gap: 0.16em;
     margin: 0;
     font-size: min(5.1vw, 5.6rem);
+  }
+
+  /* One word under the other: it points at the word from the side. */
+  .compare__perch {
+    bottom: 52%;
+    inset-inline-end: auto;
+    inset-inline-start: -32px;
+  }
+
+  :lang(ar) .compare__perch {
+    inset-inline-start: auto;
+    inset-inline-end: -36px;
   }
 }
 

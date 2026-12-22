@@ -1,0 +1,80 @@
+.mascot {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toggle) - 2);
+  pointer-events: none;
+}
+
+.mascot__star {
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  width: 48px;
+  height: 48px;
+  color: color-mix(in srgb, var(--c-accent) var(--heat, 0%), #fff);
+  visibility: hidden;
+}
+
+.mascot__star[data-rests] {
+  pointer-events: auto;
+}
+
+/* Drawn again at every size: it grows a lot, and must never go soft. */
+.mascot__star svg {
+  overflow: visible;
+  transition: scale 260ms var(--ease-out);
+}
+
+.mascot__star:hover svg {
+  scale: 1.25;
+}
+
+.star__body {
+  fill: currentColor;
+  stroke: var(--rim, currentColor);
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  paint-order: stroke;
+}
+
+/* A red rim, so white never gets lost on paper. */
+.mascot__star,
+.showreel__head {
+  --rim: var(--c-accent);
+}
+
+.star__eyes {
+  fill: var(--eye, #140405);
+}
+
+.star__glint {
+  fill: var(--glint, #fff);
+}
+
+/* On the red of the last room it is black. */
+html[data-on-red] .mascot__star {
+  --eye: #fff;
+  --glint: #050505;
+  --rim: #050505;
+  color: #050505;
+}
+
+.mascot__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+  fill: var(--c-accent);
+  fill-rule: evenodd;
+}
+
+/* Beside a title, on its line. */
+.perch {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-inline-start: 0.2em;
+  vertical-align: 0;
+}

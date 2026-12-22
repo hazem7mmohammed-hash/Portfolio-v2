@@ -37,7 +37,6 @@
 
   --t-label: 0.75rem; /* 12px: the smallest text on the site */
   --t-body: 1rem;
-  --t-clip: clamp(1rem, 1.2vw, 1.15rem); /* clip titles */
   --t-title: clamp(2.4rem, 5vw, 5.4rem);
 
   --tracking-label: 0.08em;
@@ -46,7 +45,6 @@
   --dir: 1; /* 1 reads left to right, -1 right to left */
   --gutter: clamp(20px, 4vw, 56px);
   --shell: 1720px;
-  --section-pad: clamp(72px, 9vw, 128px);
   --radius: 6px;
 
   /* Motion */

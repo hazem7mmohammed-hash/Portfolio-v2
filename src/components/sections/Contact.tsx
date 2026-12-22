@@ -2,51 +2,28 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { PORTRAITS, PROFILE } from '../../content/profile'
 import type { Lang } from '../../content/types'
 import { useLang } from '../../i18n'
-import { prefersReducedMotion } from '../../lib/env'
-import { gsap, useGSAP } from '../../lib/gsap'
+import type { Travel } from '../../lib/depth'
+import { Depth } from '../depth/Depth'
 import { IconArrow, IconCheck, IconCopy, IconDocument, IconInstagram, IconLinkedIn, IconMail, IconWhatsApp } from '../ui/icons'
 import './Contact.css'
 
 /**
- * The last frame. The red line that has run through the page is drawn once
- * more, then opens until red fills the screen. The stroke across his eyes is
- * gone: he shows his face, turned towards the words and the ways to reach him.
+ * The last frame. The star that led the way grows until its red fills the
+ * screen, and this is the room inside it. The stroke across his eyes is gone: he shows his face, turned towards the words and the ways to reach him.
  */
 export function Contact() {
   const { copy, lang } = useLang()
   const c = copy.contact
-  const sectionRef = useRef<HTMLElement>(null)
-
-  useGSAP(
-    () => {
-      const section = sectionRef.current
-      if (!section || prefersReducedMotion()) return
-      gsap
-        .timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: section, start: 'top 78%', end: 'top 4%', scrub: 0.4 },
-        })
-        .fromTo(section, { '--draw': 0 }, { '--draw': 1, duration: 0.38, ease: 'power2.out' })
-        .fromTo(section, { '--open': 0 }, { '--open': 1, duration: 0.62, ease: 'power2.inOut' })
-        .fromTo('.finale__portrait', { yPercent: 14 }, { yPercent: 0, duration: 0.62, ease: 'power2.out' }, '<')
-    },
-    { scope: sectionRef },
-  )
+  const portraitRef = useRef<HTMLImageElement>(null)
 
   // The page's fixed controls are red: they switch to black while they sit on red.
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    const root = document.documentElement
-    const watcher = new IntersectionObserver(([entry]) => root.toggleAttribute('data-on-red', entry.isIntersecting), {
-      rootMargin: '-45% 0px -45% 0px',
-    })
-    watcher.observe(section)
-    return () => {
-      watcher.disconnect()
-      root.removeAttribute('data-on-red')
-    }
-  }, [])
+  const onTravel = ({ enter }: Travel) => {
+    document.documentElement.toggleAttribute('data-on-red', enter > 0.62)
+    const portrait = portraitRef.current
+    // He comes up a little after the words.
+    if (portrait) portrait.style.transform = enter < 1 ? `translateY(${((1 - enter) * 34).toFixed(2)}%)` : ''
+  }
+  useEffect(() => () => document.documentElement.removeAttribute('data-on-red'), [])
 
   const links = [
     { id: 'instagram', name: c.instagram, href: PROFILE.socials.instagram, Icon: IconInstagram },
@@ -55,8 +32,9 @@ export function Contact() {
   ]
 
   return (
-    <section id="contact" className="finale" ref={sectionRef} aria-labelledby="contact-title">
+    <Depth id="contact" className="finale" labelledBy="contact-title" hold={0} flood onTravel={onTravel}>
       <div className="finale__field">
+        <span className="finale__perch finale__perch--phone" data-perch />
         <h2 id="contact-title" className="finale__title">
           {c.title.map((line) => (
             <span key={line}>{line} </span>
@@ -64,6 +42,7 @@ export function Contact() {
         </h2>
 
         <img
+          ref={portraitRef}
           className="finale__portrait"
           src={PORTRAITS.footer.src}
           srcSet={PORTRAITS.footer.srcSet}
@@ -78,6 +57,7 @@ export function Contact() {
         />
 
         <div className="finale__reach">
+          <span className="finale__perch" data-perch />
           <a className="finale__whatsapp" href={PROFILE.socials.whatsapp} target="_blank" rel="noreferrer" aria-label={c.ctaLabel}>
             <IconWhatsApp className="finale__logo" size={38} />
             {c.cta}
@@ -103,7 +83,7 @@ export function Contact() {
           <LocalTime lang={lang} city={c.city} />
         </footer>
       </div>
-    </section>
+    </Depth>
   )
 }
 

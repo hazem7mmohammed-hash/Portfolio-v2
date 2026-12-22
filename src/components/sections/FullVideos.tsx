@@ -4,7 +4,8 @@ import { FULL_VIDEOS } from '../../content/media'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
 import { prefersReducedMotion } from '../../lib/env'
-import { observe } from '../../lib/observe'
+import type { Travel } from '../../lib/depth'
+import { Depth } from '../depth/Depth'
 import { IconArrow } from '../ui/icons'
 import { SectionHeader } from '../ui/SectionHeader'
 import { Clip } from '../video/Clip'
@@ -13,8 +14,8 @@ import './FullVideos.css'
 const AUTO_ADVANCE_MS = 4000
 const SWIPE_PX = 48
 const VISIBLE_RADIUS = 3
-/** Videos the wheel flips through before the page scrolls on. */
-const WHEEL_VIDEOS = 4
+/** Videos you scroll through before the page moves on. */
+const SCROLL_VIDEOS = 4
 
 function shuffle<T>(items: readonly T[]): T[] {
   const copy = [...items]
@@ -40,6 +41,7 @@ export function FullVideos() {
   const [active, setActive] = useState(0)
   const stageRef = useRef<HTMLDivElement>(null)
   const engagedRef = useRef(false)
+  const here = useRef(false)
   const swipeRef = useRef<{ x: number; swiped: boolean }>({ x: 0, swiped: false })
   const total = items.length
   const step = useCallback(
@@ -49,57 +51,44 @@ export function FullVideos() {
 
   // One interval for the lifetime of the section; it reads live conditions on each tick.
   useEffect(() => {
-    const stage = stageRef.current
-    if (!stage || prefersReducedMotion()) return
-    let inView = false
-    const stopObserving = observe(stage, (entry) => (inView = entry.isIntersecting), { threshold: 0.25 })
+    if (prefersReducedMotion()) return
     const timer = window.setInterval(() => {
       // It waits while a video is open in the player.
-      if (!inView || engagedRef.current || document.hidden || document.querySelector('dialog[open]')) return
+      if (!here.current || engagedRef.current || document.hidden || document.querySelector('dialog[open]')) return
       setActive((current) => (current + 1) % total)
     }, AUTO_ADVANCE_MS)
-    return () => {
-      stopObserving()
-      window.clearInterval(timer)
-    }
+    return () => window.clearInterval(timer)
   }, [total])
 
-  /*
-   * Scrolling down over the carousel flips a few videos, then lets go: the page
-   * scrolls on, and stays free until the section has left the screen. Scrolling
-   * up is never held. A sideways swipe always flips, it cannot trap anyone.
-   */
+  // While the room holds, scrolling flips through a few videos, either way; then the page moves on.
+  const flipped = useRef(0)
+  const onTravel = ({ enter, hold, exit }: Travel) => {
+    here.current = enter > 0.9 && exit < 0.1
+    const now = Math.round(hold * SCROLL_VIDEOS)
+    if (now === flipped.current) return
+    if (here.current) step(now - flipped.current)
+    flipped.current = now
+  }
+
+  // A sideways swipe on a trackpad flips too.
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
-    let left = WHEEL_VIDEOS
     let accumulated = 0
     let lockedUntil = 0
-    const unobserve = observe(stage, (entry) => {
-      if (!entry.isIntersecting) left = WHEEL_VIDEOS
-    })
     const onWheel = (event: WheelEvent) => {
-      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      if (!sideways) {
-        const box = stage.getBoundingClientRect()
-        const inView = box.top >= -8 && box.bottom <= window.innerHeight + 8
-        if (event.deltaY <= 0 || left <= 0 || !inView) return
-      }
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
       event.preventDefault()
       const now = performance.now()
       if (now < lockedUntil) return
-      accumulated += sideways ? event.deltaX * dir : event.deltaY
+      accumulated += event.deltaX * dir
       if (Math.abs(accumulated) < 40) return
       step(accumulated > 0 ? 1 : -1)
-      if (!sideways) left--
       accumulated = 0
       lockedUntil = now + 260
     }
     stage.addEventListener('wheel', onWheel, { passive: false })
-    return () => {
-      unobserve()
-      stage.removeEventListener('wheel', onWheel)
-    }
+    return () => stage.removeEventListener('wheel', onWheel)
   }, [step, dir])
 
   const onPointerDown = (event: PointerEvent) => {
@@ -119,7 +108,7 @@ export function FullVideos() {
   }
 
   return (
-    <section id="full-videos" className="section full-videos" aria-labelledby="full-videos-title">
+    <Depth id="full-videos" className="full-videos" labelledBy="full-videos-title" hold={1.7} onTravel={onTravel}>
       <div className="shell">
         <SectionHeader id="full-videos-title" title={copy.fullVideos.title} />
       </div>
@@ -183,6 +172,6 @@ export function FullVideos() {
           <IconArrow />
         </button>
       </div>
-    </section>
+    </Depth>
   )
 }

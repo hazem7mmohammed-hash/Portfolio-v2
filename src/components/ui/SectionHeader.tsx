@@ -1,12 +1,11 @@
-import { Reveal } from './Reveal'
-
-/** A section opens with its title and nothing else. */
+/** A section opens with its title and nothing else. The star waits at the end of it. */
 export function SectionHeader({ id, title }: { id: string; title: string }) {
   return (
-    <Reveal className="section-header">
+    <div className="section-header">
       <h2 id={id} className="section-title">
         {title}
+        <span className="perch" data-perch aria-hidden="true" />
       </h2>
-    </Reveal>
+    </div>
   )
 }

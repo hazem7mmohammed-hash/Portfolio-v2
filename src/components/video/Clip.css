@@ -15,32 +15,3 @@
 .clip[data-live] .video-tile {
   border-color: var(--c-line-strong);
 }
-
-.clip__foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  color: var(--c-muted);
-  transition: color var(--dur-med) ease;
-}
-
-.clip[data-live] .clip__foot {
-  color: var(--c-ink);
-}
-
-.clip__title {
-  overflow: hidden;
-  font-size: var(--t-clip);
-  font-weight: 600;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.clip__time {
-  flex: none;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}

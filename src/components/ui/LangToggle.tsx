@@ -2,11 +2,13 @@ import { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useLang } from '../../i18n'
 import { prefersReducedMotion } from '../../lib/env'
-import { gsap, ScrollTrigger } from '../../lib/gsap'
+import { depthRuns, measureDepth, rememberPlace as rememberRoom } from '../../lib/depth'
+import { gsap } from '../../lib/gsap'
 import './LangToggle.css'
 
 /** Notes which section is in the middle of the screen, and how far through it; call the result to go back there. */
 function rememberPlace() {
+  if (depthRuns()) return rememberRoom()
   const sections = () => Array.from(document.querySelector('main')?.children ?? [])
   const middle = window.innerHeight / 2
   if (window.scrollY < 8) return () => window.scrollTo({ top: 0, behavior: 'instant' })
@@ -55,7 +57,7 @@ export function LangToggle() {
     const swap = () => {
       const goBack = rememberPlace()
       flushSync(() => setLang(next))
-      ScrollTrigger.refresh()
+      measureDepth(true)
       goBack()
     }
 

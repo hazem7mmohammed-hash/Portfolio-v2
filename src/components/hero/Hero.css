@@ -12,40 +12,19 @@
 }
 
 /*
- * The room, back to front: the studio (0), the word hanging in it (1), the
- * equipment around him, smoke and far embers (2), Hazem (3), smoke at his feet
- * (5), embers past the lens (6), then the copy (7+). The studio and the
- * equipment come from one camera, so they line up and slide apart like a real
- * place when the view moves.
+ * The room, back to front: the studio (behind the whole site, see studio/), the
+ * word hanging in it (1), the equipment around him, smoke and far embers (2),
+ * Hazem (3), smoke at his feet (5), embers past the lens (6), then the copy
+ * (7+). Studio and equipment were photographed by one camera, so they line up
+ * and slide apart like a real place when the view moves.
  */
-.hero__room,
 .hero__gear {
   position: absolute;
-  /* Room to slide without showing an edge. */
-  inset: -3%;
-  overflow: hidden;
-  transform-origin: 50% 68%;
-  pointer-events: none;
-}
-
-.hero__room {
-  z-index: 0;
-  animation: hero-lights 1.9s linear both;
-}
-
-.hero__gear {
+  inset: 0;
   z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
   animation: hero-fade 1.4s 0.5s ease-out both;
-}
-
-.hero__room img,
-.hero__gear img {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 62%;
-  will-change: translate;
 }
 
 /* The corners where the words stand are in shadow. */
@@ -56,19 +35,6 @@
     radial-gradient(46% 44% at 10% 92%, rgb(5 0 0 / 0.82), transparent),
     radial-gradient(34% 44% at 94% 90%, rgb(5 0 0 / 0.72), transparent);
   content: '';
-}
-
-/* The fire on the horizon, right behind him. It breathes. */
-.hero__horizon {
-  position: absolute;
-  top: 34%;
-  left: 50%;
-  width: min(1300px, 120%);
-  aspect-ratio: 2.1;
-  margin-inline-start: max(-650px, -60%);
-  background: radial-gradient(closest-side, rgb(255 74 22 / 0.42), rgb(225 20 4 / 0.16) 42%, transparent);
-  mix-blend-mode: screen;
-  animation: hero-burn 7s ease-in-out infinite;
 }
 
 .hero__smoke {
@@ -104,27 +70,6 @@
 
 .hero__embers--near {
   z-index: 6;
-}
-
-/* The neon comes on the way neon does. */
-@keyframes hero-lights {
-  0% { opacity: 0; }
-  8% { opacity: 0.7; }
-  11% { opacity: 0.06; }
-  17% { opacity: 0.85; }
-  21% { opacity: 0.2; }
-  30% { opacity: 1; }
-  36% { opacity: 0.6; }
-  44%, 100% { opacity: 1; }
-}
-
-@keyframes hero-burn {
-  0%, 100% { opacity: 0.8; }
-  18% { opacity: 1; }
-  31% { opacity: 0.72; }
-  47% { opacity: 0.94; }
-  66% { opacity: 0.62; }
-  83% { opacity: 1; }
 }
 
 /* ---------- Top bar ---------- */
@@ -190,14 +135,6 @@
   display: inline-block;
 }
 
-/* Arabic letters hang below their line. */
-.kinetic-word:lang(ar) {
-  font-family: var(--f-arabic);
-  font-stretch: normal;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 /* Lit by the fire behind him: the letters by his head are hot, the last ones are almost out. */
 .hero__word .kinetic-word__glyph {
   color: color-mix(in oklab, #ff2a12, #4d0402 calc(var(--away, 0) * 62%));
@@ -211,6 +148,21 @@
   /* Its own layer: the letters reshape every frame near the cursor, and that
      repaint must not drag the portrait and its mask along with it. */
   will-change: transform;
+}
+
+/* The first lamp stands where an Arabic word ends: room for its last letter. */
+@media (min-width: 901px) {
+  div.hero__word {
+    padding-left: 6.4vw;
+  }
+
+  [dir='rtl'] .hero__gear .studio-frame {
+    margin-left: -1.6vw;
+  }
+}
+
+.hero__word .warp-word {
+  animation: hero-char-rise 1.75s 0.35s var(--ease-out) both;
 }
 
 .hero__word .kinetic-word__glyph {
@@ -408,12 +360,13 @@
 }
 
 .hero__portal-star {
-  fill: #fff;
-  transition: fill var(--dur-fast) ease;
+  color: #fff;
+  transition: color var(--dur-fast) ease;
 }
 
 .hero__note:hover .hero__portal-star {
-  fill: var(--c-accent-hot);
+  --eye: #fff;
+  color: var(--c-accent-hot);
 }
 
 .hero__note-copy {
@@ -540,9 +493,9 @@
   }
 }
 
-.hero[data-intro-done] .hero__room,
 .hero[data-intro-done] .hero__gear,
 .hero[data-intro-done] .kinetic-word__glyph,
+.hero[data-intro-done] .warp-word,
 .hero[data-intro-done] .hero__portrait img,
 .hero[data-intro-done] .hero__greeting,
 .hero[data-intro-done] .hero__name,
@@ -584,15 +537,6 @@
     height: 100%;
     margin: 0;
     mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
-  }
-
-  .hero__room img,
-  .hero__gear img {
-    object-position: 50% 50%;
-  }
-
-  .hero__horizon {
-    top: 40%;
   }
 
   .hero__stage {

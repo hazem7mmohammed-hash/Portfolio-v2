@@ -1,124 +1,151 @@
-.section.sound {
-  overflow: clip;
-  padding-top: clamp(40px, 7svh, 88px);
+.sound {
+  --clip: min(58svh, 118vw);
 }
 
 .sound .section-header {
-  margin-bottom: clamp(8px, 2svh, 24px);
+  margin-bottom: 0;
 }
 
-/* The sound runs from one edge of the screen to the other, and through the picture. */
-.sound__stage {
+/* The clip between two monitors, all standing on one line. */
+.sound__room {
   position: relative;
-  display: grid;
-  height: clamp(320px, 58svh, 720px);
-  place-items: center;
+  display: flex;
+  height: calc(var(--clip) + 3svh);
+  align-items: flex-end;
+  justify-content: center;
 }
 
-.sound__tape {
+.sound__waves {
   position: absolute;
-  inset: 0;
+  inset: -22svh 0 -14svh;
   width: 100%;
-  height: 100%;
+  max-width: none;
+  height: calc(100% + 36svh);
+  pointer-events: none;
 }
 
 .sound__picture {
-  --hit: 0;
   position: relative;
-  height: 88%;
-  aspect-ratio: 9 / 16;
-  will-change: scale;
+  z-index: 2;
+  width: calc(var(--clip) * 9 / 16);
+  height: var(--clip);
 }
 
-/* Lights up behind the picture on every hit. */
-.sound__picture::before {
+/* The next edit comes from far behind, the last one goes past you. */
+.sound__clip {
   position: absolute;
-  inset: -26%;
-  background: radial-gradient(closest-side, rgb(255 34 16 / 0.85), transparent);
-  content: '';
-  opacity: var(--hit);
+  inset: 0;
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 420ms ease;
 }
 
-.sound__picture .video-tile {
-  box-shadow: 0 0 0 10px var(--c-bg);
+.sound__clip[data-place='ahead'] {
+  opacity: 0;
+  transform: scale(0.35);
 }
+
+.sound__clip[data-place='past'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.9);
+}
+
+.sound__speaker {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  width: calc(var(--clip) * 0.64);
+  aspect-ratio: 482 / 720;
+  transform-origin: 50% 100%;
+}
+
+.sound__speaker[data-side='left'] {
+  right: calc(50% + var(--clip) * 0.4 + 3vw);
+}
+
+.sound__speaker[data-side='right'] {
+  left: calc(50% + var(--clip) * 0.4 + 3vw);
+}
+
+.sound__speaker img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+/* Both are turned towards the clip: the left one is the right one in a mirror. */
+.sound__speaker[data-side='left'] {
+  transform: scaleX(-1);
+}
+
+/* The big cone, cut out of the same picture so it can push. */
+.sound__speaker .sound__cone {
+  clip-path: ellipse(27.4% 18.4% at 41% 64.7%);
+  transform-origin: 41% 64.7%;
+}
+
+/* ---------- The desk: each edit's whole sound, and the button to hear it ---------- */
 
 .sound__desk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: clamp(24px, 4vw, 72px);
-  margin-top: clamp(16px, 3svh, 32px);
+  margin-top: clamp(20px, 4svh, 44px);
 }
 
 .sound__tracks {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 32px);
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 3vw, 56px);
 }
 
 .sound__track {
-  display: grid;
-  width: 100%;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  padding-block: 12px;
-  color: var(--c-muted);
-  text-align: start;
-  transition: color var(--dur-med) ease;
-}
-
-.sound__track:hover,
-.sound__track[aria-pressed='true'] {
-  color: var(--c-ink);
-}
-
-.sound__rail {
-  height: 5px;
-  grid-column: 1 / -1;
-  overflow: hidden;
-  border-radius: 5px;
-  background: #3a2c2c;
-}
-
-.sound__line {
   display: block;
-  height: 100%;
-  background: var(--c-accent);
-  scale: 0 1;
-  transform-origin: 0 50%;
+  width: 100%;
+  padding-block: 8px;
 }
 
-[dir='rtl'] .sound__line {
-  transform-origin: 100% 50%;
+.sound__track svg {
+  width: 100%;
+  height: clamp(40px, 7.4svh, 68px);
+  overflow: visible;
 }
 
-.sound__name {
-  overflow: hidden;
-  font-size: clamp(1.0625rem, 1.3vw, 1.375rem);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.sound__shape {
+  fill: #8b7876;
+  transition: fill var(--dur-med) ease;
 }
 
-.sound__time {
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
+.sound__track:hover .sound__shape,
+.sound__track[aria-pressed='true'] .sound__shape {
+  fill: #f4eee9;
+}
+
+.sound__played {
+  clip-path: inset(0 100% 0 0);
+  fill: var(--c-accent-hot);
+}
+
+.sound__track[aria-pressed='false'] .sound__played {
+  visibility: hidden;
 }
 
 .sound__listen {
-  display: inline-flex;
+  display: flex;
   height: 64px;
+  flex: none;
   align-items: center;
-  justify-content: center;
   gap: 14px;
-  padding-inline: 26px 32px;
+  padding-inline: 26px 30px;
   border-radius: 999px;
   background: var(--c-accent);
   color: #fff;
-  font-size: 1.125rem;
-  font-weight: 600;
-  white-space: nowrap;
+  font-size: 1.1875rem;
+  font-weight: 700;
   transition: background-color var(--dur-fast) ease;
 }
 
@@ -127,42 +154,42 @@
 }
 
 @media (max-width: 900px) {
-  .sound__stage {
-    height: min(50svh, 112vw);
+  .sound {
+    --clip: min(50svh, 100vw);
   }
 
-  /* Narrower, so more of the sound is seen on both sides of it. */
-  .sound__picture {
-    height: 68%;
+  .sound__room {
+    overflow-x: clip;
+  }
+
+  /* They stand behind the clip and look out from both sides of it. */
+  .sound__speaker {
+    width: calc(var(--clip) * 0.5);
+  }
+
+  .sound__speaker[data-side='left'] {
+    right: calc(50% + var(--clip) * 0.16);
+  }
+
+  .sound__speaker[data-side='right'] {
+    left: calc(50% + var(--clip) * 0.16);
   }
 
   .sound__desk {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
   }
 
-  .sound__tracks {
-    gap: 10px;
-  }
-
-  .sound__track {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .sound__name {
-    font-size: 0.9375rem;
-    line-height: 1.3;
-    white-space: normal;
-  }
-
-  .sound__time {
-    font-size: 0.875rem;
+  .sound__listen {
+    justify-content: center;
+    height: 58px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sound__track[aria-pressed='true'] .sound__line {
-    scale: 1 1;
+  .sound__clip[data-place='past'],
+  .sound__clip[data-place='ahead'] {
+    visibility: hidden;
   }
 }

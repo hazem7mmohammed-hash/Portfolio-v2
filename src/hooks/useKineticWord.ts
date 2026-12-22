@@ -53,7 +53,7 @@ export function useKineticWord(
     const chars = Array.from(word.children) as HTMLElement[]
     if (!chars.length) return
 
-    // The Arabic font comes in one width, so its letters have nothing to stretch.
+    // The Arabic font comes in one width: WarpWord moves its letters instead.
     const latin = document.documentElement.dir !== 'rtl'
     const animate = latin && hasFinePointer() && !prefersReducedMotion()
     const letters = chars.map(() => ({

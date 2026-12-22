@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { BEFORE_AFTER } from '../../content/media'
 import type { Comparison } from '../../content/media'
 import { useLang } from '../../i18n'
 import { prefersReducedMotion } from '../../lib/env'
-import { observe } from '../../lib/observe'
+import type { Travel } from '../../lib/depth'
+import { Depth } from '../depth/Depth'
 import { ClipRow } from '../video/ClipRow'
 import './BeforeAfter.css'
 
@@ -23,33 +24,20 @@ type Side = 'before' | 'after'
 export function BeforeAfter() {
   const { copy } = useLang()
   const text = copy.beforeAfter
-  const sectionRef = useRef<HTMLElement>(null)
+  const [here, setHere] = useState(false)
   const [side, setSide] = useState<Side>('before')
   // Once someone picks a side it stays where they put it.
   const [picked, setPicked] = useState(false)
 
   useEffect(() => {
-    const section = sectionRef.current
-    if (!section || picked || prefersReducedMotion()) return
-    let timer = 0
-    const unobserve = observe(
-      section,
-      (entry) => {
-        window.clearTimeout(timer)
-        if (!entry.isIntersecting) return
-        const flip = () => {
-          setSide((now) => (now === 'before' ? 'after' : 'before'))
-          timer = window.setTimeout(flip, HOLD_MS)
-        }
-        timer = window.setTimeout(flip, FIRST_MS)
-      },
-      { threshold: 0.2 },
-    )
-    return () => {
-      window.clearTimeout(timer)
-      unobserve()
+    if (!here || picked || prefersReducedMotion()) return
+    const flip = () => {
+      setSide((now) => (now === 'before' ? 'after' : 'before'))
+      timer = window.setTimeout(flip, HOLD_MS)
     }
-  }, [picked])
+    let timer = window.setTimeout(flip, FIRST_MS)
+    return () => window.clearTimeout(timer)
+  }, [here, picked])
 
   const pick = (next: Side) => {
     setPicked(true)
@@ -70,18 +58,26 @@ export function BeforeAfter() {
   }
 
   return (
-    <section id="before-after" className="section compare" ref={sectionRef} data-side={side} aria-labelledby="before-after-title">
-      <div className="shell clip-stage">
+    <Depth
+      id="before-after"
+      className="compare"
+      labelledBy="before-after-title"
+      hold={0.8}
+      onTravel={({ enter, exit }: Travel) => setHere(enter > 0.8 && exit < 0.2)}
+    >
+      <div className="shell clip-stage" data-side={side}>
         <h2 id="before-after-title" className="compare__title" aria-label={text.title}>
-          <button type="button" aria-pressed={side === 'before'} onClick={() => pick('before')}>
+          <button type="button" aria-pressed={side === 'before'} data-perch-now={side === 'before' || undefined} onClick={() => pick('before')}>
             {text.before}
+            <span className="compare__perch" data-perch />
           </button>
-          <button type="button" aria-pressed={side === 'after'} onClick={() => pick('after')}>
+          <button type="button" aria-pressed={side === 'after'} data-perch-now={side === 'after' || undefined} onClick={() => pick('after')}>
             {text.after}
+            <span className="compare__perch" data-perch />
           </button>
         </h2>
         <ClipRow videos={BEFORE_AFTER} overlay={marker} />
       </div>
-    </section>
+    </Depth>
   )
 }

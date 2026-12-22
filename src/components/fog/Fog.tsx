@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { hasFinePointer } from '../../lib/env'
+import { Studio } from '../studio/Studio'
 import { startSmoke } from './smoke'
 import { announceSmoke, someoneListens } from './smokeFrames'
 import './Fog.css'
 
 /**
- * Site-wide fire and smoke behind the content (see smoke.ts). Where the simulation
- * cannot run, a static CSS haze stands in.
+ * What stands behind the whole site: the studio, and a little fire and smoke in
+ * it (see smoke.ts). Where the simulation cannot run, a static CSS haze stands in.
  */
 export function Fog() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -39,6 +40,7 @@ export function Fog() {
 
   return (
     <div ref={rootRef} className="fog" aria-hidden="true">
+      <Studio />
       <canvas ref={canvasRef} className="fog__canvas" />
     </div>
   )

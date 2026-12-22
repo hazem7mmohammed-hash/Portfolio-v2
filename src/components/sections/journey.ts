@@ -14,6 +14,8 @@ export interface Journey {
   distance: number
   /** Where the brush is (px along the stroke) at a given progress, 0..1. */
   headAt: (progress: number) => number
+  /** The point that far along the stroke. */
+  pointAt: (length: number) => Point
   /** Distance along the stroke at which it meets each card. */
   arrivals: number[]
 }
@@ -129,6 +131,10 @@ export function planJourney(title: Box, cards: Box[], view: { width: number; hei
       const at = Math.min(1, Math.max(0, progress)) * TABLE
       const i = Math.min(TABLE - 1, Math.floor(at))
       return table[i] + (table[i + 1] - table[i]) * (at - i)
+    },
+    pointAt: (length) => {
+      const i = Math.min(path.count - 1, Math.max(0, Math.round(length / step)))
+      return { x: path.x[i], y: path.y[i] }
     },
     arrivals,
   }

@@ -1,8 +1,3 @@
-/* The footer opens out of black, so this section needs no room of its own below. */
-.philosophy {
-  padding-bottom: 24px;
-}
-
 /* Each line is sized to the column (see useFitLine), so both run from edge to edge. */
 .philosophy__shell {
   container-type: inline-size;
@@ -71,6 +66,27 @@
   transition: scale 0.7s var(--ease-out) 0.15s;
 }
 
+/* The star made the cut: it waits where the razor went in. */
+.philosophy__perch {
+  position: absolute;
+  top: 0;
+  inset-inline-start: -30px;
+  width: 0;
+  height: 0;
+}
+
+/* No room beside the line (or the scrollbar is there): it signs with him instead. */
+.philosophy__signature .perch {
+  width: 36px;
+  height: 36px;
+  margin-inline-start: 14px;
+  vertical-align: middle;
+}
+
+:lang(ar) .philosophy__perch {
+  display: none;
+}
+
 /* "CUT" tag riding the end of the razor, like a marker on a timeline. */
 .philosophy__razor span {
   position: absolute;
@@ -91,15 +107,15 @@
   transition: opacity 0.4s ease 0.7s;
 }
 
-.philosophy__statement[data-revealed] .philosophy__razor {
+.philosophy__statement[data-cut] .philosophy__razor {
   scale: 1 1;
 }
 
-.philosophy__statement[data-revealed] .philosophy__razor span {
+.philosophy__statement[data-cut] .philosophy__razor span {
   opacity: 1;
 }
 
-.philosophy__statement[data-revealed] .philosophy__half--top {
+.philosophy__statement[data-cut] .philosophy__half--top {
   translate: -0.09em -0.015em;
 }
 
@@ -142,6 +158,13 @@
   line-height: 1.75;
 }
 
+/* Arabic lines are tall: on a low screen they leave room for his words. */
+@media (min-width: 901px) {
+  :lang(ar) :is(.philosophy__cut, .philosophy__punch) {
+    font-size: min(var(--fit, 7.9cqi), 18svh);
+  }
+}
+
 /* ---------- Phone ---------- */
 
 @media (max-width: 900px) {
@@ -151,8 +174,13 @@
   }
 
   /* The first line fills a phone's column, so the tag would sit on its last letters. */
-  .philosophy__razor span {
+  .philosophy__razor span,
+  .philosophy__perch {
     display: none;
+  }
+
+  .philosophy__shell {
+    padding-block: 28px;
   }
 
   .philosophy__note {
@@ -166,10 +194,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .philosophy__half--top,
-  .philosophy__razor,
+  .philosophy__half--top {
+    translate: -0.09em -0.015em;
+  }
+
+  .philosophy__razor {
+    scale: 1 1;
+  }
+
   .philosophy__razor span {
-    transition: none;
+    opacity: 1;
   }
 }
 

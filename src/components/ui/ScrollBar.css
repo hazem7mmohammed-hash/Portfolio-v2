@@ -63,27 +63,26 @@ html[data-scrollbar]::-webkit-scrollbar {
   will-change: transform;
 }
 
-.scrollbar__thumb svg {
-  overflow: visible;
+.scrollbar__thumb::before {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--c-accent);
+  border-radius: 50%;
+  background: #fff;
+  content: '';
   transition: scale var(--dur-med) var(--ease-out);
 }
 
-.scrollbar__thumb path {
-  fill: #fff;
-  stroke: var(--c-accent);
-  stroke-width: 1.6;
-}
-
-.scrollbar:hover .scrollbar__thumb svg {
-  scale: 1.2;
+.scrollbar:hover .scrollbar__thumb::before {
+  scale: 1.3;
 }
 
 .scrollbar[data-dragging] .scrollbar__thumb {
   cursor: grabbing;
 }
 
-.scrollbar[data-dragging] .scrollbar__thumb svg {
-  scale: 1.4;
+.scrollbar[data-dragging] .scrollbar__thumb::before {
+  scale: 1.5;
 }
 
 /* ---------- The sections, named while you point at the line ---------- */
@@ -145,6 +144,6 @@ html[data-on-red] .scrollbar__line {
   background: #050505;
 }
 
-html[data-on-red] .scrollbar__thumb path {
-  stroke: #050505;
+html[data-on-red] .scrollbar__thumb::before {
+  border-color: #050505;
 }

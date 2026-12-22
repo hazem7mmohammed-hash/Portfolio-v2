@@ -163,12 +163,12 @@ void main() {
   float d = texture(uSmoke, from + uTexel * vec2(0.5, 0.5)).x;
   float smoke = clamp(corrected, min(min(a, b), min(c, d)), max(max(a, b), max(c, d)));
 
-  smoke *= exp(-uDt * mix(0.07, 0.22, smoothstep(0.4, 1.0, uv.y)));
+  smoke *= exp(-uDt * mix(0.1, 0.42, smoothstep(0.25, 0.8, uv.y)));
 
   // Heat travels with the air and is lost quickly, the hotter the faster. What it leaves behind is smoke.
   float heat = texture(uSmoke, from).y;
   float cooled = heat * exp(-uDt * (0.72 + 1.15 * heat));
-  smoke += (heat - cooled) * 1.4 * max(0.0, 1.0 - smoke / 1.7);
+  smoke += (heat - cooled) * 0.9 * max(0.0, 1.0 - smoke / 1.7);
   heat = cooled;
 
   // The fire bed: tongues of uneven size that wander along the floor, fiercest in the middle.
@@ -184,7 +184,7 @@ void main() {
   float bank = noise(vec3(at.x * 1.7 + uTime * 0.05, at.y * 3.2, uTime * 0.13));
   float wings = smoothstep(0.24, 0.5, abs(uv.x - 0.5));
   float reach = smoothstep(mix(0.62, 0.9, wings), 0.05, uv.y);
-  smoke += smoothstep(0.44, 0.66, bank) * reach * 0.35 * max(0.0, 1.0 - smoke / 1.15) * uDt;
+  smoke += smoothstep(0.44, 0.66, bank) * reach * 0.16 * max(0.0, 1.0 - smoke / 0.8) * uDt;
   result = vec4(smoke, heat, 0.0, 1.0);
 }
 `
@@ -242,14 +242,14 @@ void main() {
     vec4 near = haze(vec2(0.86 - (at.x + uShift.x * 2.0) * 0.6, at.y * 0.7 + 0.05), 9.0, 1.1, uv.y, vec3(0.84, 0.026, 0.016));
     // Behind text only the edges of the room keep their smoke.
     float middle = exp(-pow((uv.x - 0.5) / 0.34, 2.0)) * smoothstep(0.1, 0.5, uv.y);
-    sheet = over(near * 0.62, far * (1.0 - middle * 0.62)) * mix(0.74, 1.0, uBlaze);
+    sheet = over(near * 0.62, far * (1.0 - middle * 0.62)) * smoothstep(0.9, 0.05, uv.y) * mix(0.5, 0.7, uBlaze);
   } else if (uLayer == 1) {
     // Drifts across the word and behind him, bright where the fire catches it.
-    sheet = haze(vec2(0.93 - at.x * 0.84, at.y * 0.95 + 0.03), 2.6, 1.5, uv.y * 0.55, vec3(1.0, 0.2, 0.11)) * smoothstep(0.96, 0.24, uv.y) * 0.9;
+    sheet = haze(vec2(0.93 - at.x * 0.84, at.y * 0.95 + 0.03), 2.6, 1.5, uv.y * 0.55, vec3(1.0, 0.2, 0.11)) * smoothstep(0.7, 0.1, uv.y) * 0.55;
   } else {
     // Thickest at his feet; the corners, where the words stand, stay calmer.
     float feet = exp(-pow((uv.x - 0.5) / 0.27, 2.0));
-    sheet = haze(vec2((at.x - 0.5) * 0.5 + 0.54, at.y * 0.55 + 0.06), 7.0, 2.0, uv.y, vec3(1.0, 0.09, 0.05)) * smoothstep(0.56, 0.04, uv.y) * mix(0.5, 1.0, feet);
+    sheet = haze(vec2((at.x - 0.5) * 0.5 + 0.54, at.y * 0.55 + 0.06), 7.0, 2.0, uv.y, vec3(1.0, 0.09, 0.05)) * smoothstep(0.42, 0.02, uv.y) * mix(0.3, 0.72, feet);
   }
   // About one 8-bit step of noise so soft gradients never band.
   float dither = (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * (1.6 / 255.0);

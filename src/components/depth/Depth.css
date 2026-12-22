@@ -1,0 +1,67 @@
+/* A room's track is as long as the time you spend with it; its stage never leaves the screen. */
+.depth {
+  position: relative;
+}
+
+.depth__stage {
+  overflow-x: clip;
+}
+
+.depth__body {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+}
+
+html[data-depth] .depth {
+  pointer-events: none;
+}
+
+html[data-depth] .depth__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+html[data-depth] .depth__body {
+  backface-visibility: hidden;
+}
+
+/* Only the room you are in can be touched. */
+html[data-depth] .depth[data-here] .depth__body {
+  pointer-events: auto;
+}
+
+.depth__portal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.depth__band {
+  fill: var(--c-accent);
+  fill-rule: evenodd;
+}
+
+.depth__hole {
+  fill: #070203;
+}
+
+/* Taller than the stage: a phone's address bar can slide away under it. */
+.depth__flood {
+  position: absolute;
+  inset: 0 0 calc(100svh - 100lvh);
+  background: var(--c-accent);
+}
+
+html[data-depth] .depth:not([data-inside]) .depth__flood {
+  visibility: hidden;
+}

@@ -1,7 +1,6 @@
 .full-videos {
-  --card-w: clamp(190px, min(18.5vw, 30svh), 300px);
+  --card-w: clamp(190px, min(19vw, 34svh), 360px);
   --card-gap: calc(var(--card-w) * 1.09);
-  overflow: clip;
 }
 
 .full-videos__stage {
@@ -10,10 +9,9 @@
   user-select: none;
 }
 
-/* The frame's height plus its title line. */
 .full-videos__arc {
   position: relative;
-  height: calc(var(--card-w) * 16 / 9 + 44px);
+  height: calc(var(--card-w) * 16 / 9);
   transform-style: preserve-3d;
 }
 
@@ -36,9 +34,8 @@
   pointer-events: none;
 }
 
-/* Only the front clip can play, so only it wears the play mark and its title. */
-.full-videos__card[data-position='side'] .video-tile__play,
-.full-videos__card[data-position='side'] .clip__foot {
+/* Only the front clip can play, so only it wears the play mark. */
+.full-videos__card[data-position='side'] .video-tile__play {
   opacity: 0;
 }
 

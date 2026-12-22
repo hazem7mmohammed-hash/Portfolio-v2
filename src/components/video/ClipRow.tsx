@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
-import { Reveal } from '../ui/Reveal'
 import { Clip } from './Clip'
 import './ClipRow.css'
 
@@ -21,11 +20,9 @@ export function ClipRow<T extends VideoItem>({ videos, overlay }: ClipRowProps<T
     <ol className="clip-row" style={{ '--total': total, '--gaps': videos.length - 1 } as React.CSSProperties}>
       {videos.map((video, index) => (
         <li key={video.id} style={{ '--aspect': aspects[index] } as React.CSSProperties}>
-          <Reveal delay={index * 90}>
-            <Clip video={video} title={video.title[lang]}>
-              {overlay?.(video)}
-            </Clip>
-          </Reveal>
+          <Clip video={video} title={video.title[lang]}>
+            {overlay?.(video)}
+          </Clip>
         </li>
       ))}
     </ol>

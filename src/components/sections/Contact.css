@@ -1,8 +1,4 @@
 .finale {
-  --draw: 1;
-  --open: 1;
-  /* Where the line is drawn, from the top of the frame. */
-  --line-at: 30%;
   position: relative;
   color: #fff;
 }
@@ -14,29 +10,12 @@
   min-height: 620px;
   flex-direction: column;
   padding: clamp(28px, 5svh, 56px) var(--gutter) clamp(20px, 3svh, 32px);
-  overflow: hidden;
-  background: var(--c-accent);
-  /* First a 6px line drawn from left to right, then the line opens up and down. */
-  clip-path: inset(
-    calc((1 - var(--open)) * var(--line-at)) calc((1 - var(--draw)) * 100%)
-      calc((1 - var(--open)) * (100% - var(--line-at) - 6px)) 0
-  );
-}
-
-/* In Arabic it is drawn from the right. */
-[dir='rtl'] .finale__field {
-  clip-path: inset(
-    calc((1 - var(--open)) * var(--line-at)) 0 calc((1 - var(--open)) * (100% - var(--line-at) - 6px))
-      calc((1 - var(--draw)) * 100%)
-  );
 }
 
 .finale__title {
   position: relative;
   z-index: 1;
   color: #050505;
-  /* Nothing shows inside the line until it opens. */
-  opacity: calc(var(--open) * 12);
   font-family: var(--f-display);
   font-weight: 860;
   font-stretch: 70%;
@@ -85,6 +64,19 @@
   max-width: 100%;
   gap: 14px;
   margin-top: auto;
+}
+
+/* The star waits by the first thing to press. */
+.finale__perch {
+  position: absolute;
+  top: clamp(36px, 5.2svh, 48px);
+  inset-inline-end: -46px;
+  width: 0;
+  height: 0;
+}
+
+.finale__perch--phone {
+  display: none;
 }
 
 .finale__reach a,
@@ -206,6 +198,13 @@
 /* ---------- Phone: the words on top, him underneath, every button within reach ---------- */
 
 @media (max-width: 900px) {
+  /* By the buttons it would stand on his jacket. */
+  .finale__perch--phone {
+    top: clamp(64px, 11svh, 96px);
+    inset-inline-end: 64px;
+    display: block;
+  }
+
   .finale__title {
     /* "TOGETHER" runs from margin to margin. */
     font-size: min(17.9vw, 15svh);
@@ -262,6 +261,12 @@
     border: 0;
     background: rgb(5 5 5 / 0.86);
     font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  :lang(ar) .finale__links a {
+    gap: 5px;
+    font-size: 0.8125rem;
   }
 
   .finale__credits {
