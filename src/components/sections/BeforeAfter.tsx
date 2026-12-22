@@ -8,7 +8,9 @@ import { observe } from '../../lib/observe'
 import { ClipRow } from '../video/ClipRow'
 import './BeforeAfter.css'
 
-const HOLD_MS = 2800
+/** The first switch comes at once, so nobody scrolls past without seeing that something happens here. */
+const FIRST_MS = 450
+const HOLD_MS = 1500
 
 type Side = 'before' | 'after'
 
@@ -33,15 +35,18 @@ export function BeforeAfter() {
     const unobserve = observe(
       section,
       (entry) => {
-        window.clearInterval(timer)
-        if (entry.isIntersecting) {
-          timer = window.setInterval(() => setSide((now) => (now === 'before' ? 'after' : 'before')), HOLD_MS)
+        window.clearTimeout(timer)
+        if (!entry.isIntersecting) return
+        const flip = () => {
+          setSide((now) => (now === 'before' ? 'after' : 'before'))
+          timer = window.setTimeout(flip, HOLD_MS)
         }
+        timer = window.setTimeout(flip, FIRST_MS)
       },
-      { threshold: 0.3 },
+      { threshold: 0.2 },
     )
     return () => {
-      window.clearInterval(timer)
+      window.clearTimeout(timer)
       unobserve()
     }
   }, [picked])

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { FULL_VIDEOS } from '../../content/media'
 import type { VideoItem } from '../../content/media'
@@ -8,7 +8,6 @@ import { observe } from '../../lib/observe'
 import { IconArrow } from '../ui/icons'
 import { SectionHeader } from '../ui/SectionHeader'
 import { Clip } from '../video/Clip'
-import { videoStore } from '../video/videoStore'
 import './FullVideos.css'
 
 const AUTO_ADVANCE_MS = 4000
@@ -43,33 +42,9 @@ export function FullVideos() {
   const engagedRef = useRef(false)
   const swipeRef = useRef<{ x: number; swiped: boolean }>({ x: 0, swiped: false })
   const total = items.length
-  const ids = useMemo(() => new Set(items.map((item) => item.id)), [items])
-
-  const isPlayingHere = useCallback(() => {
-    const playing = videoStore.get()
-    return playing !== null && ids.has(playing)
-  }, [ids])
-
-  // Moving the carousel stops a video that is playing with sound inside it.
-  const stopPlayingHere = useCallback(() => {
-    const playing = videoStore.get()
-    if (playing && ids.has(playing)) videoStore.release(playing)
-  }, [ids])
-
-  const select = useCallback(
-    (index: number) => {
-      stopPlayingHere()
-      setActive(index)
-    },
-    [stopPlayingHere],
-  )
-
   const step = useCallback(
-    (delta: number) => {
-      stopPlayingHere()
-      setActive((current) => (((current + delta) % total) + total) % total)
-    },
-    [stopPlayingHere, total],
+    (delta: number) => setActive((current) => (((current + delta) % total) + total) % total),
+    [total],
   )
 
   // One interval for the lifetime of the section; it reads live conditions on each tick.
@@ -79,14 +54,15 @@ export function FullVideos() {
     let inView = false
     const stopObserving = observe(stage, (entry) => (inView = entry.isIntersecting), { threshold: 0.25 })
     const timer = window.setInterval(() => {
-      if (!inView || engagedRef.current || document.hidden || isPlayingHere()) return
+      // It waits while a video is open in the player.
+      if (!inView || engagedRef.current || document.hidden || document.querySelector('dialog[open]')) return
       setActive((current) => (current + 1) % total)
     }, AUTO_ADVANCE_MS)
     return () => {
       stopObserving()
       window.clearInterval(timer)
     }
-  }, [isPlayingHere, total])
+  }, [total])
 
   /*
    * Scrolling down over the carousel flips a few videos, then lets go: the page
@@ -186,7 +162,7 @@ export function FullVideos() {
                   <button
                     type="button"
                     className="full-videos__focus"
-                    onClick={() => select(index)}
+                    onClick={() => setActive(index)}
                     aria-label={`${copy.fullVideos.focus}: ${title}`}
                   />
                 )}

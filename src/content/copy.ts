@@ -12,7 +12,6 @@ const en = {
     firstName: 'Hazem',
     lastName: 'Mohamed',
     role: 'Video Editor & Motion Designer',
-    bio: 'Freelance video editor with 3+ years of hands-on experience in short-form and long-form content. Strong motion graphics in After Effects and an AI-driven, multidisciplinary approach to every project.',
     cta: 'Start a project',
     enter: 'Watch the showreel',
     toolsLabel: 'Editing tools',
@@ -75,7 +74,7 @@ const en = {
 
   contact: {
     title: ["Let's", 'work', 'together'],
-    cta: 'Get in touch',
+    cta: 'Message me on WhatsApp',
     ctaLabel: 'Message Hazem on WhatsApp about your project',
     whatsapp: 'WhatsApp',
     copy: 'Copy',
@@ -101,7 +100,6 @@ const ar: Copy = {
     firstName: 'حازم',
     lastName: 'محمد',
     role: 'مونتير ومصمم موشن جرافيك',
-    bio: 'مونتير مستقل بخبرة أكثر من 3 سنوات في الفيديوهات القصيرة والطويلة. متمكّن من الموشن جرافيك على After Effects، وأستعين بأدوات الذكاء الاصطناعي في كل مشروع.',
     cta: 'ابدأ مشروعك',
     enter: 'شاهد الشوريل',
     toolsLabel: 'أدوات المونتاج',
@@ -163,7 +161,7 @@ const ar: Copy = {
 
   contact: {
     title: ['لنعمل', 'معًا'],
-    cta: 'تواصل معي',
+    cta: 'راسلني على واتساب',
     ctaLabel: 'راسل حازم عن مشروعك',
     whatsapp: 'واتساب',
     copy: 'نسخ',

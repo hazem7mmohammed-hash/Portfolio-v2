@@ -41,7 +41,7 @@
   font-weight: 860;
   font-stretch: 70%;
   font-size-adjust: var(--display-adjust);
-  font-size: min(16.4vw, 27svh);
+  font-size: min(11.4vw, 19.6svh);
   letter-spacing: -0.012em;
   line-height: 0.83;
   text-transform: uppercase;
@@ -53,98 +53,143 @@
 }
 
 :lang(ar) .finale__title {
-  font-size: min(15vw, 26svh);
+  font-size: min(12vw, 21svh);
   font-weight: 700;
   line-height: 1.2;
 }
 
-/* He stands in front of the words, as he does in the opening frame. */
+/* He stands in front of the words, and looks at them. */
 .finale__portrait {
   position: absolute;
-  inset-inline-end: -7vw;
+  inset-inline-end: clamp(12px, 5vw, 110px);
   bottom: 0;
   z-index: 2;
   width: auto;
   max-width: none;
-  height: min(98svh, 66vw);
+  height: min(92svh, 50vw);
   pointer-events: none;
   user-select: none;
 }
 
-/* ---------- Ways to reach him ---------- */
+[dir='rtl'] .finale__portrait {
+  scale: -1 1;
+}
+
+/* ---------- Ways to reach him: WhatsApp first, then email, then the rest ---------- */
 
 .finale__reach {
   position: relative;
   z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px 32px;
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  gap: 14px;
   margin-top: auto;
 }
 
-.finale__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  height: 64px;
-  padding-inline: 32px 28px;
-  border-radius: 999px;
-  background: #050505;
-  color: #fff;
-  font-size: 1.0625rem;
-  font-weight: 600;
+.finale__reach a,
+.finale__reach button {
   text-decoration: none;
   transition:
     background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
 }
 
-.finale__cta svg {
+.finale__whatsapp {
+  display: flex;
+  height: clamp(72px, 10.4svh, 96px);
+  align-items: center;
+  gap: 18px;
+  padding-inline: 30px 32px;
+  border-radius: 999px;
+  background: #050505;
+  color: #fff;
+  font-size: clamp(1.4rem, 1.9vw, 2.1rem);
+  font-weight: 700;
+}
+
+.finale__reach svg {
+  flex: none;
+}
+
+.finale__whatsapp .icon-arrow {
+  margin-inline-start: auto;
   transition: translate var(--dur-med) var(--ease-out);
 }
 
-.finale__cta:hover {
+.finale__whatsapp:hover {
   background: #fff;
   color: #050505;
 }
 
-.finale__cta:hover svg {
-  translate: 6px 0;
-}
-
-.finale__cta:focus-visible,
-.finale a:focus-visible,
-.finale button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
+.finale__whatsapp:hover .icon-arrow {
+  translate: calc(6px * var(--dir)) 0;
 }
 
 .finale__mail {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
+  height: clamp(60px, 8.2svh, 76px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  color: #050505;
 }
 
 .finale__mail a {
-  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  padding-inline: 28px 14px;
+  font-size: clamp(1.15rem, 1.4vw, 1.5rem);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
 }
 
 .finale__mail button {
-  min-height: 32px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  opacity: 0.8;
+  display: grid;
+  width: 72px;
+  place-items: center;
+  padding-inline-end: 10px;
 }
 
-.finale__mail button:hover,
-.finale__mail a:hover {
+.finale__mail :is(a, button):hover {
+  color: var(--c-accent);
+}
+
+.finale__links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.finale__links a {
+  display: flex;
+  height: clamp(56px, 7.6svh, 68px);
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 22px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 999px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.finale__links a:hover {
+  background: #fff;
   color: #050505;
-  opacity: 1;
+}
+
+.finale a:focus-visible,
+.finale button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.finale__mail :is(a, button):focus-visible {
+  outline-color: #050505;
+  outline-offset: -8px;
+  border-radius: 999px;
 }
 
 .finale__credits {
@@ -153,70 +198,74 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
-  margin-top: clamp(24px, 4.4svh, 44px);
+  margin-top: clamp(16px, 3svh, 28px);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-.finale__credits ul {
-  display: flex;
-  gap: 24px;
-}
-
-.finale__credits a {
-  text-decoration: none;
-}
-
-.finale__credits a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* ---------- Phone: the words on top, him underneath ---------- */
+/* ---------- Phone: the words on top, him underneath, every button within reach ---------- */
 
 @media (max-width: 900px) {
   .finale__title {
     /* "TOGETHER" runs from margin to margin. */
-    font-size: min(17.9vw, 19svh);
+    font-size: min(17.9vw, 15svh);
   }
 
   :lang(ar) .finale__title {
-    font-size: min(24vw, 17svh);
+    font-size: min(20vw, 14svh);
   }
 
   .finale__portrait {
-    right: 50%;
-    left: auto;
-    height: min(72svh, 150vw);
-    translate: 54% 0;
+    inset-inline-end: 50%;
+    bottom: 0;
+    /* His head stays under the words. */
+    height: min(72svh, 152vw, 96svh - 2.9 * min(17.9vw, 15svh));
+    translate: calc(50% * var(--dir)) 0;
   }
 
   .finale__reach {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
-  .finale__cta {
-    height: 58px;
-    justify-content: center;
-    background: #fff;
-    color: #050505;
+  .finale__whatsapp {
+    height: 68px;
+    gap: 12px;
+    padding-inline: 20px;
+    font-size: min(1.25rem, 4.7vw);
+    white-space: nowrap;
   }
 
   .finale__mail {
-    justify-content: space-between;
+    height: 58px;
+  }
+
+  .finale__mail a {
+    gap: 10px;
+    padding-inline: 20px 0;
+    font-size: min(1.0625rem, 3.95vw);
+  }
+
+  .finale__mail button {
+    width: 60px;
+  }
+
+  .finale__links {
+    gap: 8px;
+  }
+
+  .finale__links a {
+    height: 54px;
+    gap: 8px;
+    padding-inline: 6px;
+    border: 0;
+    background: rgb(5 5 5 / 0.86);
+    font-size: 0.875rem;
   }
 
   .finale__credits {
     justify-content: space-between;
-    margin-top: 18px;
-    font-size: var(--t-label);
-  }
-
-  .finale__credits ul {
-    order: -1;
-    width: 100%;
-    font-size: 0.875rem;
+    margin-top: 14px;
   }
 }

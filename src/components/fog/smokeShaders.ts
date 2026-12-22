@@ -1,4 +1,4 @@
-/** GLSL for the smoke simulation in smoke.ts. Velocity is in screen heights per second. */
+/** GLSL for the fire in smoke.ts. Velocity is in screen heights per second. The smoke texture holds smoke in x and heat in y. */
 
 export const VERTEX = /* glsl */ `#version 300 es
 in vec2 aPosition;
@@ -65,10 +65,12 @@ void main() {
   float t = abs(texture(uCurl, uv + vec2(0.0, uTexel.y)).x);
   float c = texture(uCurl, uv).x;
   vec2 toEddy = vec2(t - b, l - r);
-  v += normalize(toEddy + 1e-5) * c * 2.4 * uDt;
+  v += normalize(toEddy + 1e-5) * c * 4.6 * uDt;
 
-  float smoke = texture(uSmoke, uv).x;
-  v.y += min(smoke, 1.0) * 0.17 * uDt;
+  vec2 burning = texture(uSmoke, uv).xy;
+  float smoke = burning.x;
+  // Heat is what lifts: flames shoot up, cold smoke only drifts.
+  v.y += (min(burning.y, 1.4) * 2.1 + min(smoke, 1.2) * 0.2) * uDt;
 
   vec3 p = vec3(uv.x * uAspect * 1.8, uv.y * 1.8, uTime * 0.14);
   float e = 0.05;
@@ -76,9 +78,9 @@ void main() {
     noise(p + vec3(0.0, e, 0.0)) - noise(p - vec3(0.0, e, 0.0)),
     noise(p - vec3(e, 0.0, 0.0)) - noise(p + vec3(e, 0.0, 0.0))
   ) / (2.0 * e);
-  v += draught * 0.34 * uDt;
+  v += draught * mix(0.3, 0.75, smoothstep(0.1, 0.6, uv.y)) * uDt;
   // A slow current along the floor, one way on the left and the other on the right, meeting off centre.
-  v.x += (0.62 - uv.x) * 0.05 * uDt;
+  v.x += (0.5 - uv.x) * 0.06 * uDt;
 
   vec2 away = (uv - uPointer.xy) * vec2(uAspect, 1.0);
   v += uPointer.zw * exp(-dot(away, away) / 0.006) * 5.0 * uDt;
@@ -161,55 +163,96 @@ void main() {
   float d = texture(uSmoke, from + uTexel * vec2(0.5, 0.5)).x;
   float smoke = clamp(corrected, min(min(a, b), min(c, d)), max(max(a, b), max(c, d)));
 
-  smoke *= exp(-uDt * mix(0.2, 0.62, smoothstep(0.1, 0.8, uv.y)));
+  smoke *= exp(-uDt * mix(0.07, 0.22, smoothstep(0.4, 1.0, uv.y)));
 
-  // New smoke comes in puffs of uneven size that wander along the floor.
+  // Heat travels with the air and is lost quickly, the hotter the faster. What it leaves behind is smoke.
+  float heat = texture(uSmoke, from).y;
+  float cooled = heat * exp(-uDt * (0.72 + 1.15 * heat));
+  smoke += (heat - cooled) * 1.4 * max(0.0, 1.0 - smoke / 1.7);
+  heat = cooled;
+
+  // The fire bed: tongues of uneven size that wander along the floor, fiercest in the middle.
   vec2 at = vec2(uv.x * uAspect, uv.y);
-  float puff = smoothstep(0.56, 0.76, noise(vec3(at.x * 3.1, at.y * 6.0, uTime * 0.26)));
-  float grain = noise(vec3(at * vec2(16.0, 22.0), uTime * 0.6));
-  puff *= grain * grain * 2.2;
-  smoke += puff * smoothstep(0.26, 0.02, uv.y) * max(0.0, 1.0 - smoke / 1.3) * 1.25 * uDt;
-  result = vec4(smoke, 0.0, 0.0, 1.0);
+  float bed = noise(vec3(at.x * 3.4, at.y * 5.0 - uTime * 0.7, uTime * 0.55));
+  float tongue = noise(vec3(at.x * 11.0, at.y * 9.0 - uTime * 1.6, uTime * 1.3));
+  float centre = exp(-pow((uv.x - 0.5) / 0.26, 2.0));
+  float fire = smoothstep(0.5, 0.84, bed * 0.8 + tongue * 0.36) * (0.85 + 0.3 * centre);
+  float floorLine = smoothstep(0.085, 0.012, uv.y);
+  heat += fire * floorLine * max(0.0, 1.0 - heat / 1.5) * 9.0 * uDt;
+
+  // Smoke machines: banks of it roll in low down and in the wings, all the time, so the room never clears.
+  float bank = noise(vec3(at.x * 1.7 + uTime * 0.05, at.y * 3.2, uTime * 0.13));
+  float wings = smoothstep(0.24, 0.5, abs(uv.x - 0.5));
+  float reach = smoothstep(mix(0.62, 0.9, wings), 0.05, uv.y);
+  smoke += smoothstep(0.44, 0.66, bank) * reach * 0.35 * max(0.0, 1.0 - smoke / 1.15) * uDt;
+  result = vec4(smoke, heat, 0.0, 1.0);
 }
 `
 
 /**
- * What you see. The smoke is lit from low on one side and shades itself: the
- * edges nearest the light are red and what lies behind them falls to almost
- * black. Premultiplied.
+ * What you see, one depth at a time: haze lit from below by the fire that
+ * drives it. The page gets two depths at once, one far and fine, one near and
+ * soft; the hero takes the other two for the space around him. Premultiplied.
  */
 export const SHOW = /* glsl */ `${HEAD}${NOISE}
 uniform sampler2D uSmoke;
 uniform vec2 uTexel;
-uniform float uAspect;
 uniform float uTime;
-/** The smoke with its edges softened, so it reads as mist and not as a solid. */
-float soft(vec2 at, float radius) {
+uniform int uLayer;     // 0 the page, 1 behind him, 2 in front of him
+uniform float uBlaze;   // 1 in the opening frame, less behind text
+uniform vec2 uShift;    // parallax, in screens
+
+/** Smoke and heat with their edges softened, so they read as gas and not as a solid. */
+vec2 soft(vec2 at, float radius) {
   vec2 r = uTexel * radius;
-  return 0.28 * texture(uSmoke, at).x + 0.12 * (
-    texture(uSmoke, at + vec2(r.x, 0.0)).x + texture(uSmoke, at - vec2(r.x, 0.0)).x +
-    texture(uSmoke, at + vec2(0.0, r.y)).x + texture(uSmoke, at - vec2(0.0, r.y)).x
+  return 0.28 * texture(uSmoke, at).xy + 0.12 * (
+    texture(uSmoke, at + vec2(r.x, 0.0)).xy + texture(uSmoke, at - vec2(r.x, 0.0)).xy +
+    texture(uSmoke, at + vec2(0.0, r.y)).xy + texture(uSmoke, at - vec2(0.0, r.y)).xy
   ) + 0.06 * (
-    texture(uSmoke, at + r * 0.7).x + texture(uSmoke, at - r * 0.7).x +
-    texture(uSmoke, at + vec2(r.x, -r.y) * 0.7).x + texture(uSmoke, at + vec2(-r.x, r.y) * 0.7).x
+    texture(uSmoke, at + r * 0.7).xy + texture(uSmoke, at - r * 0.7).xy +
+    texture(uSmoke, at + vec2(r.x, -r.y) * 0.7).xy + texture(uSmoke, at + vec2(-r.x, r.y) * 0.7).xy
   );
 }
 
+/** One sheet of haze: where to look in the simulation, and how far out of focus it is. */
+vec4 haze(vec2 at, float blur, float density, float height, vec3 bright) {
+  at.y = clamp(at.y, 0.004, 1.0);
+  vec2 gas = soft(at, blur);
+  float thick = 1.0 - exp(-gas.x * density);
+  // The light comes from below: smoke with more smoke under it is in its shadow.
+  float under = soft(at - vec2(0.0, 0.045), blur + 7.0).x;
+  float lit = exp(-1.7 * under) * 0.85 + 0.24;
+  float ember = soft(at - vec2(0.0, 0.03), 26.0).y;
+  float light = lit * (0.2 + 0.72 * exp(-height * 2.3)) + ember * 0.5;
+  vec3 colour = mix(vec3(0.075, 0.004, 0.006), bright, clamp(light, 0.0, 1.0));
+  colour += vec3(0.2, 0.11, 0.02) * smoothstep(0.35, 1.1, ember) * exp(-height * 5.0);
+  float alpha = thick * mix(0.5, 0.92, clamp(light, 0.0, 1.0));
+  return vec4(colour * alpha, alpha);
+}
+
+vec4 over(vec4 front, vec4 back) {
+  return front + back * (1.0 - front.a);
+}
+
 void main() {
-  float s = soft(uv, 1.5);
-  vec2 toLight = vec2(0.86, -0.12) - uv;
-  toLight.x *= uAspect;
-  float far = length(toLight);
-  // How much smoke stands between here and the light: that much less of it arrives.
-  vec2 nearer = toLight / max(far, 0.05) * vec2(1.0 / uAspect, 1.0);
-  float shade = soft(uv + nearer * 0.03, 6.0) * 0.6 + soft(uv + nearer * 0.085, 14.0) * 0.4;
-  float light = (0.3 + 0.8 * exp(-far * far * 0.8)) * exp(-1.15 * shade) * 1.75;
-  float thick = 1.0 - exp(-s * 1.7);
-  vec3 colour = mix(vec3(0.2, 0.004, 0.006), vec3(0.92, 0.026, 0.018), clamp(light, 0.0, 1.0));
-  // Thickest at the floor; by the middle of the screen, where the words are, it is a trace.
-  float alpha = thick * (0.27 + 0.45 * light) * (1.0 - 0.82 * smoothstep(0.12, 0.6, uv.y));
+  vec2 at = uv + uShift;
+  vec4 sheet;
+  if (uLayer == 0) {
+    vec4 far = haze(vec2((at.x - 0.5) * 0.98 + 0.5, at.y * 1.05), 1.6, 1.5, uv.y, vec3(0.84, 0.026, 0.016));
+    vec4 near = haze(vec2(0.86 - (at.x + uShift.x * 2.0) * 0.6, at.y * 0.7 + 0.05), 9.0, 1.1, uv.y, vec3(0.84, 0.026, 0.016));
+    // Behind text only the edges of the room keep their smoke.
+    float middle = exp(-pow((uv.x - 0.5) / 0.34, 2.0)) * smoothstep(0.1, 0.5, uv.y);
+    sheet = over(near * 0.62, far * (1.0 - middle * 0.62)) * mix(0.74, 1.0, uBlaze);
+  } else if (uLayer == 1) {
+    // Drifts across the word and behind him, bright where the fire catches it.
+    sheet = haze(vec2(0.93 - at.x * 0.84, at.y * 0.95 + 0.03), 2.6, 1.5, uv.y * 0.55, vec3(1.0, 0.2, 0.11)) * smoothstep(0.96, 0.24, uv.y) * 0.9;
+  } else {
+    // Thickest at his feet; the corners, where the words stand, stay calmer.
+    float feet = exp(-pow((uv.x - 0.5) / 0.27, 2.0));
+    sheet = haze(vec2((at.x - 0.5) * 0.5 + 0.54, at.y * 0.55 + 0.06), 7.0, 2.0, uv.y, vec3(1.0, 0.09, 0.05)) * smoothstep(0.56, 0.04, uv.y) * mix(0.5, 1.0, feet);
+  }
   // About one 8-bit step of noise so soft gradients never band.
   float dither = (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * (1.6 / 255.0);
-  result = max(vec4(colour * alpha, alpha) + dither, 0.0);
+  result = max(sheet + dither * step(0.002, sheet.a), 0.0);
 }
 `

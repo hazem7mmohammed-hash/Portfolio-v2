@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { hasFinePointer } from '../../lib/env'
 import { startSmoke } from './smoke'
-import { announceSmoke } from './smokeFrames'
+import { announceSmoke, someoneListens } from './smokeFrames'
 import './Fog.css'
 
 /**
- * Site-wide red smoke behind the content (see smoke.ts). Where the simulation
+ * Site-wide fire and smoke behind the content (see smoke.ts). Where the simulation
  * cannot run, a static CSS haze stands in.
  */
 export function Fog() {
@@ -21,6 +21,7 @@ export function Fog() {
     const stop = startSmoke(canvas, {
       airRows: fine ? 112 : 80,
       smokeRows: fine ? 460 : 360,
+      wantsDepth: someoneListens,
       onFrame: announceSmoke,
       onReady: () => {
         root.dataset.ready = ''

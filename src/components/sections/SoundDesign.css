@@ -1,116 +1,124 @@
-.sound {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
+.section.sound {
+  overflow: clip;
+  padding-top: clamp(40px, 7svh, 88px);
 }
 
-.sound__picture {
+.sound .section-header {
+  margin-bottom: clamp(8px, 2svh, 24px);
+}
+
+/* The sound runs from one edge of the screen to the other, and through the picture. */
+.sound__stage {
   position: relative;
-  width: min(28vw, 37svh);
-}
-
-/* Lights up behind the picture on every hit. */
-.sound__glow {
-  position: absolute;
-  inset: -14%;
-  background: radial-gradient(closest-side, rgb(225 6 0 / 0.75), transparent);
-  opacity: 0;
-}
-
-.sound__desk {
   display: grid;
-  justify-items: start;
-  gap: clamp(20px, 3.4svh, 36px);
+  height: clamp(320px, 58svh, 720px);
+  place-items: center;
 }
 
-.sound__tracks {
-  width: 100%;
-}
-
-.sound__track {
-  display: block;
-  width: 100%;
-  padding-block: clamp(10px, 1.6svh, 18px);
-  text-align: start;
-}
-
-.sound__name {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  color: var(--c-muted);
-  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
-  font-weight: 600;
-  transition: color var(--dur-med) ease;
-}
-
-.sound__name span {
-  font-size: 0.9375rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.sound__wave {
-  position: relative;
-  display: block;
-  height: clamp(56px, 11svh, 112px);
-  margin-top: 10px;
-  color: #4b3f3f;
-  transition: color var(--dur-med) ease;
-}
-
-.sound__wave svg {
+.sound__tape {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.sound__played {
-  position: absolute;
-  inset: 0;
-  color: var(--c-accent);
-  opacity: 0;
+.sound__picture {
+  --hit: 0;
+  position: relative;
+  height: 88%;
+  aspect-ratio: 9 / 16;
+  will-change: scale;
 }
 
-.sound__head {
+/* Lights up behind the picture on every hit. */
+.sound__picture::before {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
-  left: 0;
-  width: 2px;
-  background: var(--c-ink);
-  opacity: 0;
+  inset: -26%;
+  background: radial-gradient(closest-side, rgb(255 34 16 / 0.85), transparent);
+  content: '';
+  opacity: var(--hit);
 }
 
-.sound__track:hover .sound__name {
+.sound__picture .video-tile {
+  box-shadow: 0 0 0 10px var(--c-bg);
+}
+
+.sound__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+  margin-top: clamp(16px, 3svh, 32px);
+}
+
+.sound__tracks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 32px);
+}
+
+.sound__track {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding-block: 12px;
+  color: var(--c-muted);
+  text-align: start;
+  transition: color var(--dur-med) ease;
+}
+
+.sound__track:hover,
+.sound__track[aria-pressed='true'] {
   color: var(--c-ink);
 }
 
-.sound__track:hover .sound__wave {
-  color: #6d5a59;
+.sound__rail {
+  height: 5px;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #3a2c2c;
 }
 
-.sound__track[aria-pressed='true'] .sound__name {
-  color: var(--c-ink);
+.sound__line {
+  display: block;
+  height: 100%;
+  background: var(--c-accent);
+  scale: 0 1;
+  transform-origin: 0 50%;
 }
 
-.sound__track[aria-pressed='true'] :is(.sound__played, .sound__head) {
-  opacity: 1;
+[dir='rtl'] .sound__line {
+  transform-origin: 100% 50%;
+}
+
+.sound__name {
+  overflow: hidden;
+  font-size: clamp(1.0625rem, 1.3vw, 1.375rem);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound__time {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .sound__listen {
   display: inline-flex;
+  height: 64px;
   align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding-inline: 22px 28px;
+  justify-content: center;
+  gap: 14px;
+  padding-inline: 26px 32px;
   border-radius: 999px;
   background: var(--c-accent);
   color: #fff;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 600;
+  white-space: nowrap;
   transition: background-color var(--dur-fast) ease;
 }
 
@@ -119,33 +127,42 @@
 }
 
 @media (max-width: 900px) {
-  .sound {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 24px;
+  .sound__stage {
+    height: min(50svh, 112vw);
   }
 
+  /* Narrower, so more of the sound is seen on both sides of it. */
   .sound__picture {
-    width: min(58vw, 30svh);
+    height: 68%;
   }
 
   .sound__desk {
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 
-  .sound__wave {
-    height: 52px;
-    margin-top: 6px;
+  .sound__tracks {
+    gap: 10px;
   }
 
-  .sound__listen {
-    width: 100%;
-    justify-content: center;
+  .sound__track {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .sound__name {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .sound__time {
+    font-size: 0.875rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sound__head {
-    display: none;
+  .sound__track[aria-pressed='true'] .sound__line {
+    scale: 1 1;
   }
 }

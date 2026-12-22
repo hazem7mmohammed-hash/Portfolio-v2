@@ -1,6 +1,8 @@
 /* With this scrollbar running, the browser's own bar steps aside. */
 html[data-scrollbar] {
   scrollbar-width: none;
+  /* Room for it beside the content in a narrow window. */
+  --gutter: clamp(44px, 4vw, 56px);
 }
 
 html[data-scrollbar]::-webkit-scrollbar {
@@ -12,8 +14,9 @@ html[data-scrollbar]::-webkit-scrollbar {
   inset-block: 0;
   right: 0;
   z-index: calc(var(--z-toggle) - 1);
-  width: 16px;
-  padding-block: 6px;
+  width: 34px;
+  padding-block: 26px;
+  cursor: pointer;
 }
 
 .scrollbar[hidden],
@@ -26,31 +29,122 @@ html[data-scrollbar]::-webkit-scrollbar {
   height: 100%;
 }
 
-.scrollbar__thumb {
+.scrollbar__track::before,
+.scrollbar__line {
   position: absolute;
   top: 0;
-  right: 0;
-  width: 16px;
+  right: 15px;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.scrollbar__track::before {
+  background: rgb(244 238 233 / 0.2);
+  content: '';
+}
+
+/* What you have already seen. */
+.scrollbar__line {
+  background: var(--c-accent);
+  transform-origin: top;
+}
+
+.scrollbar__thumb {
+  position: absolute;
+  top: -20px;
+  right: -3px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  cursor: grab;
+  place-items: center;
+  touch-action: none;
   will-change: transform;
 }
 
-.scrollbar__thumb::before {
-  position: absolute;
-  inset-block: 0;
-  right: 5px;
-  width: 6px;
-  border-radius: 6px;
-  background: rgb(244 238 233 / 0.28);
-  content: '';
-  transition: background-color var(--dur-fast) ease;
+.scrollbar__thumb svg {
+  overflow: visible;
+  transition: scale var(--dur-med) var(--ease-out);
 }
 
-.scrollbar__thumb:hover::before,
-.scrollbar[data-dragging] .scrollbar__thumb::before {
-  background: rgb(244 238 233 / 0.6);
+.scrollbar__thumb path {
+  fill: #fff;
+  stroke: var(--c-accent);
+  stroke-width: 1.6;
+}
+
+.scrollbar:hover .scrollbar__thumb svg {
+  scale: 1.2;
+}
+
+.scrollbar[data-dragging] .scrollbar__thumb {
+  cursor: grabbing;
+}
+
+.scrollbar[data-dragging] .scrollbar__thumb svg {
+  scale: 1.4;
+}
+
+/* ---------- The sections, named while you point at the line ---------- */
+
+.scrollbar__mark {
+  position: absolute;
+  top: calc(var(--at) * 100%);
+  right: 38px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #050505;
+  color: var(--c-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) ease,
+    translate var(--dur-med) var(--ease-out),
+    background-color var(--dur-fast) ease;
+  translate: 14px -50%;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+/* Where each one starts, on the line itself. */
+.scrollbar__mark::after {
+  position: absolute;
+  top: 50%;
+  right: -26px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  translate: 0 -50%;
+}
+
+.scrollbar:hover .scrollbar__mark,
+.scrollbar[data-dragging] .scrollbar__mark {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 -50%;
+  visibility: visible;
+}
+
+.scrollbar__mark:hover {
+  background: var(--c-accent);
+  color: #fff;
 }
 
 /* Over the red footer. */
-html[data-on-red] .scrollbar__thumb::before {
-  background: rgb(5 5 5 / 0.55);
+html[data-on-red] .scrollbar__track::before {
+  background: rgb(5 5 5 / 0.25);
+}
+
+html[data-on-red] .scrollbar__line {
+  background: #050505;
+}
+
+html[data-on-red] .scrollbar__thumb path {
+  stroke: #050505;
 }

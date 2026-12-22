@@ -5,7 +5,7 @@ import { Fog } from './components/fog/Fog'
 import { Hero } from './components/hero/Hero'
 import { LangToggle } from './components/ui/LangToggle'
 import { ScrollBar } from './components/ui/ScrollBar'
-import { VideoModal } from './components/video/VideoModal'
+import { VideoPlayer } from './components/video/VideoPlayer'
 import { Showreel } from './components/sections/Showreel'
 import { FullVideos } from './components/sections/FullVideos'
 import { RecentFrames } from './components/sections/RecentFrames'
@@ -36,7 +36,7 @@ export function App() {
       <Fog />
       <LangToggle />
       <ScrollBar />
-      <VideoModal />
+      <VideoPlayer />
       {/* A new language is a new layout, mirrored: everything that measured itself starts over. */}
       <main key={lang} className="site">
         <Hero />

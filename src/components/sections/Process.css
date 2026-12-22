@@ -14,15 +14,15 @@
 
 .process {
   --drawn: 1;
+  --icon: clamp(64px, 5.4vw, 92px);
   position: relative;
-  padding-inline-start: clamp(28px, 4vw, 60px);
 }
 
-/* The line coming down. */
+/* The line coming down, through the middle of the icons. */
 .process::before {
   position: absolute;
-  inset-block: 0.6em 0.4em;
-  inset-inline-start: 0;
+  inset-block: 0;
+  inset-inline-start: calc(var(--icon) / 2 - 3px);
   width: 6px;
   background: var(--c-accent);
   content: '';
@@ -31,16 +31,50 @@
 }
 
 .process__step {
-  padding-bottom: clamp(44px, 9svh, 88px);
-  opacity: 0.28;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr);
+  gap: clamp(20px, 2.6vw, 44px);
+  padding-bottom: clamp(40px, 8svh, 80px);
+}
+
+.process__icon {
+  display: grid;
+  width: var(--icon);
+  height: var(--icon);
+  border-radius: 50%;
+  background: #1a0d0d;
+  color: #8a7675;
+  place-items: center;
+  transition:
+    background-color 320ms ease,
+    color 320ms ease,
+    scale 520ms var(--ease-out);
+  scale: 0.8;
+}
+
+.process__icon svg {
+  width: 46%;
+  height: 46%;
+}
+
+.process__step > div {
+  padding-top: calc(var(--icon) / 2 - 0.62 * clamp(1.75rem, 3vw, 2.75rem));
+  opacity: 0.3;
   transition: opacity 420ms ease;
+}
+
+.process__step[data-lit] .process__icon {
+  background: var(--c-accent);
+  color: #fff;
+  scale: 1;
 }
 
 .process__step:last-child {
   padding-bottom: 0;
 }
 
-.process__step[data-lit] {
+.process__step[data-lit] > div {
   opacity: 1;
 }
 
@@ -77,5 +111,9 @@
 
   .process__step {
     padding-bottom: 36px;
+  }
+
+  .process__icon {
+    position: relative;
   }
 }

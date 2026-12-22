@@ -4,13 +4,13 @@ import type { Lang } from '../../content/types'
 import { useLang } from '../../i18n'
 import { prefersReducedMotion } from '../../lib/env'
 import { gsap, useGSAP } from '../../lib/gsap'
-import { IconArrow } from '../ui/icons'
+import { IconArrow, IconCheck, IconCopy, IconDocument, IconInstagram, IconLinkedIn, IconMail, IconWhatsApp } from '../ui/icons'
 import './Contact.css'
 
 /**
  * The last frame. The red line that has run through the page is drawn once
- * more, then opens until red fills the screen. Against it the stroke across
- * Hazem's eyes disappears into the background: he has become the poster.
+ * more, then opens until red fills the screen. The stroke across his eyes is
+ * gone: he shows his face, turned towards the words and the ways to reach him.
  */
 export function Contact() {
   const { copy, lang } = useLang()
@@ -49,9 +49,9 @@ export function Contact() {
   }, [])
 
   const links = [
-    { id: 'instagram', name: c.instagram, href: PROFILE.socials.instagram },
-    { id: 'linkedin', name: c.linkedin, href: PROFILE.socials.linkedin },
-    { id: 'cv', name: c.cv, href: PROFILE.cv },
+    { id: 'instagram', name: c.instagram, href: PROFILE.socials.instagram, Icon: IconInstagram },
+    { id: 'linkedin', name: c.linkedin, href: PROFILE.socials.linkedin, Icon: IconLinkedIn },
+    { id: 'cv', name: c.cv, href: PROFILE.cv, Icon: IconDocument },
   ]
 
   return (
@@ -65,11 +65,11 @@ export function Contact() {
 
         <img
           className="finale__portrait"
-          src={PORTRAITS.hero.src}
-          srcSet={PORTRAITS.hero.srcSet}
-          sizes="(max-width: 900px) 100vw, 60vw"
-          width={1280}
-          height={1280}
+          src={PORTRAITS.footer.src}
+          srcSet={PORTRAITS.footer.srcSet}
+          sizes="(max-width: 900px) 80vw, 45vw"
+          width={1000}
+          height={1636}
           loading="lazy"
           decoding="async"
           draggable={false}
@@ -78,11 +78,22 @@ export function Contact() {
         />
 
         <div className="finale__reach">
-          <a className="finale__cta" href={PROFILE.socials.whatsapp} target="_blank" rel="noreferrer" aria-label={c.ctaLabel}>
+          <a className="finale__whatsapp" href={PROFILE.socials.whatsapp} target="_blank" rel="noreferrer" aria-label={c.ctaLabel}>
+            <IconWhatsApp className="finale__logo" size={38} />
             {c.cta}
-            <IconArrow size={20} />
+            <IconArrow size={28} />
           </a>
           <MailLink copy={c.copy} copied={c.copied} />
+          <ul className="finale__links">
+            {links.map(({ id, name, href, Icon }) => (
+              <li key={id}>
+                <a href={href} target="_blank" rel="noreferrer">
+                  <Icon size={24} />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <footer className="finale__credits">
@@ -90,22 +101,13 @@ export function Contact() {
             © {new Date().getFullYear()} {copy.hero.brand}
           </p>
           <LocalTime lang={lang} city={c.city} />
-          <ul>
-            {links.map(({ id, name, href }) => (
-              <li key={id}>
-                <a href={href} target="_blank" rel="noreferrer">
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
         </footer>
       </div>
     </section>
   )
 }
 
-/** The address opens the mail app; the word beside it copies the address and says so for a moment. */
+/** The address opens the mail app; the button beside it copies the address and shows a tick for a moment. */
 function MailLink({ copy, copied }: { copy: string; copied: string }) {
   const [done, setDone] = useState(false)
 
@@ -126,11 +128,15 @@ function MailLink({ copy, copied }: { copy: string; copied: string }) {
 
   return (
     <p className="finale__mail">
-      <a href={`mailto:${PROFILE.email}`} dir="ltr">
-        {PROFILE.email}
+      <a href={`mailto:${PROFILE.email}`}>
+        <IconMail size={26} />
+        <span dir="ltr">{PROFILE.email}</span>
       </a>
-      <button type="button" onClick={copyAddress}>
-        <span aria-live="polite">{done ? copied : copy}</span>
+      <button type="button" onClick={copyAddress} aria-label={copy} title={copy}>
+        {done ? <IconCheck size={24} /> : <IconCopy size={24} />}
+        <span className="visually-hidden" aria-live="polite">
+          {done ? copied : ''}
+        </span>
       </button>
     </p>
   )

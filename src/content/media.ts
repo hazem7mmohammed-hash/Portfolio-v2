@@ -28,10 +28,11 @@ export interface Comparison extends VideoItem {
 }
 
 /**
- * Drive's embeddable player. The raw download URL cannot be used as a <video>
- * source: Drive rejects cross-site requests for it (403).
+ * Drive's embeddable player, told to start by itself. The raw download URL
+ * cannot be used as a <video> source: Drive rejects cross-site requests for it (403).
  */
-export const drivePreviewUrl = (id: string) => `https://drive.google.com/file/d/${id}/preview`
+export const drivePlayerUrl = (id: string, autoplay = true) =>
+  `https://drive.google.com/file/d/${id}/preview${autoplay ? '?autoplay=1' : ''}`
 
 type Entry = [id: string, en: string, ar: string, duration: string, driveId: string]
 
@@ -95,3 +96,8 @@ export const RECENT_FRAMES = build('recent-frames', [
   ['frame-2', 'Frame 02', 'لقطات 2', '0:26', '1nr-Moybd8Azz5PaWfCOXOnbnWN-WeIni'],
   ['frame-3', 'Frame 03', 'لقطات 3', '0:27', '1o_l1mnNgtl_spXAtRTSy70_I3q_xBG9G'],
 ])
+
+const SETS: VideoItem[][] = [SHOWREELS, FULL_VIDEOS, RECENT_FRAMES, BEFORE_AFTER, SFX_EDITS]
+
+/** The videos shown together with this one, in page order: what "next" steps through in the player. */
+export const setOf = (video: VideoItem) => SETS.find((set) => set.includes(video)) ?? [video]

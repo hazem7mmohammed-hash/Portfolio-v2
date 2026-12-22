@@ -1,18 +1,21 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 import { hasFinePointer, prefersReducedMotion } from '../lib/env'
+import { observe } from '../lib/observe'
 
 /**
- * Mouse parallax for every `[data-depth]` element inside `containerRef`.
+ * Depth for every `[data-depth]` element inside `containerRef`: the number is
+ * how many pixels the layer slides when the view leans all the way to one side.
  *
- * Writes the individual `translate` property, so it composes with GSAP, which
- * owns `transform` on the same elements. The loop only runs while layers are
- * still easing toward the cursor.
+ * The view leans with the mouse and never quite stands still, like a camera on
+ * someone's shoulder, so phones see the depth too. It writes the individual
+ * `translate` property, which composes with GSAP's `transform` on the same
+ * elements, and only runs while the container is on screen.
  */
 export function usePointerParallax(containerRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const container = containerRef.current
-    if (!container || !hasFinePointer() || prefersReducedMotion()) return
+    if (!container || prefersReducedMotion()) return
 
     const layers = Array.from(container.querySelectorAll<HTMLElement>('[data-depth]')).map((el) => ({
       el,
@@ -20,43 +23,47 @@ export function usePointerParallax(containerRef: RefObject<HTMLElement | null>) 
     }))
     if (!layers.length) return
 
+    const mouse = hasFinePointer()
+    const sway = mouse ? 0.16 : 0.34
     const target = { x: 0, y: 0 }
     const current = { x: 0, y: 0 }
     let frame = 0
 
-    const render = () => {
-      current.x += (target.x - current.x) * 0.08
-      current.y += (target.y - current.y) * 0.08
+    const render = (now: number) => {
+      frame = requestAnimationFrame(render)
+      const t = now / 1000
+      current.x += (target.x - current.x) * 0.06
+      current.y += (target.y - current.y) * 0.06
+      const x = current.x + Math.sin(t * 0.33) * sway
+      const y = current.y + Math.sin(t * 0.47 + 1) * sway * 0.5
       for (const { el, depth } of layers) {
-        el.style.translate = `${(-current.x * depth).toFixed(2)}px ${(-current.y * depth * 0.55).toFixed(2)}px`
+        el.style.translate = `${(-x * depth).toFixed(2)}px ${(-y * depth * 0.5).toFixed(2)}px`
       }
-      const settling = Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001
-      frame = settling ? requestAnimationFrame(render) : 0
     }
 
-    const kick = () => {
-      if (!frame) frame = requestAnimationFrame(render)
-    }
+    const unobserve = observe(container, (entry) => {
+      cancelAnimationFrame(frame)
+      frame = entry.isIntersecting ? requestAnimationFrame(render) : 0
+    })
 
     // Normalise against the viewport: no layout reads inside the handler.
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return
       target.x = (event.clientX / window.innerWidth) * 2 - 1
       target.y = (event.clientY / window.innerHeight) * 2 - 1
-      kick()
     }
-
     const onPointerLeave = () => {
       target.x = 0
       target.y = 0
-      kick()
     }
-
-    container.addEventListener('pointermove', onPointerMove, { passive: true })
-    container.addEventListener('pointerleave', onPointerLeave)
+    if (mouse) {
+      container.addEventListener('pointermove', onPointerMove, { passive: true })
+      container.addEventListener('pointerleave', onPointerLeave)
+    }
 
     return () => {
       cancelAnimationFrame(frame)
+      unobserve()
       container.removeEventListener('pointermove', onPointerMove)
       container.removeEventListener('pointerleave', onPointerLeave)
       for (const { el } of layers) el.style.translate = ''

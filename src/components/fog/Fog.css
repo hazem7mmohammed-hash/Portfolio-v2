@@ -11,7 +11,8 @@
 .fog__canvas {
   display: block;
   width: 100%;
-  height: 100%;
+  /* Three depths stand under one another; the page shows the first. */
+  height: 300%;
   opacity: 0;
   transition: opacity 1.4s var(--ease-out);
 }

@@ -37,6 +37,11 @@
   letter-spacing: 0 !important;
 }
 
+/* A play sign is solid; every other icon is a line. */
+.icon-solid path {
+  fill: currentColor;
+}
+
 /* Arrows point the way you read. */
 [dir='rtl'] .icon-arrow {
   scale: -1 1;

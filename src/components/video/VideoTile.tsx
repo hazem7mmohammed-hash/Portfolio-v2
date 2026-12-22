@@ -3,7 +3,8 @@ import type { ReactNode, SyntheticEvent } from 'react'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
 import { IconPlay } from '../ui/icons'
-import { useIsActiveVideo, videoStore } from './videoStore'
+import { videoStore } from './videoStore'
+import { warmDrive } from './warmDrive'
 import './VideoTile.css'
 
 interface VideoTileProps {
@@ -16,14 +17,7 @@ interface VideoTileProps {
 
 const blockContextMenu = (event: SyntheticEvent) => event.preventDefault()
 
-/**
- * Custom-themed poster preview card.
- *
- * Cards never embed Google Drive's iframe directly—hovering or tapping stays
- * inside the portfolio's dark crimson editorial theme, and activating a card
- * opens the shared `VideoModal` player sized cleanly for both desktop and
- * phone viewports.
- */
+/** A video's still. Clicking it opens the player (see VideoPlayer). */
 export const VideoTile = memo(function VideoTile({
   video,
   title,
@@ -31,13 +25,10 @@ export const VideoTile = memo(function VideoTile({
   children,
 }: VideoTileProps) {
   const { copy } = useLang()
-  const active = useIsActiveVideo(video.id)
-
-  const play = () => videoStore.activate(video, title)
 
   return (
     <div
-      className={`video-tile${active ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
+      className={`video-tile${className ? ` ${className}` : ''}`}
       data-video-id={video.id}
       style={video.aspect ? { aspectRatio: video.aspect } : undefined}
     >
@@ -58,7 +49,8 @@ export const VideoTile = memo(function VideoTile({
       <button
         type="button"
         className="video-tile__hit"
-        onClick={play}
+        onPointerEnter={warmDrive}
+        onClick={() => videoStore.open(video)}
         aria-label={`${copy.video.play}: ${title}`}
       >
         <span className="video-tile__play" aria-hidden="true">

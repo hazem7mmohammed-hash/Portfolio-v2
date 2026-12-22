@@ -1,12 +1,13 @@
 import { prefersReducedMotion } from '../../lib/env'
 import { retainPointer, samplePointer } from './pointer'
+import { LAYERS } from './smokeFrames'
 import * as GLSL from './smokeShaders'
 
 const FRAME_INTERVAL = 1000 / 30
 const STEP = 1 / 30
 const PRESSURE_PASSES = 12
 /** Steps run in a hurry at the start, so the room fills while the picture fades in. */
-const HEAD_START = 220
+const HEAD_START = 200
 const HURRY = 5
 
 export interface SmokeOptions {
@@ -17,8 +18,10 @@ export interface SmokeOptions {
   onReady?: () => void
   /** The simulation cannot run here, or the graphics context was lost. */
   onFallback?: () => void
+  /** Whether anyone needs the two nearer depths right now. */
+  wantsDepth: () => boolean
   /** Called after every drawn frame, e.g. to copy the picture somewhere else. */
-  onFrame?: (canvas: HTMLCanvasElement) => void
+  onFrame?: (canvas: HTMLCanvasElement, rows: number) => void
 }
 
 interface Target {
@@ -29,9 +32,14 @@ interface Target {
 }
 
 /**
- * Real smoke: a small fluid simulation on the graphics card (Stam's stable
- * fluids). New smoke seeps in along the floor, warms the air, rises, curls and
- * thins out. The pointer and the scroll push the air it travels in.
+ * A fire: a small fluid simulation on the graphics card (Stam's stable
+ * fluids). A bed of flames burns along the floor; its heat lifts the air, and
+ * what burns out rolls on upwards as smoke. The pointer and the scroll push
+ * the air it all travels in.
+ *
+ * The picture is drawn at up to three depths, stacked under one another in the
+ * canvas: far, between and near. The page shows the first; the hero slips the
+ * other two between and in front of its word and portrait.
  *
  * Cost control: the air is solved on a tiny grid, the picture is about half
  * the screen's resolution, 30 frames a second, and nothing runs while the tab
@@ -106,7 +114,7 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     const [inside, format] = channels === 1 ? [gl.R16F, gl.RED] : [gl.RG16F, gl.RG]
     gl.texImage2D(gl.TEXTURE_2D, 0, inside, width, height, 0, format, gl.HALF_FLOAT, null)
@@ -127,14 +135,17 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
   }
 
   let aspect = 1
+  let rows = 0
+  let columns = 0
+  let leaning = 0
   let air: [Target, Target]
   let smoke: [Target, Target]
   let pressure: [Target, Target]
   let curl: Target
   let divergence: Target
 
-  /** Runs one pass: `inputs` are bound in order, `set` fills in the numbers. */
-  const run = (pass: Pass, into: Target | null, inputs: Record<string, Target>, set?: (at: Pass['at']) => void) => {
+  /** Runs one pass into a texture, or into one depth of the canvas. `inputs` are bound in order, `set` fills in the numbers. */
+  const run = (pass: Pass, into: Target | number, inputs: Record<string, Target>, set?: (at: Pass['at']) => void) => {
     gl.useProgram(pass.program)
     let unit = 0
     for (const [name, input] of Object.entries(inputs)) {
@@ -146,8 +157,13 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     gl.uniform2f(pass.at('uTexel'), 1 / first.width, 1 / first.height)
     gl.uniform1f(pass.at('uAspect'), aspect)
     set?.(pass.at)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, into?.frame ?? null)
-    gl.viewport(0, 0, into?.width ?? canvas.width, into?.height ?? canvas.height)
+    if (typeof into === 'number') {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, (LAYERS - 1 - into) * rows, columns, rows)
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, into.frame)
+      gl.viewport(0, 0, into.width, into.height)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
@@ -185,17 +201,31 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     smoke.reverse()
   }
 
-  const show = () => {
-    run(showPass, null, { uSmoke: smoke[0] }, (at) => gl.uniform1f(at('uTime'), time % 10))
-    options.onFrame?.(canvas)
+  const show = (now?: number) => {
+    const scrolled = window.scrollY / Math.max(1, window.innerHeight)
+    // It blazes in the opening frame and burns low behind everything that has to be read.
+    const blaze = 1 - 0.68 * Math.min(1, Math.max(0, (scrolled - 0.5) / 0.9))
+    const pointer = now === undefined ? null : samplePointer(now)
+    const lean = pointer ? (pointer.x / Math.max(1, window.innerWidth) - 0.5) * pointer.presence : 0
+    leaning += (lean - leaning) * 0.06
+    const depths = options.wantsDepth() ? LAYERS : 1
+    for (let layer = 0; layer < depths; layer++) {
+      run(showPass, layer, { uSmoke: smoke[0] }, (at) => {
+        gl.uniform1i(at('uLayer'), layer)
+        gl.uniform1f(at('uTime'), time % 10)
+        gl.uniform1f(at('uBlaze'), blaze)
+        // The nearer it is, the more it slides past as you look around.
+        gl.uniform2f(at('uShift'), leaning * [0.012, 0.035, 0.09][layer], 0)
+      })
+    }
+    options.onFrame?.(canvas, rows)
   }
 
   let warm = 0
-  let rows = 0
-  let columns = 0
   const resize = () => {
-    const width = Math.max(1, canvas.clientWidth)
-    const height = Math.max(1, canvas.clientHeight)
+    const box = canvas.parentElement ?? canvas
+    const width = Math.max(1, box.clientWidth)
+    const height = Math.max(1, box.clientHeight)
     const nextRows = options.smokeRows
     const nextColumns = Math.round((nextRows * width) / height)
     // A phone's address bar sliding away changes the height a little: keep the smoke that is there.
@@ -204,14 +234,14 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     columns = nextColumns
     aspect = width / height
     canvas.width = columns
-    canvas.height = rows
+    canvas.height = rows * LAYERS
     const airColumns = Math.round(options.airRows * aspect)
     freeTargets()
     air = [target(airColumns, options.airRows, 2), target(airColumns, options.airRows, 2)]
     pressure = [target(airColumns, options.airRows, 1), target(airColumns, options.airRows, 1)]
     curl = target(airColumns, options.airRows, 1)
     divergence = target(airColumns, options.airRows, 1)
-    smoke = [target(columns, rows, 1), target(columns, rows, 1)]
+    smoke = [target(columns, rows, 2), target(columns, rows, 2)]
     warm = 0
     if (still) while (warm++ < HEAD_START) step(STEP * 2)
     show()
@@ -230,7 +260,7 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     lastScroll = y
     if (warm < HEAD_START) for (let i = 0; i < HURRY; i++, warm++) step(STEP * 2)
     step(dt, now)
-    show()
+    show(now)
   }
   const start = () => {
     if (!still && !frame && document.visibilityState === 'visible') frame = requestAnimationFrame(loop)
@@ -242,7 +272,7 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
   }
 
   const resizeObserver = new ResizeObserver(resize)
-  resizeObserver.observe(canvas)
+  resizeObserver.observe(canvas.parentElement ?? canvas)
   const onVisibility = () => (document.visibilityState === 'visible' ? start() : stop())
   const onContextLost = (event: Event) => {
     event.preventDefault()

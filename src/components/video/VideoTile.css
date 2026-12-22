@@ -45,8 +45,7 @@
 }
 
 .video-tile__hit:hover .video-tile__play,
-.video-tile__hit:focus-visible .video-tile__play,
-.video-tile.is-active .video-tile__play {
+.video-tile__hit:focus-visible .video-tile__play {
   background: var(--c-accent);
   color: #fff;
   scale: 1.1;
