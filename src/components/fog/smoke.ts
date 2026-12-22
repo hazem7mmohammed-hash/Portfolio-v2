@@ -6,16 +6,17 @@ import * as GLSL from './smokeShaders'
 const FRAME_INTERVAL = 1000 / 30
 const STEP = 1 / 30
 const PRESSURE_PASSES = 12
-/** Steps run in a hurry at the start, so the room fills while the picture fades in. */
-const HEAD_START = 200
-const HURRY = 5
+/** An empty room fills with a burst. These steps are run in a hurry, out of sight, until it burns evenly. */
+const HEAD_START = 240
+const HURRY = 8
+/** Then the smoke gathers slowly, over this many seconds. */
+const GATHERS = 2.6
 
 export interface SmokeOptions {
   /** Rows of the grid the air moves on. */
   airRows: number
   /** Rows of the grid the smoke is drawn on. */
   smokeRows: number
-  onReady?: () => void
   /** The simulation cannot run here, or the graphics context was lost. */
   onFallback?: () => void
   /** Whether anyone needs the two nearer depths right now. */
@@ -127,8 +128,8 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     targets.push(made)
     return made
   }
-  const freeTargets = () => {
-    for (const { texture, frame } of targets.splice(0)) {
+  const freeTargets = (list = targets.splice(0)) => {
+    for (const { texture, frame } of list) {
       gl.deleteTexture(texture)
       gl.deleteFramebuffer(frame)
     }
@@ -201,6 +202,9 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     smoke.reverse()
   }
 
+  let warm = 0
+  let gathered = 0
+
   const show = (now?: number) => {
     const scrolled = window.scrollY / Math.max(1, window.innerHeight)
     // It blazes in the opening frame and burns low behind everything that has to be read.
@@ -214,6 +218,7 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
         gl.uniform1i(at('uLayer'), layer)
         gl.uniform1f(at('uTime'), time % 10)
         gl.uniform1f(at('uBlaze'), blaze)
+        gl.uniform1f(at('uGathered'), gathered * gathered * (3 - 2 * gathered))
         // The nearer it is, the more it slides past as you look around.
         gl.uniform2f(at('uShift'), leaning * [0.012, 0.035, 0.09][layer], 0)
       })
@@ -221,7 +226,13 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     options.onFrame?.(canvas, rows)
   }
 
-  let warm = 0
+  /** Fills a new texture with what an old one of another size shows. */
+  const copy = (from: Target, to: Target) => {
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.frame)
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to.frame)
+    gl.blitFramebuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, gl.COLOR_BUFFER_BIT, gl.LINEAR)
+  }
+
   const resize = () => {
     const box = canvas.parentElement ?? canvas
     const width = Math.max(1, box.clientWidth)
@@ -230,22 +241,35 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     const nextColumns = Math.round((nextRows * width) / height)
     // A phone's address bar sliding away changes the height a little: keep the smoke that is there.
     if (rows && Math.abs(nextColumns - columns) / columns < 0.2) return
+    const old = rows ? { air: air[0], pressure: pressure[0], smoke: smoke[0] } : null
+    const outdated = targets.splice(0)
     rows = nextRows
     columns = nextColumns
     aspect = width / height
     canvas.width = columns
     canvas.height = rows * LAYERS
     const airColumns = Math.round(options.airRows * aspect)
-    freeTargets()
     air = [target(airColumns, options.airRows, 2), target(airColumns, options.airRows, 2)]
     pressure = [target(airColumns, options.airRows, 1), target(airColumns, options.airRows, 1)]
     curl = target(airColumns, options.airRows, 1)
     divergence = target(airColumns, options.airRows, 1)
     smoke = [target(columns, rows, 2), target(columns, rows, 2)]
-    warm = 0
-    if (still) while (warm++ < HEAD_START) step(STEP * 2)
+    // Another window size, the same smoke.
+    if (old) {
+      copy(old.air, air[0])
+      copy(old.pressure, pressure[0])
+      copy(old.smoke, smoke[0])
+    }
+    freeTargets(outdated)
+    if (still) {
+      while (warm < HEAD_START) hurry()
+      gathered = 1
+    }
     show()
   }
+
+  /** One step of the head start; the last ones at the normal pace, so the air has settled into it. */
+  const hurry = () => step(warm++ < HEAD_START - 40 ? STEP * 2 : STEP)
 
   let frame = 0
   let last = 0
@@ -255,10 +279,16 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
     const dt = Math.min(0.05, last ? (now - last) / 1000 : STEP)
     last = now
     const y = window.scrollY
-    const speed = Math.max(-4, Math.min(4, (y - lastScroll) / Math.max(1, window.innerHeight) / dt))
+    const moved = (y - lastScroll) / Math.max(1, window.innerHeight)
+    // A jump to another part of the page is a cut: it stirs nothing.
+    const speed = Math.abs(moved) > 1.5 ? 0 : Math.max(-4, Math.min(4, moved / dt))
     scrollSpeed += (speed - scrollSpeed) * 0.25
     lastScroll = y
-    if (warm < HEAD_START) for (let i = 0; i < HURRY; i++, warm++) step(STEP * 2)
+    if (warm < HEAD_START) {
+      for (let i = 0; i < HURRY; i++) hurry()
+      return
+    }
+    gathered = Math.min(1, gathered + dt / GATHERS)
     step(dt, now)
     show(now)
   }
@@ -284,7 +314,6 @@ export function startSmoke(canvas: HTMLCanvasElement, options: SmokeOptions): ()
 
   resize()
   start()
-  options.onReady?.()
 
   return () => {
     stop()

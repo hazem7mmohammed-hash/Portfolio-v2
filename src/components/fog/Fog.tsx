@@ -19,23 +19,15 @@ export function Fog() {
     if (!root || !canvas) return
 
     const fine = hasFinePointer()
-    const stop = startSmoke(canvas, {
+    return startSmoke(canvas, {
       airRows: fine ? 112 : 80,
       smokeRows: fine ? 460 : 360,
       wantsDepth: someoneListens,
       onFrame: announceSmoke,
-      onReady: () => {
-        root.dataset.ready = ''
-      },
       onFallback: () => {
         root.dataset.fallback = ''
       },
     })
-
-    return () => {
-      stop()
-      delete root.dataset.ready
-    }
   }, [])
 
   return (

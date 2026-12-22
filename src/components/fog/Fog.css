@@ -15,12 +15,6 @@
   width: 100%;
   /* Three depths stand under one another; the page shows the first. */
   height: 300%;
-  opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
-}
-
-.fog[data-ready] .fog__canvas {
-  opacity: 1;
 }
 
 /* No WebGL (or the context was lost): a static haze stands in for the shader. */

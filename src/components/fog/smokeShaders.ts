@@ -201,6 +201,7 @@ uniform float uTime;
 uniform int uLayer;     // 0 the page, 1 behind him, 2 in front of him
 uniform float uBlaze;   // 1 in the opening frame, less behind text
 uniform vec2 uShift;    // parallax, in screens
+uniform float uGathered; // 0 before the smoke has come in, 1 when it is all there
 
 /** Smoke and heat with their edges softened, so they read as gas and not as a solid. */
 vec2 soft(vec2 at, float radius) {
@@ -251,6 +252,7 @@ void main() {
     float feet = exp(-pow((uv.x - 0.5) / 0.27, 2.0));
     sheet = haze(vec2((at.x - 0.5) * 0.5 + 0.54, at.y * 0.55 + 0.06), 7.0, 2.0, uv.y, vec3(1.0, 0.09, 0.05)) * smoothstep(0.42, 0.02, uv.y) * mix(0.3, 0.72, feet);
   }
+  sheet *= uGathered;
   // About one 8-bit step of noise so soft gradients never band.
   float dither = (hash(vec3(gl_FragCoord.xy, uTime)) - 0.5) * (1.6 / 255.0);
   result = max(sheet + dither * step(0.002, sheet.a), 0.0);
