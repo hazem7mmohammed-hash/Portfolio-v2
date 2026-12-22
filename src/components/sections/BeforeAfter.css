@@ -1,23 +1,114 @@
-.ba__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(16px, 2.2vw, 30px);
+/* Title and clips share one screen: the title says which part you are looking at. */
+.compare {
+  --row-max: 66svh;
+  padding-top: clamp(56px, 8svh, 96px);
 }
 
-/* The middle sleeve hangs lower, so this row sits differently from the aligned
-   sound row directly below it. */
-.ba__cell:nth-child(2) {
-  margin-top: clamp(24px, 4vw, 72px);
+.compare__title {
+  display: flex;
+  gap: 0.5em;
+  margin-bottom: clamp(28px, 3.6vw, 52px);
+  font-family: var(--f-display);
+  font-size: clamp(2.2rem, 6.4vw, 7rem);
+  font-size-adjust: var(--display-adjust);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+:lang(ar) .compare__title {
+  line-height: 1.4;
+}
+
+.compare__title button {
+  position: relative;
+  padding-bottom: 0.08em;
+  color: #57494a;
+  font: inherit;
+  font-size-adjust: inherit;
+  text-transform: inherit;
+  transition: color 500ms ease;
+}
+
+/* The page's red line, under whichever side is being shown. */
+.compare__title button::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: var(--c-accent);
+  content: '';
+  scale: 0 1;
+  transition: scale 700ms var(--ease-out);
+}
+
+.compare__title button[aria-pressed='true'] {
+  color: var(--c-ink);
+}
+
+.compare__title button[aria-pressed='true']::after {
+  scale: 1 1;
+}
+
+/* A window over one part of the still; the rest steps back into the dark. */
+.compare__marker {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: 2;
+  width: var(--w);
+  height: var(--h);
+  border: 3px solid var(--c-ink);
+  border-radius: 4px;
+  box-shadow: 0 0 0 100vmax rgb(5 5 5 / 0.66);
+  pointer-events: none;
+  transition:
+    top 900ms var(--ease-in-out),
+    left 900ms var(--ease-in-out),
+    width 900ms var(--ease-in-out),
+    height 900ms var(--ease-in-out),
+    border-color 900ms ease;
+}
+
+.compare__marker span {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: -3px;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--c-ink);
+  color: #050505;
+  font-size: clamp(0.8125rem, 1.1vw, 1rem);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition:
+    background-color 900ms ease,
+    color 900ms ease;
+}
+
+.compare[data-side='after'] .compare__marker {
+  border-color: var(--c-accent);
+}
+
+.compare[data-side='after'] .compare__marker span {
+  background: var(--c-accent);
+  color: #fff;
+}
+
+@media (min-width: 1200px) and (min-aspect-ratio: 17 / 10) {
+  .compare__title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.16em;
+    margin: 0;
+    font-size: min(5.1vw, 5.6rem);
+  }
 }
 
 @media (max-width: 900px) {
-  .ba__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-
-  .ba__cell:nth-child(2) {
-    margin-top: 0;
+  .compare__title {
+    font-size: min(10.6vw, 4.6rem);
   }
 }

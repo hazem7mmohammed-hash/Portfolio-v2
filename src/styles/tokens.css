@@ -8,7 +8,7 @@
   --c-ink: #f4eee9;
   --c-ink-soft: #ddd3ce;
   --c-muted: #a99d98;
-  --c-faint: #766b67;
+  --c-faint: #93867f;
   --c-line: rgb(255 255 255 / 0.1);
   --c-line-strong: rgb(255 255 255 / 0.2);
   --c-accent: #e10600;
@@ -20,7 +20,7 @@
 
   /* Type */
   /* One variable family (Archivo) for the whole site: regular width for text,
-     squeezed and heavy for headings, the same cut as the hero word. */
+     heavier and a little narrower for headings. */
   --f-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-body: var(--f-sans);
   --f-display: var(--f-sans);
@@ -29,25 +29,25 @@
   /* Latin characters inside Arabic text fall through to Archivo. */
   --f-arabic: 'Thmanyah Serif Text', 'Archivo', Tahoma, serif;
 
-  --display-weight: 860;
-  --display-stretch: 70%;
+  /* Wide enough for the letters to breathe: headings are read, not just seen. */
+  --display-weight: 800;
+  --display-stretch: 84%;
   /* Size headings by cap height so the squeezed caps stay as tall as before. */
   --display-adjust: cap-height 0.8;
 
-  --t-micro: 0.5625rem; /* 9px: uppercase labels */
-  --t-small: 0.6875rem; /* 11px */
-  --t-body: 0.875rem; /* 14px */
-  --t-lead: clamp(0.95rem, 1.2vw, 1.15rem);
-  --t-title: clamp(2.8rem, 5.8vw, 6.4rem);
+  --t-label: 0.75rem; /* 12px: the smallest text on the site */
+  --t-body: 1rem;
+  --t-clip: clamp(1rem, 1.2vw, 1.15rem); /* clip titles */
+  --t-title: clamp(2.4rem, 5vw, 5.4rem);
 
-  --tracking-label: 0.2em;
+  --tracking-label: 0.08em;
 
   /* Layout */
+  --dir: 1; /* 1 reads left to right, -1 right to left */
   --gutter: clamp(20px, 4vw, 56px);
-  --shell: 1440px;
+  --shell: 1720px;
   --section-pad: clamp(72px, 9vw, 128px);
-  --radius: 14px;
-  --radius-sm: 6px;
+  --radius: 6px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,4 +70,8 @@
   --display-stretch: normal;
   --display-adjust: none;
   --tracking-label: 0;
+}
+
+:root[dir='rtl'] {
+  --dir: -1;
 }

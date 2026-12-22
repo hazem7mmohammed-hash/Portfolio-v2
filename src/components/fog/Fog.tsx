@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { hasFinePointer } from '../../lib/env'
-import { startFogLayer } from './fogLayer'
-import { backFogFragment } from './fogShader'
+import { startSmoke } from './smoke'
+import { announceSmoke } from './smokeFrames'
 import './Fog.css'
 
 /**
- * Site-wide red smoke behind the content (replaces the old animated, blurred
- * red backdrop). It drifts on its own, rises with the page at a quarter of the
- * scroll speed and is stirred by the pointer. Without WebGL a static CSS haze
- * stands in.
+ * Site-wide red smoke behind the content (see smoke.ts). Where the simulation
+ * cannot run, a static CSS haze stands in.
  */
 export function Fog() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -20,11 +18,10 @@ export function Fog() {
     if (!root || !canvas) return
 
     const fine = hasFinePointer()
-    const stop = startFogLayer(canvas, {
-      fragment: backFogFragment(fine ? 5 : 4),
-      scale: fine ? 0.5 : 0.34,
-      maxWidth: fine ? 960 : 520,
-      update: (uniforms) => uniforms.set1f('uScroll', window.scrollY / Math.max(1, window.innerHeight)),
+    const stop = startSmoke(canvas, {
+      airRows: fine ? 112 : 80,
+      smokeRows: fine ? 460 : 360,
+      onFrame: announceSmoke,
       onReady: () => {
         root.dataset.ready = ''
       },

@@ -1,0 +1,64 @@
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: var(--gutter);
+  z-index: var(--z-toggle);
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  background: rgb(10 6 6 / 0.88);
+  color: var(--c-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    border-color var(--dur-fast) ease,
+    translate var(--dur-med) var(--ease-out);
+}
+
+.lang-toggle:lang(ar) {
+  font-family: var(--f-arabic);
+  font-weight: 700;
+}
+
+.lang-toggle:hover {
+  border-color: var(--c-accent-hot);
+}
+
+/* Steps aside while you scroll down through the work; back on the way up. */
+.lang-toggle[data-away]:not(:focus-visible) {
+  translate: 0 -64px;
+}
+
+/* A 6px line across the middle that opens up and down until it is the whole screen. */
+.lang-wipe {
+  --open: 0;
+  --left: 0%;
+  --right: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--c-accent);
+  color: #050505;
+  visibility: hidden;
+  clip-path: inset(
+    calc((1 - var(--open)) * (50% - 3px)) var(--right) calc((1 - var(--open)) * (50% - 3px)) var(--left)
+  );
+}
+
+.lang-wipe span {
+  font-family: var(--f-sans);
+  font-size: clamp(4rem, 15vw, 14rem);
+  font-stretch: 76%;
+  font-weight: 860;
+  line-height: 1;
+}
+
+.lang-wipe span:lang(ar) {
+  font-family: var(--f-arabic);
+  font-stretch: normal;
+  font-weight: 700;
+  line-height: 1.4;
+}

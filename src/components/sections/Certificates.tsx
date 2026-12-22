@@ -1,187 +1,145 @@
-import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import { CERTIFICATES } from '../../content/certificates'
-import type { Certificate } from '../../content/certificates'
 import { PORTRAITS } from '../../content/profile'
 import { useLang } from '../../i18n'
-import { isCompactLayout, prefersReducedMotion } from '../../lib/env'
+import { prefersReducedMotion } from '../../lib/env'
 import { gsap, useGSAP } from '../../lib/gsap'
-import { observe } from '../../lib/observe'
-import { useKineticWord } from '../../hooks/useKineticWord'
 import { usePointerParallax } from '../../hooks/usePointerParallax'
+import { SectionHeader } from '../ui/SectionHeader'
 import './Certificates.css'
 
-const WORD = 'CERTIFICATE'
+const SWIPE_PX = 40
 
 const blockContextMenu = (event: MouseEvent) => event.preventDefault()
 
+/**
+ * Hazem on one side, his certificates on the other. One certificate is shown
+ * large enough to read; all three stay listed under it, so going back to an
+ * earlier one is a click, a swipe or an arrow key away.
+ */
 export function Certificates() {
-  const { copy, lang } = useLang()
+  const { copy, lang, dir } = useLang()
   const sectionRef = useRef<HTMLElement>(null)
-  const wordRef = useRef<HTMLSpanElement>(null)
-  const listRef = useRef<HTMLOListElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [selected, setSelected] = useState<Certificate | null>(null)
+  const swipe = useRef({ x: 0, swiped: false })
+  const [current, setCurrent] = useState(0)
+  const cert = CERTIFICATES[current]
 
-  useKineticWord(sectionRef, wordRef, '--word-size')
   usePointerParallax(sectionRef)
 
   useGSAP(
     () => {
       const section = sectionRef.current
       if (!section || prefersReducedMotion()) return
-      const compact = isCompactLayout()
-
-      gsap.fromTo(
-        '.certs__word',
-        { y: 50, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 25%', scrub: 0.6 },
-        },
-      )
       gsap.fromTo(
         '.certs__portrait',
-        compact ? { x: 120, autoAlpha: 0 } : { y: 70, scale: 0.96, autoAlpha: 0 },
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          autoAlpha: 1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 82%', end: 'top 20%', scrub: 0.6 },
-        },
+        { x: 90 * dir, autoAlpha: 0 },
+        { x: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: section, start: 'top 82%', end: 'top 20%', scrub: 0.6 } },
       )
     },
     { scope: sectionRef },
   )
 
-  // Each caption types itself in while its certificate is in the middle of the screen.
-  useEffect(() => {
-    const items = Array.from(listRef.current?.children ?? []) as HTMLElement[]
-    const stops = items.map((item) =>
-      observe(
-        item,
-        (entry) => {
-          if (entry.isIntersecting) item.dataset.active = ''
-          else delete item.dataset.active
-        },
-        { rootMargin: '-12% 0px -18% 0px', threshold: 0.2 },
-      ),
-    )
-    return () => stops.forEach((stop) => stop())
-  }, [])
+  const move = (by: number) => setCurrent((now) => Math.min(CERTIFICATES.length - 1, Math.max(0, now + by)))
 
-  const open = (cert: Certificate) => {
-    setSelected(cert)
-    dialogRef.current?.showModal()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'ArrowRight') move(dir)
+    else if (event.key === 'ArrowLeft') move(-dir)
+  }
+
+  const onPointerUp = (event: PointerEvent) => {
+    const travelled = event.clientX - swipe.current.x
+    swipe.current.swiped = Math.abs(travelled) > SWIPE_PX
+    if (swipe.current.swiped) move(travelled < 0 ? dir : -dir)
   }
 
   const close = () => dialogRef.current?.close()
 
   return (
-    <section id="certificates" className="certs" ref={sectionRef} aria-label={copy.certificates.eyebrow}>
-      <div className="certs__stage">
-        <p className="eyebrow certs__eyebrow">{copy.certificates.eyebrow}</p>
-
-        <span className="kinetic-word certs__word" ref={wordRef} aria-hidden="true">
-          {WORD.split('').map((char, i) => (
-            <span className="kinetic-word__char" key={i}>
-              <span className="kinetic-word__glyph">{char}</span>
-            </span>
-          ))}
-        </span>
-
-        <div className="certs__portrait">
-          <div className="certs__portrait-inner" data-depth="40">
-            <img
-              src={PORTRAITS.certificates.src}
-              srcSet={PORTRAITS.certificates.srcSet}
-              sizes="(max-width: 700px) 70vw, 60vw"
-              width={1280}
-              height={1280}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              onContextMenu={blockContextMenu}
-              alt=""
-            />
-          </div>
-        </div>
+    <section id="certificates" className="certs" ref={sectionRef} aria-labelledby="certificates-title">
+      <div className="certs__portrait">
+        <img
+          data-depth="24"
+          src={PORTRAITS.certificates.src}
+          srcSet={PORTRAITS.certificates.srcSet}
+          sizes="(max-width: 700px) 70vw, 60vw"
+          width={1280}
+          height={1280}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onContextMenu={blockContextMenu}
+          alt=""
+        />
       </div>
 
-      <ol className="certs__list" ref={listRef}>
-        {CERTIFICATES.map((cert, index) => (
-          <li key={cert.id} className="certs__item" data-side={cert.side}>
-            <button
-              type="button"
-              className="cert-card"
-              style={{ '--tilt': `${cert.tilt}deg` } as CSSProperties}
-              onClick={() => open(cert)}
-              aria-label={`${cert.title}, ${cert.level}`}
-            >
-              <span className="cert-card__frame">
-                <img
-                  src={cert.image}
-                  width={900}
-                  height={630}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  onContextMenu={blockContextMenu}
-                />
-              </span>
-              <span className="cert-card__footer">
-                <span className="cert-card__meta">
-                  <strong className="cert-card__title">{cert.title}</strong>
-                  <span className="cert-card__sub">
-                    {cert.issuer} · {cert.level} · {cert.date}
-                  </span>
-                </span>
-                <span className="cert-card__action">{copy.certificates.inspect}</span>
-              </span>
-            </button>
+      <div className="shell certs__shell">
+        <div className="certs__desk" onKeyDown={onKeyDown}>
+          <SectionHeader id="certificates-title" title={copy.certificates.title} />
 
-            <div className="certs__caption">
-              <span className="certs__caption-num">{String(index + 1).padStart(2, '0')}</span>
-              <p className="certs__caption-text" dir="auto">
-                {cert.caption[lang].split(' ').map((word, i) => (
-                  <span key={i} style={{ '--w': i } as CSSProperties}>
-                    {word}{' '}
+          <button
+            type="button"
+            className="certs__sheet"
+            aria-label={`${copy.certificates.enlarge}: ${cert.title}, ${cert.level}`}
+            onPointerDown={(event) => (swipe.current = { x: event.clientX, swiped: false })}
+            onPointerUp={onPointerUp}
+            onClick={() => {
+              if (!swipe.current.swiped) dialogRef.current?.showModal()
+            }}
+          >
+            {CERTIFICATES.map((item, index) => (
+              <img
+                key={item.id}
+                src={item.image}
+                data-place={Math.sign(index - current)}
+                width={900}
+                height={636}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                onContextMenu={blockContextMenu}
+              />
+            ))}
+          </button>
+
+          <p className="certs__caption" key={cert.id}>
+            {cert.caption[lang]}
+          </p>
+
+          <ol className="certs__index">
+            {CERTIFICATES.map((item, index) => (
+              <li key={item.id}>
+                <button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}>
+                  {/* The certificates are printed in English, so their names stay in English. */}
+                  <span className="certs__name" lang="en" dir="ltr">
+                    {item.title}
                   </span>
-                ))}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+                  <span className="certs__date" lang="en" dir="ltr">
+                    {item.level} · {item.date}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
 
       <dialog
         ref={dialogRef}
         className="cert-dialog"
-        aria-label={selected ? `${selected.title}, ${selected.level}` : undefined}
+        aria-label={`${cert.title}, ${cert.level}`}
+        onKeyDown={onKeyDown}
         onClick={(event) => {
           // Clicks on the backdrop land on the <dialog> itself.
           if (event.target === event.currentTarget) close()
         }}
       >
-        {selected && (
-          <div className="cert-dialog__panel">
-            <button type="button" className="cert-dialog__close" onClick={close}>
-              {copy.certificates.close}
-            </button>
-            <img src={selected.image} alt={`${selected.title}, ${selected.level}`} draggable={false} onContextMenu={blockContextMenu} />
-            <div className="cert-dialog__body">
-              <h3>{selected.title}</h3>
-              <p>
-                {selected.issuer} · {selected.level} · {selected.date}
-              </p>
-            </div>
-          </div>
-        )}
+        <button type="button" className="cert-dialog__close" onClick={close}>
+          {copy.certificates.close}
+        </button>
+        <img src={cert.image} alt={`${cert.title}, ${cert.level}`} draggable={false} onContextMenu={blockContextMenu} />
       </dialog>
     </section>
   )

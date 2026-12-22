@@ -1,0 +1,56 @@
+/* As tall as fits: either the row fills the page's width, or a clip nearly fills the screen's height. */
+.clip-row {
+  --gap: clamp(20px, 2.6vw, 40px);
+  --row-w: calc(min(100vw, var(--shell)) - 2 * var(--gutter) - var(--aside, 0px));
+  --row-h: min(var(--row-max, 74svh), calc((var(--row-w) - var(--gaps) * var(--gap)) / var(--total)));
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.clip-row > li {
+  flex: none;
+  width: calc(var(--row-h) * var(--aspect));
+}
+
+/* Wide screens are short of height, not width: the title moves beside the clips
+   and leaves them the whole height. */
+@media (min-width: 1200px) and (min-aspect-ratio: 17 / 10) {
+  .clip-stage {
+    --title-w: 23%;
+    --stage-gap: 48px;
+    --aside: calc((min(100vw, var(--shell)) - 2 * var(--gutter)) * 0.23 + var(--stage-gap));
+    --row-max: 78svh;
+    display: grid;
+    grid-template-columns: var(--title-w) minmax(0, 1fr);
+    column-gap: var(--stage-gap);
+  }
+
+  .clip-stage .section-title {
+    max-width: 4em;
+  }
+}
+
+/* Phones: one clip at a time, with the edge of the next one showing. */
+@media (max-width: 900px) {
+  .clip-row {
+    --gap: 14px;
+    --row-h: min(66svh, 134vw);
+    justify-content: flex-start;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .clip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .clip-row > li {
+    max-width: 84vw;
+    scroll-snap-align: start;
+  }
+}

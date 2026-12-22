@@ -7,15 +7,15 @@ import { prefersReducedMotion } from '../../lib/env'
 import { observe } from '../../lib/observe'
 import { IconArrow } from '../ui/icons'
 import { SectionHeader } from '../ui/SectionHeader'
-import { VideoTile } from '../video/VideoTile'
+import { Clip } from '../video/Clip'
 import { videoStore } from '../video/videoStore'
 import './FullVideos.css'
 
 const AUTO_ADVANCE_MS = 4000
 const SWIPE_PX = 48
-const VISIBLE_RADIUS = 2
-/** How long a card must hold its place near the front before its player preloads. */
-const PRELOAD_AFTER_MS = 1500
+const VISIBLE_RADIUS = 3
+/** Videos the wheel flips through before the page scrolls on. */
+const WHEEL_VIDEOS = 4
 
 function shuffle<T>(items: readonly T[]): T[] {
   const copy = [...items]
@@ -36,7 +36,7 @@ function wrappedOffset(index: number, active: number, total: number) {
 
 /** 3D arc carousel. Auto-advances while visible, idle and silent. */
 export function FullVideos() {
-  const { copy, lang } = useLang()
+  const { copy, lang, dir } = useLang()
   const [items] = useState<VideoItem[]>(() => shuffle(FULL_VIDEOS))
   const [active, setActive] = useState(0)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -88,28 +88,43 @@ export function FullVideos() {
     }
   }, [isPlayingHere, total])
 
-  // Wheel and trackpad swipes over the stage flip cards.
+  /*
+   * Scrolling down over the carousel flips a few videos, then lets go: the page
+   * scrolls on, and stays free until the section has left the screen. Scrolling
+   * up is never held. A sideways swipe always flips, it cannot trap anyone.
+   */
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
+    let left = WHEEL_VIDEOS
     let accumulated = 0
     let lockedUntil = 0
+    const unobserve = observe(stage, (entry) => {
+      if (!entry.isIntersecting) left = WHEEL_VIDEOS
+    })
     const onWheel = (event: WheelEvent) => {
-      const primary = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
-      if (!primary) return
+      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      if (!sideways) {
+        const box = stage.getBoundingClientRect()
+        const inView = box.top >= -8 && box.bottom <= window.innerHeight + 8
+        if (event.deltaY <= 0 || left <= 0 || !inView) return
+      }
       event.preventDefault()
       const now = performance.now()
       if (now < lockedUntil) return
-      accumulated += primary
-      if (Math.abs(accumulated) >= 40) {
-        step(accumulated > 0 ? 1 : -1)
-        accumulated = 0
-        lockedUntil = now + 220
-      }
+      accumulated += sideways ? event.deltaX * dir : event.deltaY
+      if (Math.abs(accumulated) < 40) return
+      step(accumulated > 0 ? 1 : -1)
+      if (!sideways) left--
+      accumulated = 0
+      lockedUntil = now + 260
     }
     stage.addEventListener('wheel', onWheel, { passive: false })
-    return () => stage.removeEventListener('wheel', onWheel)
-  }, [step])
+    return () => {
+      unobserve()
+      stage.removeEventListener('wheel', onWheel)
+    }
+  }, [step, dir])
 
   const onPointerDown = (event: PointerEvent) => {
     swipeRef.current = { x: event.clientX, swiped: false }
@@ -119,24 +134,18 @@ export function FullVideos() {
     const delta = event.clientX - swipeRef.current.x
     if (Math.abs(delta) < SWIPE_PX) return
     swipeRef.current.swiped = true
-    step(delta < 0 ? 1 : -1)
+    step(delta < 0 ? dir : -dir)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') step(1)
-    else if (event.key === 'ArrowLeft') step(-1)
+    if (event.key === 'ArrowRight') step(dir)
+    else if (event.key === 'ArrowLeft') step(-dir)
   }
 
   return (
     <section id="full-videos" className="section full-videos" aria-labelledby="full-videos-title">
       <div className="shell">
-        <SectionHeader
-          id="full-videos-title"
-          eyebrow={copy.fullVideos.eyebrow}
-          title={copy.fullVideos.title}
-          subtitle={copy.fullVideos.subtitle}
-          align="center"
-        />
+        <SectionHeader id="full-videos-title" title={copy.fullVideos.title} />
       </div>
 
       <div
@@ -172,13 +181,7 @@ export function FullVideos() {
                 aria-hidden={hidden || undefined}
                 inert={hidden}
               >
-                <VideoTile
-                  video={item}
-                  title={title}
-                  // The front card and its neighbours preload once they have held their place
-                  // for a moment; cards further round drop theirs, so the ring never holds more than three.
-                  preloadAfter={distance <= 1 ? PRELOAD_AFTER_MS : false}
-                />
+                <Clip video={item} title={title} live={offset === 0} />
                 {offset !== 0 && (
                   <button
                     type="button"
@@ -187,25 +190,22 @@ export function FullVideos() {
                     aria-label={`${copy.fullVideos.focus}: ${title}`}
                   />
                 )}
-                <p className="full-videos__caption">
-                  <span>{title}</span>
-                </p>
               </li>
             )
           })}
         </ol>
+      </div>
 
-        <div className="full-videos__nav">
-          <button type="button" className="full-videos__nav-btn" onClick={() => step(-1)} aria-label={copy.fullVideos.prev}>
-            <IconArrow style={{ rotate: '180deg' }} />
-          </button>
-          <span className="full-videos__count" aria-live="polite">
-            {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-          </span>
-          <button type="button" className="full-videos__nav-btn" onClick={() => step(1)} aria-label={copy.fullVideos.next}>
-            <IconArrow />
-          </button>
-        </div>
+      <div className="full-videos__nav">
+        <button type="button" className="full-videos__nav-btn" onClick={() => step(-1)} aria-label={copy.fullVideos.prev}>
+          <IconArrow style={{ rotate: '180deg' }} />
+        </button>
+        <span className="full-videos__count" aria-live="polite" dir="ltr">
+          {active + 1} / {total}
+        </span>
+        <button type="button" className="full-videos__nav-btn" onClick={() => step(1)} aria-label={copy.fullVideos.next}>
+          <IconArrow />
+        </button>
       </div>
     </section>
   )

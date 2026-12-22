@@ -20,7 +20,7 @@ export const IconStar = (props: IconProps) => (
 )
 
 export const IconArrow = (props: IconProps) => (
-  <Svg {...props}>
+  <Svg className="icon-arrow" {...props}>
     <path d="M5 12h14m-5-5 5 5-5 5" {...stroke} />
   </Svg>
 )

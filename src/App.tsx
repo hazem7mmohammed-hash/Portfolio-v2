@@ -37,7 +37,8 @@ export function App() {
       <LangToggle />
       <ScrollBar />
       <VideoModal />
-      <main className="site">
+      {/* A new language is a new layout, mirrored: everything that measured itself starts over. */}
+      <main key={lang} className="site">
         <Hero />
         <Showreel />
         <FullVideos />

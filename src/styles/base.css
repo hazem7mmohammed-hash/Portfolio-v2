@@ -104,7 +104,7 @@ a {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
-    transition-duration: 1ms !important;
-    transition-delay: 0ms !important;
+    /* Not a tiny duration: that would put a transition on every property. */
+    transition: none !important;
   }
 }

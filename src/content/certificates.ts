@@ -10,7 +10,6 @@ export interface Certificate {
   date: string
   image: string
   tilt: number
-  side: 'start' | 'end'
   caption: Localized
 }
 
@@ -22,8 +21,7 @@ export const CERTIFICATES: Certificate[] = [
     level: 'Level 1',
     date: '21/10/2026',
     image: asset('certificates/cert-level-1.webp'),
-    tilt: -5.5,
-    side: 'start',
+    tilt: -4,
     caption: {
       en: "Yeah, I'm not just an editor",
       ar: 'أيوه، أنا مش مجرد مونتير',
@@ -36,8 +34,7 @@ export const CERTIFICATES: Certificate[] = [
     level: 'Level 2',
     date: '02/11/2026',
     image: asset('certificates/cert-level-2.webp'),
-    tilt: 4.5,
-    side: 'end',
+    tilt: 2.5,
     caption: {
       en: 'Digital marketing diploma with verified certificate',
       ar: 'دبلومة تسويق رقمي بشهادة معتمدة وموثقة',
@@ -50,8 +47,7 @@ export const CERTIFICATES: Certificate[] = [
     level: 'Level 3',
     date: '31/10/2026',
     image: asset('certificates/cert-level-3.webp'),
-    tilt: -3.5,
-    side: 'start',
+    tilt: -1.5,
     caption: {
       en: "I can also work as an organic marketer, but I'm still learning because I love this niche",
       ar: 'بقدر أشتغل كمان كـ Organic Marketer، ولسه بتعلم عشان بحب المجال ده',

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { COPY } from './content/copy'
 import type { Copy } from './content/copy'
@@ -14,35 +14,38 @@ export function readStoredLang(): Lang {
   }
 }
 
+/** The font and the reading direction hang on <html>. Set before React renders, so everything that measures itself sees the right layout. */
+export function applyLang(lang: Lang) {
+  document.documentElement.lang = lang
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+}
+
 interface LangValue {
   lang: Lang
   copy: Copy
-  toggle: () => void
+  /** 1 when text runs left to right, -1 when it runs right to left. */
+  dir: 1 | -1
+  setLang: (lang: Lang) => void
 }
 
 const LangContext = createContext<LangValue | null>(null)
 
 export function LangProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
-  const [lang, setLang] = useState(initialLang)
+  const [lang, setState] = useState(initialLang)
 
-  // Sync with systems outside React: the <html lang> attribute (drives the
-  // Arabic font tokens in CSS) and the persisted preference.
-  useEffect(() => {
-    document.documentElement.lang = lang
+  const setLang = useCallback((next: Lang) => {
+    applyLang(next)
     try {
-      localStorage.setItem(STORAGE_KEY, lang)
+      localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      // Storage can be unavailable (private mode); the toggle still works.
+      // Storage can be unavailable (private mode); the switch still works.
     }
-  }, [lang])
+    setState(next)
+  }, [])
 
   const value = useMemo<LangValue>(
-    () => ({
-      lang,
-      copy: COPY[lang],
-      toggle: () => setLang((current) => (current === 'en' ? 'ar' : 'en')),
-    }),
-    [lang],
+    () => ({ lang, copy: COPY[lang], dir: lang === 'ar' ? -1 : 1, setLang }),
+    [lang, setLang],
   )
 
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>

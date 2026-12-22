@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import type { SyntheticEvent } from 'react'
+import type { ReactNode, SyntheticEvent } from 'react'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
 import { IconPlay } from '../ui/icons'
@@ -10,8 +10,8 @@ interface VideoTileProps {
   video: VideoItem
   title: string
   className?: string
-  /** Kept for caller compatibility; playback opens in the shared player modal. */
-  preloadAfter?: number | false
+  /** Drawn over the footage and under the play button. */
+  children?: ReactNode
 }
 
 const blockContextMenu = (event: SyntheticEvent) => event.preventDefault()
@@ -28,6 +28,7 @@ export const VideoTile = memo(function VideoTile({
   video,
   title,
   className,
+  children,
 }: VideoTileProps) {
   const { copy } = useLang()
   const active = useIsActiveVideo(video.id)
@@ -38,6 +39,7 @@ export const VideoTile = memo(function VideoTile({
     <div
       className={`video-tile${active ? ' is-active' : ''}${className ? ` ${className}` : ''}`}
       data-video-id={video.id}
+      style={video.aspect ? { aspectRatio: video.aspect } : undefined}
     >
       <img
         className="video-tile__poster"
@@ -51,6 +53,8 @@ export const VideoTile = memo(function VideoTile({
         onContextMenu={blockContextMenu}
       />
 
+      {children}
+
       <button
         type="button"
         className="video-tile__hit"
@@ -60,7 +64,6 @@ export const VideoTile = memo(function VideoTile({
         <span className="video-tile__play" aria-hidden="true">
           <IconPlay />
         </span>
-        <span className="video-tile__duration">{video.duration}</span>
       </button>
     </div>
   )

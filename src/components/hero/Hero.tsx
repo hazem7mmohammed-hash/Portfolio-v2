@@ -5,6 +5,7 @@ import { useLang } from '../../i18n'
 import { hasFinePointer, prefersReducedMotion } from '../../lib/env'
 import { gsap, useGSAP } from '../../lib/gsap'
 import type { ScrollTrigger } from '../../lib/gsap'
+import { splitWord } from '../../lib/letters'
 import { useKineticWord } from '../../hooks/useKineticWord'
 import { usePointerParallax } from '../../hooks/usePointerParallax'
 import { IconArrow, STAR_PATH } from '../ui/icons'
@@ -12,7 +13,6 @@ import { useEmbers } from './useEmbers'
 import { useHeroSmoke } from './useHeroSmoke'
 import './Hero.css'
 
-const WORD = 'PORTFOLIO'
 const RING = 52
 const HALF = RING / 2
 const DISC = HALF - 0.5
@@ -22,7 +22,7 @@ const ORIGIN = `${HALF} ${HALF}`
 const blockContextMenu = (event: { preventDefault: () => void }) => event.preventDefault()
 
 export function Hero() {
-  const { copy } = useLang()
+  const { copy, dir } = useLang()
   const hero = copy.hero
   const spacerRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
@@ -40,10 +40,11 @@ export function Hero() {
     }, 3000)
     return () => window.clearTimeout(timer)
   }, [])
-  useKineticWord(sectionRef, wordRef, '--word-size')
+  // The letters stop above the role and the numbers. Arabic letters do not take much stretching.
+  useKineticWord(sectionRef, wordRef, '--word-size', { tallest: dir === 1 ? 2.25 : 1.25, clear: 350 })
   usePointerParallax(sectionRef)
   useEmbers(embersRef, sectionRef)
-  useHeroSmoke(smokeRef, sectionRef)
+  useHeroSmoke(smokeRef)
 
   /*
    * The portal hand-off (restored from the original design). The hero pins;
@@ -63,8 +64,8 @@ export function Hero() {
       const ring = ringRef.current
       if (!section || !ring || prefersReducedMotion()) return
 
-      // On phones the hero is taller than the screen: pin it once its bottom arrives.
-      const tall = section.offsetHeight > window.innerHeight
+      // On a very short screen the hero is taller than the view: pin it once its bottom arrives.
+      const tall = section.offsetHeight > window.innerHeight + 1
 
       /** From the ring's resting centre to the centre of the pinned viewport, and the scale that covers every corner. */
       const portal = () => {
@@ -86,7 +87,7 @@ export function Hero() {
           scrollTrigger: {
             trigger: section,
             start: tall ? 'bottom bottom' : 'top top',
-            end: hasFinePointer() ? '+=155%' : '+=105%',
+            end: hasFinePointer() ? '+=140%' : '+=70%',
             pin: true,
             pinSpacer: spacerRef.current ?? undefined,
             scrub: 0.7,
@@ -100,11 +101,11 @@ export function Hero() {
             },
           },
         })
-        .to('.hero__note-copy', { autoAlpha: 0, x: 28, duration: 0.32 }, 0)
+        .to('.hero__note-copy', { autoAlpha: 0, x: 28 * dir, duration: 0.32 }, 0)
         .to('.hero__ring-glow', { autoAlpha: 0, duration: 0.2 }, 0)
         .to('.hero__topbar', { yPercent: -45, autoAlpha: 0, duration: 0.52 }, 0)
-        .to('.hero__intro', { yPercent: -18, x: -28, autoAlpha: 0, duration: 0.62 }, 0)
-        .to('.hero__stats', { yPercent: 18, x: 28, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__intro', { yPercent: -18, x: -28 * dir, autoAlpha: 0, duration: 0.62 }, 0)
+        .to('.hero__stats', { yPercent: 18, x: 28 * dir, autoAlpha: 0, duration: 0.62 }, 0)
         .to('.hero__word', { yPercent: -14, scale: 1.1, autoAlpha: 0, duration: 0.78 }, 0)
         .to('.hero__portrait', { yPercent: 8, scale: 1.14, duration: 0.82 }, 0)
         .to(['.hero__portrait', '.hero__smoke'], { autoAlpha: 0, duration: 0.45 }, 0.38)
@@ -171,7 +172,7 @@ export function Hero() {
 
       <div className="hero__stage">
         <span className="hero__word kinetic-word" ref={wordRef} aria-hidden="true">
-          {WORD.split('').map((char, i) => (
+          {splitWord(hero.word).map((char, i) => (
             <span className="kinetic-word__char" key={i}>
               <span className="kinetic-word__glyph" style={{ '--i': i } as CSSProperties}>
                 {char}
@@ -204,9 +205,7 @@ export function Hero() {
             <span>{hero.lastName}</span>
           </h1>
           <p className="hero__role">{hero.role}</p>
-          <p className="hero__bio" dir="auto">
-            {hero.bio}
-          </p>
+          <p className="hero__bio">{hero.bio}</p>
           <a className="hero__cta" href="#contact">
             {hero.cta}
             <IconArrow size={15} />
@@ -262,7 +261,7 @@ export function Hero() {
           <ul>
             {hero.stats.map((stat) => (
               <li className="hero__stat" key={stat.value}>
-                <strong className="hero__stat-value">{stat.value}</strong>
+                <strong className="hero__stat-value" dir="ltr">{stat.value}</strong>
                 <span className="hero__stat-label">
                   {stat.label.map((line) => (
                     <span key={line}>{line}</span>

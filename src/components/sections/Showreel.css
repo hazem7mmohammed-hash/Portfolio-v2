@@ -1,125 +1,111 @@
 .showreel {
-  --card-h: min(60svh, 560px);
+  /* Everything in here is measured in hundredths of the screen's height. */
+  --u: max(1svh, 5.6px);
   position: relative;
-  height: 100svh;
-  min-height: 560px;
+  height: calc(100 * var(--u));
   overflow: clip;
 }
 
 .showreel__track {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
-  gap: clamp(56px, 8vw, 150px);
+  align-items: flex-start;
   width: max-content;
   height: 100%;
-  padding-inline: var(--gutter) 12vw;
-}
-
-.showreel__intro {
-  flex: none;
-  align-self: flex-start;
-  width: clamp(260px, 27vw, 400px);
-  padding-top: clamp(72px, 12svh, 128px);
+  padding-inline: var(--gutter) 50vw;
+  will-change: transform;
 }
 
 .showreel__title {
+  flex: none;
+  margin-top: calc(27 * var(--u));
   font-family: var(--f-display);
   font-weight: var(--display-weight);
   font-stretch: var(--display-stretch);
   font-size-adjust: var(--display-adjust);
-  font-size: clamp(2rem, 3.2vw, 3.3rem);
-  letter-spacing: 0.01em;
-  line-height: 0.96;
+  font-size: clamp(3rem, 11.6 * var(--u), 7.6rem);
+  letter-spacing: 0.005em;
+  line-height: 1.04;
   text-transform: uppercase;
 }
 
-.showreel__subtitle {
-  margin-top: 12px;
-  color: var(--c-muted);
-  font-size: 0.78rem;
-  line-height: 1.6;
+.showreel__title span {
+  display: block;
+  white-space: nowrap;
 }
 
 :lang(ar) .showreel__title {
-  font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.35;
 }
 
-/* Cards vary in size and alternate high / low, like stills pinned to a wall. */
+/* The hang: a few big stills with small ones around them, high and low, so the
+   stroke has a route to travel. --h height, --y from the top, --x space before. */
 .showreel__slot {
-  --scale: 1;
-  display: flex;
   flex: none;
-  flex-direction: column;
-  gap: 8px;
-  width: calc(var(--card-h) * var(--scale) * 9 / 16);
-}
-
-.showreel__slot:nth-of-type(odd) {
-  align-self: flex-end;
-  margin-bottom: 7svh;
-}
-
-.showreel__slot:nth-of-type(even) {
-  align-self: flex-start;
-  margin-top: 11svh;
-}
-
-.showreel__slot:nth-of-type(1) { --scale: 1.1; }
-.showreel__slot:nth-of-type(2) { --scale: 0.86; }
-.showreel__slot:nth-of-type(3) { --scale: 1; }
-.showreel__slot:nth-of-type(4) { --scale: 0.9; }
-.showreel__slot:nth-of-type(5) { --scale: 1.04; }
-.showreel__slot:nth-of-type(6) { --scale: 0.88; }
-
-.showreel__meta {
-  color: var(--c-muted);
-  font-size: var(--t-micro);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.showreel__tile {
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 4px;
+  width: calc(var(--h) * var(--u) * 9 / 16);
+  margin-top: calc(var(--y) * var(--u));
+  margin-inline-start: calc(var(--x) * var(--u));
+  scale: 0.965;
+  rotate: var(--lean, 1.2deg);
   transition:
-    translate var(--dur-med) var(--ease-out),
-    scale var(--dur-med) var(--ease-out),
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-med) ease;
+    scale 800ms var(--ease-out),
+    rotate 800ms var(--ease-out);
 }
 
-/* Stills sit muted until you reach for one. */
-.showreel__tile .video-tile__poster {
-  filter: grayscale(0.75) brightness(0.78);
+.showreel__slot:nth-of-type(1) { --h: 70; --y: 13; --x: 15; }
+.showreel__slot:nth-of-type(2) { --h: 38; --y: 9; --x: 13; --lean: -1.6deg; }
+.showreel__slot:nth-of-type(3) { --h: 48; --y: 43; --x: 8; }
+.showreel__slot:nth-of-type(4) { --h: 66; --y: 9; --x: 13; --lean: -1deg; }
+.showreel__slot:nth-of-type(5) { --h: 36; --y: 52; --x: 11; --lean: 1.8deg; }
+.showreel__slot:nth-of-type(6) { --h: 72; --y: 12; --x: 14; --lean: -1.2deg; }
+
+/* The stroke has arrived: the still straightens, steps forward and gets its colour. */
+.showreel__slot[data-reached] {
+  scale: 1;
+  rotate: 0deg;
 }
 
-.showreel__slot:hover .showreel__tile,
-.showreel__tile.is-active {
-  border-color: var(--c-accent);
-  translate: 0 -8px;
-  scale: 1.05;
-  box-shadow: 0 28px 70px rgb(0 0 0 / 0.8);
+.showreel__stroke {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.showreel__slot:hover .video-tile__poster {
-  filter: none;
+/* The small stills are too narrow for a one-line title. */
+.showreel__slot .clip__title {
+  white-space: normal;
 }
 
-@media (max-width: 700px) {
-  .showreel {
-    --card-h: min(50svh, 420px);
+@media (max-width: 900px) {
+  .showreel__title {
+    margin-top: calc(11 * var(--u));
+    font-size: clamp(2.6rem, 14vw, 6rem);
   }
 
-  .showreel__intro {
-    width: min(78vw, 320px);
-    padding-top: 64px;
-  }
+  /* The first still tucks in under the title, so the opening screen is full. */
+  .showreel__slot:nth-of-type(1) { --h: 52; --y: 36; --x: -28; }
+  .showreel__slot:nth-of-type(2) { --h: 34; --y: 10; --x: 8; }
+  .showreel__slot:nth-of-type(3) { --h: 42; --y: 47; --x: 3; }
+  .showreel__slot:nth-of-type(4) { --h: 58; --y: 11; --x: 7; }
+  .showreel__slot:nth-of-type(5) { --h: 32; --y: 56; --x: 5; }
+  .showreel__slot:nth-of-type(6) { --h: 62; --y: 15; --x: 8; }
 }
 
 /* Without scroll-driven motion the track simply scrolls sideways. */
 @media (prefers-reduced-motion: reduce) {
   .showreel {
     overflow-x: auto;
+  }
+
+  .showreel__slot {
+    transition: none;
+  }
+
+  .showreel__stroke {
+    display: none;
   }
 }

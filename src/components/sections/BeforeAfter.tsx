@@ -1,45 +1,81 @@
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { BEFORE_AFTER } from '../../content/media'
+import type { Comparison } from '../../content/media'
 import { useLang } from '../../i18n'
-import { MediaCard } from '../ui/MediaCard'
-import { Reveal } from '../ui/Reveal'
-import { SectionHeader } from '../ui/SectionHeader'
+import { prefersReducedMotion } from '../../lib/env'
+import { observe } from '../../lib/observe'
+import { ClipRow } from '../video/ClipRow'
 import './BeforeAfter.css'
 
+const HOLD_MS = 2800
+
+type Side = 'before' | 'after'
+
 /**
- * The comparison cuts, shown as the same sleeve the sound row uses. Each clip
- * already carries both versions inside the frame, so the section only has to
- * present them: no seam, no scrub, nothing layered over the still.
- *
- * The middle card hangs lower than its neighbours so this row does not read as
- * a repeat of the aligned grid directly above it.
+ * Every one of these videos shows the raw footage and the finished cut in the
+ * same frame. A marker in each still points at one and then the other, in step
+ * with the title: "Before" lights up and all three show the raw footage, then
+ * "After" lights up and they show what became of it.
  */
 export function BeforeAfter() {
-  const { copy, lang } = useLang()
+  const { copy } = useLang()
+  const text = copy.beforeAfter
+  const sectionRef = useRef<HTMLElement>(null)
+  const [side, setSide] = useState<Side>('before')
+  // Once someone picks a side it stays where they put it.
+  const [picked, setPicked] = useState(false)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || picked || prefersReducedMotion()) return
+    let timer = 0
+    const unobserve = observe(
+      section,
+      (entry) => {
+        window.clearInterval(timer)
+        if (entry.isIntersecting) {
+          timer = window.setInterval(() => setSide((now) => (now === 'before' ? 'after' : 'before')), HOLD_MS)
+        }
+      },
+      { threshold: 0.3 },
+    )
+    return () => {
+      window.clearInterval(timer)
+      unobserve()
+    }
+  }, [picked])
+
+  const pick = (next: Side) => {
+    setPicked(true)
+    setSide(next)
+  }
+
+  const marker = (video: Comparison) => {
+    const { x, y, w, h } = video[side]
+    return (
+      <span
+        className="compare__marker"
+        style={{ '--x': `${x}%`, '--y': `${y}%`, '--w': `${w}%`, '--h': `${h}%` } as CSSProperties}
+        aria-hidden="true"
+      >
+        <span>{text[side]}</span>
+      </span>
+    )
+  }
 
   return (
-    <section id="before-after" className="section ba" aria-labelledby="ba-title">
-      <div className="shell">
-        <SectionHeader
-          id="ba-title"
-          eyebrow={copy.beforeAfter.eyebrow}
-          title={copy.beforeAfter.title}
-          subtitle={copy.beforeAfter.subtitle}
-        />
-
-        <ol className="ba__grid">
-          {BEFORE_AFTER.map((item, index) => (
-            <li className="ba__cell" key={item.id}>
-              <Reveal delay={index * 90}>
-                <MediaCard
-                  video={item}
-                  title={item.title[lang]}
-                  index={String(index + 1).padStart(2, '0')}
-                  runtimeLabel={copy.meta.duration}
-                />
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+    <section id="before-after" className="section compare" ref={sectionRef} data-side={side} aria-labelledby="before-after-title">
+      <div className="shell clip-stage">
+        <h2 id="before-after-title" className="compare__title" aria-label={text.title}>
+          <button type="button" aria-pressed={side === 'before'} onClick={() => pick('before')}>
+            {text.before}
+          </button>
+          <button type="button" aria-pressed={side === 'after'} onClick={() => pick('after')}>
+            {text.after}
+          </button>
+        </h2>
+        <ClipRow videos={BEFORE_AFTER} overlay={marker} />
       </div>
     </section>
   )

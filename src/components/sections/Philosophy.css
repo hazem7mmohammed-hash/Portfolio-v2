@@ -1,4 +1,9 @@
-/* The statement is sized to the column (cqi) so the longer line just fits on one line at any width. */
+/* The footer opens out of black, so this section needs no room of its own below. */
+.philosophy {
+  padding-bottom: 24px;
+}
+
+/* Each line is sized to the column (see useFitLine), so both run from edge to edge. */
 .philosophy__shell {
   container-type: inline-size;
 }
@@ -7,31 +12,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: clamp(18px, 2.4vw, 30px);
   font-family: var(--f-display);
   font-weight: var(--display-weight);
   font-stretch: var(--display-stretch);
   font-size-adjust: var(--display-adjust);
-  font-size: 7.9cqi;
-  letter-spacing: -0.005em;
-  line-height: 0.94;
+  letter-spacing: 0.005em;
+  line-height: 1.08;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 :lang(ar) .philosophy__title {
-  font-size: 8.6cqi;
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
 /* ---------- The sliced line ---------- */
 
 .philosophy__cut {
+  /* Where the razor goes through, from the top of the line. */
+  --cut-at: 50%;
   position: relative;
   display: block;
   width: fit-content;
-  margin-inline: auto;
+  font-size: var(--fit, 7.9cqi);
   color: var(--c-ink);
 }
 
@@ -43,18 +47,18 @@
 .philosophy__half--top {
   position: absolute;
   inset: 0;
-  clip-path: inset(0 0 50% 0);
+  clip-path: inset(0 0 calc(100% - var(--cut-at)) 0);
   transition: translate 1.1s var(--ease-out) 0.55s;
 }
 
 .philosophy__half--bottom {
-  clip-path: inset(50% 0 0 0);
+  clip-path: inset(var(--cut-at) 0 0 0);
 }
 
 /* The razor: a red hairline through the middle of the line, running past it to the column's edge. */
 .philosophy__razor {
   position: absolute;
-  top: 50%;
+  top: var(--cut-at);
   left: 50%;
   width: 100cqi;
   height: 2px;
@@ -70,14 +74,14 @@
 /* "CUT" tag riding the end of the razor, like a marker on a timeline. */
 .philosophy__razor span {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 8px;
   padding: 4px 7px;
   border-radius: 3px;
   background: var(--c-accent);
   color: #fff;
   font-family: var(--f-body);
-  font-size: var(--t-micro);
+  font-size: var(--t-label);
   font-weight: 600;
   font-stretch: normal;
   font-size-adjust: none;
@@ -101,7 +105,9 @@
 
 .philosophy__punch {
   display: block;
-  color: var(--c-accent-hot);
+  width: fit-content;
+  font-size: var(--fit, 7.9cqi);
+  color: var(--c-accent);
 }
 
 /* ---------- Note ---------- */
@@ -111,9 +117,7 @@
   grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
   align-items: start;
   gap: clamp(24px, 4vw, 64px);
-  margin-top: clamp(44px, 6vw, 92px);
-  padding-top: clamp(22px, 2.4vw, 32px);
-  border-top: 1px solid var(--c-line);
+  margin-top: clamp(40px, 5vw, 76px);
 }
 
 .philosophy__signature {
@@ -140,7 +144,12 @@
 
 /* ---------- Phone ---------- */
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
+  /* Two lines here: the cut goes through the second one. */
+  .philosophy__cut {
+    --cut-at: 75%;
+  }
+
   /* The first line fills a phone's column, so the tag would sit on its last letters. */
   .philosophy__razor span {
     display: none;
@@ -162,4 +171,8 @@
   .philosophy__razor span {
     transition: none;
   }
+}
+
+[dir='rtl'] .philosophy__razor {
+  transform-origin: right center;
 }

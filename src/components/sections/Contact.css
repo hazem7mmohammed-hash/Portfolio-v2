@@ -1,388 +1,222 @@
-.contact {
-  --cta-size: clamp(150px, 13.5vw, 196px);
-
+.finale {
+  --draw: 1;
+  --open: 1;
+  /* Where the line is drawn, from the top of the frame. */
+  --line-at: 30%;
   position: relative;
-  padding-top: var(--section-pad);
+  color: #fff;
 }
 
-/* ---------- Headline with the portrait in it ---------- */
-
-.contact__head {
+.finale__field {
   position: relative;
-  margin-top: clamp(14px, 2vw, 26px);
-  padding-inline-end: 56px;
+  display: flex;
+  height: 100svh;
+  min-height: 620px;
+  flex-direction: column;
+  padding: clamp(28px, 5svh, 56px) var(--gutter) clamp(20px, 3svh, 32px);
+  overflow: hidden;
+  background: var(--c-accent);
+  /* First a 6px line drawn from left to right, then the line opens up and down. */
+  clip-path: inset(
+    calc((1 - var(--open)) * var(--line-at)) calc((1 - var(--draw)) * 100%)
+      calc((1 - var(--open)) * (100% - var(--line-at) - 6px)) 0
+  );
 }
 
-.contact__title {
+/* In Arabic it is drawn from the right. */
+[dir='rtl'] .finale__field {
+  clip-path: inset(
+    calc((1 - var(--open)) * var(--line-at)) 0 calc((1 - var(--open)) * (100% - var(--line-at) - 6px))
+      calc((1 - var(--draw)) * 100%)
+  );
+}
+
+.finale__title {
+  position: relative;
+  z-index: 1;
+  color: #050505;
+  /* Nothing shows inside the line until it opens. */
+  opacity: calc(var(--open) * 12);
   font-family: var(--f-display);
-  font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
+  font-weight: 860;
+  font-stretch: 70%;
   font-size-adjust: var(--display-adjust);
-  font-size: clamp(3.4rem, 9.2vw, 10.5rem);
-  letter-spacing: -0.005em;
-  line-height: 0.9;
+  font-size: min(16.4vw, 27svh);
+  letter-spacing: -0.012em;
+  line-height: 0.83;
   text-transform: uppercase;
 }
 
-.contact__line {
-  display: flex;
-  align-items: center;
-  gap: 0.16em;
+.finale__title span {
+  display: block;
+  width: fit-content;
 }
 
-/* A round crop of Hazem's face, about as tall as the capitals. */
-.contact__avatar {
-  flex: none;
-  width: 0.86em;
-  height: 0.86em;
-  border-radius: 50%;
-  background: var(--c-surface-raised);
-  object-fit: cover;
-  box-shadow: 0 0 0 1px var(--c-line-strong);
-}
-
-:lang(ar) .contact__title {
+:lang(ar) .finale__title {
+  font-size: min(15vw, 26svh);
+  font-weight: 700;
   line-height: 1.2;
 }
 
-:lang(ar) .contact__avatar {
-  width: 0.72em;
-  height: 0.72em;
-}
-
-/* Points down at the button. */
-.contact__arrow {
+/* He stands in front of the words, as he does in the opening frame. */
+.finale__portrait {
   position: absolute;
-  inset-block-start: 0.4em;
-  inset-inline-end: 0;
-  color: var(--c-ink-soft);
-  rotate: 135deg;
+  inset-inline-end: -7vw;
+  bottom: 0;
+  z-index: 2;
+  width: auto;
+  max-width: none;
+  height: min(98svh, 66vw);
+  pointer-events: none;
+  user-select: none;
 }
 
-/* ---------- The rule and the round button on it ---------- */
+/* ---------- Ways to reach him ---------- */
 
-.contact__rule {
+.finale__reach {
   position: relative;
-  height: 1px;
-  margin-top: clamp(56px, 7vw, 104px);
-  background: var(--c-line-strong);
-}
-
-.contact__cta {
-  position: absolute;
-  inset-inline-end: 9%;
-  top: calc(var(--cta-size) / -2);
-  display: grid;
-  width: var(--cta-size);
-  height: var(--cta-size);
-  place-items: center;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--c-accent);
-  color: #fff;
-  text-decoration: none;
-  box-shadow: 0 18px 50px -18px rgb(225 6 0 / 0.85);
-  translate: var(--pull-x, 0px) var(--pull-y, 0px);
-  transition:
-    translate 600ms var(--ease-out),
-    box-shadow var(--dur-med) ease;
-}
-
-/* A brighter red rises through the button on hover. */
-.contact__cta::before {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--c-accent-hot);
-  content: '';
-  translate: 0 102%;
-  transition: translate 520ms var(--ease-out);
-}
-
-.contact__cta:hover::before,
-.contact__cta:focus-visible::before {
-  translate: 0 0;
-}
-
-.contact__cta:hover {
-  box-shadow: 0 22px 60px -16px rgb(255 40 20 / 0.9);
-}
-
-.contact__cta:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
-}
-
-.contact__cta-text {
-  position: relative;
-  font-size: clamp(0.8rem, 0.95vw, 0.95rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  translate: calc(var(--pull-x, 0px) * 0.35) calc(var(--pull-y, 0px) * 0.35);
-  transition: translate 600ms var(--ease-out);
-}
-
-:lang(ar) .contact__cta-text {
-  font-size: clamp(0.95rem, 1.1vw, 1.1rem);
-  letter-spacing: 0;
-}
-
-/* ---------- Email and phone ---------- */
-
-.contact__pills {
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: clamp(36px, 4vw, 52px);
-  /* Leave the button's lower half its own space. */
-  padding-inline-end: calc(9% + var(--cta-size) + 24px);
+  align-items: center;
+  gap: 18px 32px;
+  margin-top: auto;
 }
 
-.contact__pill-group {
+.finale__cta {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-
-.contact__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding-inline: 26px 30px;
-  border: 1px solid var(--c-line-strong);
+  gap: 16px;
+  height: 64px;
+  padding-inline: 32px 28px;
   border-radius: 999px;
-  background: rgb(10 6 6 / 0.55);
-  color: var(--c-ink);
-  font-size: clamp(0.9rem, 1.05vw, 1.05rem);
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  background: #050505;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
   text-decoration: none;
   transition:
-    border-color var(--dur-fast) ease,
-    background-color var(--dur-fast) ease;
-}
-
-.contact__pill svg {
-  flex: none;
-  color: var(--c-accent-hot);
-}
-
-.contact__pill:hover {
-  border-color: var(--c-accent-line);
-  background: rgb(34 8 8 / 0.8);
-}
-
-.contact__copy {
-  min-height: 60px;
-  padding-inline: 20px;
-  border: 1px solid var(--c-line);
-  border-radius: 999px;
-  color: var(--c-muted);
-  font-size: var(--t-micro);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  transition:
-    border-color var(--dur-fast) ease,
     background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
 }
 
-.contact__copy:hover {
-  border-color: #fff;
-  color: #fff;
+.finale__cta svg {
+  transition: translate var(--dur-med) var(--ease-out);
 }
 
-.contact__copy[data-copied] {
-  border-color: var(--c-accent);
-  background: var(--c-accent);
-  color: #fff;
+.finale__cta:hover {
+  background: #fff;
+  color: #050505;
 }
 
-:lang(ar) .contact__copy {
-  font-size: 0.8rem;
+.finale__cta:hover svg {
+  translate: 6px 0;
 }
 
-/* ---------- Footer ---------- */
+.finale__cta:focus-visible,
+.finale a:focus-visible,
+.finale button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
 
-.contact__footer {
+.finale__mail {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px 48px;
-  margin-top: clamp(96px, 11vw, 160px);
-  padding-bottom: clamp(24px, 3vw, 36px);
+  align-items: baseline;
+  gap: 14px;
 }
 
-.contact__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px clamp(32px, 4vw, 64px);
-}
-
-.contact__label {
-  margin-bottom: 12px;
-  color: var(--c-faint);
-  font-size: var(--t-micro);
+.finale__mail a {
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
   font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
-.contact__value {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 24px;
-  color: var(--c-ink-soft);
+.finale__mail button {
+  min-height: 32px;
   font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
-.contact__time time {
-  color: var(--c-ink);
-  font-variant-numeric: tabular-nums;
+.finale__mail button:hover,
+.finale__mail a:hover {
+  color: #050505;
+  opacity: 1;
 }
 
-.contact__city {
-  color: var(--c-muted);
-}
-
-.contact__socials {
+.finale__credits {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
-}
-
-.contact__socials a,
-.contact__top-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  color: var(--c-ink-soft);
+  gap: 8px 32px;
+  margin-top: clamp(24px, 4.4svh, 44px);
   font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.finale__credits ul {
+  display: flex;
+  gap: 24px;
+}
+
+.finale__credits a {
   text-decoration: none;
-  transition: color var(--dur-fast) ease;
 }
 
-/* An underline that draws in from the start on hover. */
-.contact__socials a::after {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  content: '';
-  scale: 0 1;
-  transform-origin: left;
-  transition: scale 360ms var(--ease-out);
+.finale__credits a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.contact__socials a:hover,
-.contact__top-link:hover {
-  color: var(--c-accent-hot);
-}
-
-.contact__socials a:hover::after {
-  scale: 1 1;
-}
-
-:lang(ar) .contact__label {
-  font-size: 0.78rem;
-}
-
-:lang(ar) .contact__value,
-:lang(ar) .contact__socials a,
-:lang(ar) .contact__top-link {
-  font-size: 0.95rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .contact__cta,
-  .contact__cta-text {
-    translate: none;
-  }
-}
-
-/* ---------- Phone ---------- */
+/* ---------- Phone: the words on top, him underneath ---------- */
 
 @media (max-width: 900px) {
-  .contact {
-    --cta-size: 132px;
+  .finale__title {
+    /* "TOGETHER" runs from margin to margin. */
+    font-size: min(17.9vw, 19svh);
   }
 
-  .contact__head {
-    padding-inline-end: 36px;
+  :lang(ar) .finale__title {
+    font-size: min(24vw, 17svh);
   }
 
-  /* "LET'S WORK" plus the portrait is about 6.7em wide: keep it on one line down to 320px. */
-  .contact__title {
-    font-size: clamp(2.1rem, 11vw, 5.4rem);
+  .finale__portrait {
+    right: 50%;
+    left: auto;
+    height: min(72svh, 150vw);
+    translate: 54% 0;
   }
 
-  .contact__arrow {
-    width: 22px;
-    height: 22px;
-  }
-
-  .contact__rule {
-    margin-top: 96px;
-  }
-
-  .contact__cta {
-    inset-inline-end: 6%;
-  }
-
-  /* Pills go full width under the button. */
-  .contact__pills {
+  .finale__reach {
     flex-direction: column;
     align-items: stretch;
-    margin-top: calc(var(--cta-size) / 2 + 28px);
-    padding-inline-end: 0;
+    gap: 14px;
   }
 
-  .contact__pill-group {
-    display: flex;
-  }
-
-  .contact__pill-group .contact__pill {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .contact__copy {
-    padding-inline: 14px;
-  }
-
-  /* Sized so the address stays on one line beside Copy on a 390px phone. */
-  .contact__pill {
+  .finale__cta {
+    height: 58px;
     justify-content: center;
-    gap: 10px;
-    min-height: 56px;
-    padding-inline: 16px;
-    font-size: clamp(0.78rem, 3.6vw, 0.95rem);
-    overflow-wrap: anywhere;
+    background: #fff;
+    color: #050505;
   }
 
-  .contact__copy {
-    min-height: 56px;
-    padding-inline: 14px;
-  }
-
-  .contact__pill {
-    font-size: 0.85rem;
-  }
-
-  .contact__footer {
-    flex-direction: column;
-    align-items: stretch;
-    margin-top: 72px;
-  }
-
-  .contact__meta {
+  .finale__mail {
     justify-content: space-between;
+  }
+
+  .finale__credits {
+    justify-content: space-between;
+    margin-top: 18px;
+    font-size: var(--t-label);
+  }
+
+  .finale__credits ul {
+    order: -1;
+    width: 100%;
+    font-size: 0.875rem;
   }
 }
