@@ -120,10 +120,11 @@ function layout() {
     room.length = Math.round(Math.max(length, room.overflow * 1.2))
     room.openAt = open
     // A screen of slack on both sides: a fast scroll never catches a stage while it is loose.
+    // Except at the end, where the page has to stop with the last room.
     const before = index ? screen + passage : 0
-    const after = isLast ? 0 : passage + screen
+    const after = isLast ? 0 : index === rooms.length - 2 ? passage : passage + screen
     room.track.style.height = `${screen + before + room.length + after}px`
-    room.track.style.marginTop = index ? `${-(passage + 2 * screen + screen)}px` : ''
+    room.track.style.marginTop = index ? `${-(passage + (isLast ? 2 : 3) * screen)}px` : ''
     room.track.style.scrollMarginTop = `${-before}px`
     room.shown = ''
     open += room.length + passage

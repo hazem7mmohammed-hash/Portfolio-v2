@@ -55,6 +55,10 @@ html[data-depth] .depth[data-here] .depth__body {
   fill: #070203;
 }
 
+html[data-depth] .depth__stage--flood {
+  overflow-y: visible;
+}
+
 /* Taller than the stage: a phone's address bar can slide away under it. */
 .depth__flood {
   position: absolute;

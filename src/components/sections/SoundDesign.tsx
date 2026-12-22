@@ -183,8 +183,8 @@ export function SoundDesign() {
 
   const speaker = (side: 'left' | 'right') => (
     <div className="sound__speaker" data-side={side} aria-hidden="true">
-      <img src={asset('studio/speaker.webp')} width={PIECES.speaker.px[0]} height={PIECES.speaker.px[1]} alt="" loading="lazy" decoding="async" draggable={false} />
-      <img className="sound__cone" src={asset('studio/speaker.webp')} alt="" loading="lazy" decoding="async" draggable={false} />
+      <img src={asset('studio/speaker.webp')} width={PIECES.speaker.px[0]} height={PIECES.speaker.px[1]} alt="" fetchPriority="low" decoding="async" draggable={false} />
+      <img className="sound__cone" src={asset('studio/speaker.webp')} alt="" fetchPriority="low" decoding="async" draggable={false} />
     </div>
   )
 
