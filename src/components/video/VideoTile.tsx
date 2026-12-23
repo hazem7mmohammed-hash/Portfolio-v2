@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import type { ReactNode, SyntheticEvent } from 'react'
+import type { SyntheticEvent } from 'react'
 import type { VideoItem } from '../../content/media'
 import { useLang } from '../../i18n'
 import { IconPlay } from '../ui/icons'
@@ -11,8 +11,6 @@ interface VideoTileProps {
   video: VideoItem
   title: string
   className?: string
-  /** Drawn over the footage and under the play button. */
-  children?: ReactNode
 }
 
 const blockContextMenu = (event: SyntheticEvent) => event.preventDefault()
@@ -22,7 +20,6 @@ export const VideoTile = memo(function VideoTile({
   video,
   title,
   className,
-  children,
 }: VideoTileProps) {
   const { copy } = useLang()
 
@@ -43,8 +40,6 @@ export const VideoTile = memo(function VideoTile({
         draggable={false}
         onContextMenu={blockContextMenu}
       />
-
-      {children}
 
       <button
         type="button"

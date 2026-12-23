@@ -28,6 +28,13 @@ const en = {
     loading: 'Loading cut…',
   },
 
+  grading: {
+    title: 'Color grading',
+    before: 'Before',
+    after: 'After',
+    compare: 'slide between before and after',
+  },
+
   showreel: {
     title: ['My work,', 'in one cut'],
   },
@@ -43,10 +50,9 @@ const en = {
     title: 'Fresh cuts',
   },
 
-  beforeAfter: {
-    title: 'Before and after',
-    before: 'Before',
-    after: 'After',
+  sketches: {
+    title: 'Sketches',
+    line: 'Not many sketches but yeah I can make it also',
   },
 
   sound: {
@@ -116,6 +122,13 @@ const ar: Copy = {
     loading: 'جارٍ تحميل المقطع…',
   },
 
+  grading: {
+    title: 'تصحيح الألوان',
+    before: 'قبل',
+    after: 'بعد',
+    compare: 'حرّك بين قبل وبعد',
+  },
+
   showreel: {
     title: ['أعمالي،', 'في لقطة واحدة'],
   },
@@ -131,10 +144,9 @@ const ar: Copy = {
     title: 'أحدث الأعمال',
   },
 
-  beforeAfter: {
-    title: 'قبل وبعد',
-    before: 'قبل',
-    after: 'بعد',
+  sketches: {
+    title: 'اسكتشات',
+    line: 'مش اسكتشات كتير، بس آه أقدر أعملها كمان',
   },
 
   sound: {

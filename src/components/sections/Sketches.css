@@ -1,0 +1,50 @@
+.sketches {
+  --clip-h: 78svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.42fr);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 96px);
+}
+
+.sketches__words .section-header {
+  margin-bottom: clamp(14px, 1.6vw, 26px);
+}
+
+.sketches__line {
+  max-width: 15em;
+  color: #f7f0ea;
+  font-family: var(--f-script);
+  font-size: clamp(1.8rem, 3vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+  transform-origin: left top;
+  rotate: -2deg;
+}
+
+.sketches__line:lang(ar) {
+  font-size: clamp(1.35rem, 2.1vw, 2.2rem);
+  line-height: 1.6;
+  rotate: none;
+}
+
+.sketches__clips {
+  display: flex;
+  gap: clamp(20px, 2.6vw, 40px);
+}
+
+.sketches__clips > li {
+  width: calc(var(--clip-h) * 9 / 16);
+}
+
+@media (max-width: 900px) {
+  .sketches {
+    --clip-h: min(58svh, 142vw);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+
+  .sketches__clips {
+    justify-content: center;
+  }
+}

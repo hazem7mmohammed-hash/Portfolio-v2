@@ -28,21 +28,26 @@ export function usePointerParallax(containerRef: RefObject<HTMLElement | null>) 
     const target = { x: 0, y: 0 }
     const current = { x: 0, y: 0 }
     let frame = 0
+    let last = 0
 
     const render = (now: number) => {
       frame = requestAnimationFrame(render)
       const t = now / 1000
-      current.x += (target.x - current.x) * 0.06
-      current.y += (target.y - current.y) * 0.06
+      // By time, not by frame: it follows the mouse equally fast on every screen.
+      const follow = 1 - Math.exp(-5 * (last ? Math.min(0.1, t - last) : 1 / 60))
+      last = t
+      current.x += (target.x - current.x) * follow
+      current.y += (target.y - current.y) * follow
       const x = current.x + Math.sin(t * 0.33) * sway
       const y = current.y + Math.sin(t * 0.47 + 1) * sway * 0.5
       for (const { el, depth } of layers) {
-        el.style.translate = `${(-x * depth).toFixed(2)}px ${(-y * depth * 0.5).toFixed(2)}px`
+        el.style.translate = `${(-x * depth).toFixed(2)}px ${(-y * depth * 0.55).toFixed(2)}px`
       }
     }
 
     const unobserve = observe(container, (entry) => {
       cancelAnimationFrame(frame)
+      last = 0
       frame = entry.isIntersecting ? requestAnimationFrame(render) : 0
     })
 
