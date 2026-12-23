@@ -50,11 +50,6 @@ const en = {
     title: 'Fresh cuts',
   },
 
-  sketches: {
-    title: 'Sketches',
-    line: 'Not many sketches but yeah I can make it also',
-  },
-
   sound: {
     title: 'Sound design',
     listen: 'Play with sound',
@@ -142,11 +137,6 @@ const ar: Copy = {
 
   recent: {
     title: 'أحدث الأعمال',
-  },
-
-  sketches: {
-    title: 'اسكتشات',
-    line: 'مش اسكتشات كتير، بس آه أقدر أعملها كمان',
   },
 
   sound: {

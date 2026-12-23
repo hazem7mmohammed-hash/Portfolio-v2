@@ -95,16 +95,13 @@ export function Studio() {
           <SoftProp room={3} name="reel" x={0.96} y={0.74} w={0.13} z={5} manner="spins" hinge={[0.5, 0.5]} />
           <SoftProp room={4} name="clapper" x={0.09} y={0.82} w={0.2} z={3.4} manner="turns" />
           <SoftProp room={4} name="hanging" x={0.2} y={0.12} w={0.08} z={6} manner="swings" hinge={TOP} glow={LAMP} />
-          {/* Sketches: on set. */}
-          <SoftProp room={5} name="camera" x={0.07} y={0.78} w={0.22} z={4} flip manner="turns" hinge={[0.5, 0.3]} />
-          <SoftProp room={5} name="hanging" x={0.93} y={0.14} w={0.09} z={5} manner="swings" hinge={TOP} glow={LAMP} />
-          <SoftProp room={6} name="mic" x={0.05} y={0.3} w={0.12} z={3.4} manner="swings" hinge={TOP} />
-          <SoftProp room={7} name="lamp" x={0.04} y={0.6} w={0.2} z={3.8} manner="turns" hinge={[0.5, 0.4]} glow={[0.5, 0.22, 1.8]} />
-          <SoftProp room={7} name="lamp" x={0.97} y={0.56} w={0.15} z={4.8} flip manner="turns" hinge={[0.5, 0.4]} glow={[0.5, 0.22, 1.8]} />
-          <SoftProp room={8} name="chair" x={0.14} y={0.76} w={0.13} z={4.4} manner="leans" />
-          <SoftProp room={8} name="hanging" x={0.32} y={0.1} w={0.08} z={6} manner="swings" hinge={TOP} glow={LAMP} />
-          <SoftProp room={9} name="case" x={0.92} y={0.86} w={0.18} z={3.8} manner="leans" />
-          <SoftProp room={9} name="hanging" x={0.07} y={0.14} w={0.1} z={5} manner="swings" hinge={TOP} glow={LAMP} />
+          <SoftProp room={5} name="mic" x={0.05} y={0.3} w={0.12} z={3.4} manner="swings" hinge={TOP} />
+          <SoftProp room={6} name="lamp" x={0.04} y={0.6} w={0.2} z={3.8} manner="turns" hinge={[0.5, 0.4]} glow={[0.5, 0.22, 1.8]} />
+          <SoftProp room={6} name="lamp" x={0.97} y={0.56} w={0.15} z={4.8} flip manner="turns" hinge={[0.5, 0.4]} glow={[0.5, 0.22, 1.8]} />
+          <SoftProp room={7} name="chair" x={0.14} y={0.76} w={0.13} z={4.4} manner="leans" />
+          <SoftProp room={7} name="hanging" x={0.32} y={0.1} w={0.08} z={6} manner="swings" hinge={TOP} glow={LAMP} />
+          <SoftProp room={8} name="case" x={0.92} y={0.86} w={0.18} z={3.8} manner="leans" />
+          <SoftProp room={8} name="hanging" x={0.07} y={0.14} w={0.1} z={5} manner="swings" hinge={TOP} glow={LAMP} />
         </div>
       </div>
 

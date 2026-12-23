@@ -32,10 +32,10 @@
   clip-path: inset(0 0 0 calc(100% - var(--raw) * 1%));
 }
 
-/* Each label leaves before the line reaches it. */
+/* At the top, out of the grip's way. Each label leaves before the line reaches it. */
 .grading__label {
   position: absolute;
-  bottom: 14px;
+  top: 14px;
   padding: 3px 10px;
   border-radius: 4px;
   font-size: clamp(0.8125rem, 1.1vw, 1rem);
