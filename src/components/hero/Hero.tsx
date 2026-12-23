@@ -175,7 +175,7 @@ export function Hero() {
         <canvas className="hero__embers hero__embers--near" ref={nearEmbersRef} aria-hidden="true" />
 
         <div className="hero__portrait">
-          <div className="hero__portrait-inner" data-depth="46">
+          <div className="hero__portrait-inner" data-depth="52">
             <img
               src={PORTRAITS.hero.src}
               srcSet={PORTRAITS.hero.srcSet}
