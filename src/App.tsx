@@ -11,7 +11,6 @@ import { ColorGrading } from './components/sections/ColorGrading'
 import { Showreel } from './components/sections/Showreel'
 import { FullVideos } from './components/sections/FullVideos'
 import { RecentFrames } from './components/sections/RecentFrames'
-import { Sketches } from './components/sections/Sketches'
 import { SoundDesign } from './components/sections/SoundDesign'
 import { Certificates } from './components/sections/Certificates'
 import { Process } from './components/sections/Process'
@@ -47,7 +46,6 @@ export function App() {
         <Showreel />
         <FullVideos />
         <RecentFrames />
-        <Sketches />
         <SoundDesign />
         <Certificates />
         <Process />

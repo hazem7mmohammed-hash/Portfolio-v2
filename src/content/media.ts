@@ -59,10 +59,6 @@ export const FULL_VIDEOS = build('full', [
   ['chess-restaurants', 'Chess & Restaurants', 'شطرنج ومطاعم', '0:37', '1VAVLX9ELgwCqKwisObhfwkRzxBbpsoQ-'],
 ])
 
-export const SKETCHES = build('sketches', [
-  ['sketch-1', 'Sketch 01', 'اسكتش 1', '1:11', '1hNDvGKmXEGxMQmy3rOY3osuRr5zOL0Lf'],
-])
-
 export const SFX_EDITS = build('sfx', [
   ['asfx', 'SFX Study 01', 'مؤثرات صوتية 1', '0:06', '1LFL9UaGxaYbTQk-I1ovF34daXdKnJ5fL'],
   ['sfx', 'SFX Study 02', 'مؤثرات صوتية 2', '0:17', '1RqN6cGY2x1W78xZVxBJ-MU_wNkeQVJt-'],
@@ -75,7 +71,7 @@ export const RECENT_FRAMES = build('recent-frames', [
   ['frame-3', 'Frame 03', 'لقطات 3', '0:27', '1o_l1mnNgtl_spXAtRTSy70_I3q_xBG9G'],
 ])
 
-const SETS: VideoItem[][] = [SHOWREELS, FULL_VIDEOS, RECENT_FRAMES, SKETCHES, SFX_EDITS]
+const SETS: VideoItem[][] = [SHOWREELS, FULL_VIDEOS, RECENT_FRAMES, SFX_EDITS]
 
 /** The videos shown together with this one, in page order: what "next" steps through in the player. */
 export const setOf = (video: VideoItem) => SETS.find((set) => set.includes(video)) ?? [video]

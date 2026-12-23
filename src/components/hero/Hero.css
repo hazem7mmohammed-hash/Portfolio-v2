@@ -569,7 +569,7 @@
   }
 
   .hero__name {
-    font-size: min(9.2vw, 8svh);
+    font-size: min(9vw, 8svh);
   }
 
   .hero__role {
@@ -582,6 +582,10 @@
     margin-top: 16px;
   }
 
+  .hero__start {
+    flex: none;
+  }
+
   .hero__cta {
     height: 52px;
     padding-inline: 20px 16px;
@@ -590,36 +594,23 @@
   }
 
   .hero__note {
+    min-width: 0;
     gap: 8px;
   }
 
+  /* Two short lines beside the ring where one does not fit. */
   .hero__note-copy {
     font-size: 0.9375rem;
+    line-height: 1.25;
+    white-space: normal;
   }
 
   .hero__stats {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  /* Side by side here: icons on one end, numbers on the other. */
-  .hero__tools,
-  .hero__facts {
-    display: flex;
-  }
-
-  .hero__tools {
-    gap: 8px;
+    gap: 10px 12px;
   }
 
   .hero__tools img {
     width: 44px;
-  }
-
-  .hero__facts {
-    gap: 14px;
   }
 
   .hero__stat {
@@ -631,7 +622,32 @@
   }
 
   .hero__stat-label {
-    font-size: 0.75rem;
+    font-size: clamp(0.75rem, 3.4vw, 0.8125rem);
     line-height: 1.25;
+  }
+}
+
+/* The smallest phones: the words matter more than the arrow. */
+@media (max-width: 345px) {
+  .hero__status {
+    gap: 8px;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+
+  .hero__cta {
+    padding-inline: 16px;
+  }
+
+  .hero__cta svg {
+    display: none;
+  }
+
+  .hero__actions {
+    gap: 10px;
+  }
+
+  .hero__stats {
+    column-gap: 8px;
   }
 }
