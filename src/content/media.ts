@@ -13,20 +13,6 @@ export interface VideoItem {
   aspect?: number
 }
 
-/** Part of the frame, in percent of its width and height. */
-export interface Region {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-/** A video that shows the raw footage and the finished cut at the same time, and where each of them sits in the frame. */
-export interface Comparison extends VideoItem {
-  before: Region
-  after: Region
-}
-
 /**
  * Drive's embeddable player, told to start by itself. The raw download URL
  * cannot be used as a <video> source: Drive rejects cross-site requests for it (403).
@@ -73,17 +59,9 @@ export const FULL_VIDEOS = build('full', [
   ['chess-restaurants', 'Chess & Restaurants', 'شطرنج ومطاعم', '0:37', '1VAVLX9ELgwCqKwisObhfwkRzxBbpsoQ-'],
 ])
 
-const COMPARISONS: Record<string, Pick<Comparison, 'aspect' | 'before' | 'after'>> = {
-  'ba-1': { before: { x: 6.8, y: 16.6, w: 41.9, h: 41.2 }, after: { x: 48.9, y: 16.6, w: 41.9, h: 41.2 } },
-  'ba-2': { aspect: 480 / 684, before: { x: 4.4, y: 19.3, w: 34.2, h: 53.6 }, after: { x: 38.6, y: 12, w: 52, h: 65 } },
-  'ba-3': { before: { x: 22.6, y: 51.6, w: 53.4, h: 17.1 }, after: { x: 8.8, y: 17.2, w: 81.4, h: 26 } },
-}
-
-export const BEFORE_AFTER: Comparison[] = build('before-after', [
-  ['ba-1', 'Before & After 01', 'قبل وبعد 1', '1:01', '1fIS4EfJKww8rZdupAKM3DYRW6P2ZPUwn'],
-  ['ba-2', 'Before & After 02', 'قبل وبعد 2', '0:17', '174bdeLcaA0xSBAAeWtA539iaMEzTr_8d'],
-  ['ba-3', 'Before & After 03', 'قبل وبعد 3', '0:34', '1xdoN1w8oIfJuVYCJeodG0sAGgQDpDs8W'],
-]).map((video) => ({ ...video, ...COMPARISONS[video.id] }))
+export const SKETCHES = build('sketches', [
+  ['sketch-1', 'Sketch 01', 'اسكتش 1', '1:11', '1hNDvGKmXEGxMQmy3rOY3osuRr5zOL0Lf'],
+])
 
 export const SFX_EDITS = build('sfx', [
   ['asfx', 'SFX Study 01', 'مؤثرات صوتية 1', '0:06', '1LFL9UaGxaYbTQk-I1ovF34daXdKnJ5fL'],
@@ -97,7 +75,7 @@ export const RECENT_FRAMES = build('recent-frames', [
   ['frame-3', 'Frame 03', 'لقطات 3', '0:27', '1o_l1mnNgtl_spXAtRTSy70_I3q_xBG9G'],
 ])
 
-const SETS: VideoItem[][] = [SHOWREELS, FULL_VIDEOS, RECENT_FRAMES, BEFORE_AFTER, SFX_EDITS]
+const SETS: VideoItem[][] = [SHOWREELS, FULL_VIDEOS, RECENT_FRAMES, SKETCHES, SFX_EDITS]
 
 /** The videos shown together with this one, in page order: what "next" steps through in the player. */
 export const setOf = (video: VideoItem) => SETS.find((set) => set.includes(video)) ?? [video]

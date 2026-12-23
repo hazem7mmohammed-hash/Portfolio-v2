@@ -7,10 +7,11 @@ import { Mascot } from './components/mascot/Mascot'
 import { LangToggle } from './components/ui/LangToggle'
 import { ScrollBar } from './components/ui/ScrollBar'
 import { VideoPlayer } from './components/video/VideoPlayer'
+import { ColorGrading } from './components/sections/ColorGrading'
 import { Showreel } from './components/sections/Showreel'
 import { FullVideos } from './components/sections/FullVideos'
 import { RecentFrames } from './components/sections/RecentFrames'
-import { BeforeAfter } from './components/sections/BeforeAfter'
+import { Sketches } from './components/sections/Sketches'
 import { SoundDesign } from './components/sections/SoundDesign'
 import { Certificates } from './components/sections/Certificates'
 import { Process } from './components/sections/Process'
@@ -42,10 +43,11 @@ export function App() {
       {/* A new language is a new layout, mirrored: everything that measured itself starts over. */}
       <main key={lang} className="site">
         <Hero />
+        <ColorGrading />
         <Showreel />
         <FullVideos />
         <RecentFrames />
-        <BeforeAfter />
+        <Sketches />
         <SoundDesign />
         <Certificates />
         <Process />

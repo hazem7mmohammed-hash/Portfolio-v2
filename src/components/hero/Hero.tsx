@@ -58,7 +58,7 @@ export function Hero() {
    * The portal hand-off (restored from the original design). The copy, word and
    * portrait fall away while the ring flies to the centre of the screen and
    * grows until its dark disc swallows the page, its star spinning a quarter
-   * turn and bursting; the showreel comes out of the dark. The camera of
+   * turn and bursting; the next room comes out of the dark. The camera of
    * lib/depth.ts drives it.
    *
    * The original scaled a CSS box with will-change: transform about 40 times,
